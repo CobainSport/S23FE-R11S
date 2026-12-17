@@ -1,4 +1,4 @@
-From 807f3eabc2a8f2d155ad9e6a1138aa793957c6e8 Mon Sep 17 00:00:00 2001
+From c16ee58d04c3512266c6a24a3988c98e5cfcb576 Mon Sep 17 00:00:00 2001
 From: CobainSport <120226238+CobainSport@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 01:23:52 +0300
 Subject: [PATCH] Launcher3: OxygenRR Launcher milestone 1
@@ -24,13 +24,15 @@ Change-Id: I6d185cbf475d8a91622bb6e2b8e087f120bd42cb
  res/xml/default_workspace_5x5.xml             |   7 +-
  .../android/launcher3/AutoInstallsLayout.java |  16 +-
  .../launcher3/DefaultLayoutParser.java        |   2 +
+ src/com/android/launcher3/LauncherPrefs.kt    |   2 +-
+ .../allapps/ActivityAllAppsContainerView.java |   9 +-
  .../launcher3/dagger/LauncherModelModule.kt   |   7 +
  .../graphics/theme/ThemePreference.kt         |   3 +-
  .../launcher3/oxygenrr/OxygenClockView.kt     | 172 ++++++++++++++
- .../launcher3/oxygenrr/OxygenClockWidget.kt   |  52 +++++
+ .../launcher3/oxygenrr/OxygenClockWidget.kt   |  68 ++++++
  .../launcher3/oxygenrr/OxygenPalette.kt       |  15 ++
  .../launcher3/oxygenrr/OxygenTelemetryRow.kt  | 211 ++++++++++++++++++
- 21 files changed, 598 insertions(+), 29 deletions(-)
+ 23 files changed, 618 insertions(+), 36 deletions(-)
  create mode 100644 quickstep/res/values-night-v31/oxygenrr_themed_icons.xml
  create mode 100644 quickstep/res/values-night/oxygenrr_themed_icons.xml
  create mode 100644 quickstep/res/values-v31/oxygenrr_themed_icons.xml
@@ -408,6 +410,39 @@ index f7f7420ccf..efa5a49073 100644
          parsers.put(TAG_SHORTCUT, new ShortcutParser());
          parsers.put(TAG_RESOLVE, new ResolveParser());
          parsers.put(TAG_FOLDER, new MyFolderParser());
+diff --git a/src/com/android/launcher3/LauncherPrefs.kt b/src/com/android/launcher3/LauncherPrefs.kt
+index c624c3530d..d084354fe9 100644
+--- a/src/com/android/launcher3/LauncherPrefs.kt
++++ b/src/com/android/launcher3/LauncherPrefs.kt
+@@ -261,7 +261,7 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
+                 DefaultsValueProvider.get(context).enableTwoLineToggle
+             }
+ 
+-        @JvmField val ALLAPPS_THEMED_ICONS = backedUpItem("pref_allapps_themed_icons", false)
++        @JvmField val ALLAPPS_THEMED_ICONS = backedUpItem("pref_allapps_themed_icons", true)
+         @JvmField val DRAWER_OPEN_KEYBOARD = backedUpItem("pref_drawer_open_keyboard", false)
+         @JvmField val SHOW_DESKTOP_LABELS = backedUpItem("pref_desktop_show_labels", true)
+         @JvmField val SHOW_DRAWER_LABELS = backedUpItem("pref_drawer_show_labels", true)
+diff --git a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java b/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
+index b5d4b5de84..75ba0ac9c5 100644
+--- a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
++++ b/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
+@@ -314,12 +314,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+                 0 // Bottom left
+         };
+ 
+-        int layerFg = getContext().getColor(R.color.blur_shade_panel_fg);
+-        int layerBg = getContext().getColor(R.color.blur_shade_panel_bg);
+-        mBottomSheetBackgroundColorOverBlur = ColorUtils.compositeColors(layerFg, layerBg);
+-        mBottomSheetBackgroundColorBlurFallback = getContext().getColor(
+-                Utilities.isDarkTheme(getContext()) ? android.R.color.system_accent2_800
+-                        : android.R.color.system_accent2_200);
++        // OxygenRR: the drawer is a pitch black sheet, with or without blur.
++        mBottomSheetBackgroundColorOverBlur = getContext().getColor(R.color.oxygenrr_black);
++        mBottomSheetBackgroundColorBlurFallback = mBottomSheetBackgroundColorOverBlur;
+ 
+         mSearchUiManager.initializeSearch(this);
+         if (useModelRepositoryBinding()) {
 diff --git a/src/com/android/launcher3/dagger/LauncherModelModule.kt b/src/com/android/launcher3/dagger/LauncherModelModule.kt
 index 65216246ca..385e7f5bac 100644
 --- a/src/com/android/launcher3/dagger/LauncherModelModule.kt
@@ -449,7 +484,7 @@ index 3f8f102fda..3cd4f914f8 100644
  
 diff --git a/src/com/android/launcher3/oxygenrr/OxygenClockView.kt b/src/com/android/launcher3/oxygenrr/OxygenClockView.kt
 new file mode 100644
-index 0000000000..04214f7ee3
+index 0000000000..2198de5141
 --- /dev/null
 +++ b/src/com/android/launcher3/oxygenrr/OxygenClockView.kt
 @@ -0,0 +1,172 @@
@@ -529,7 +564,7 @@ index 0000000000..04214f7ee3
 +        addView(
 +            infoView,
 +            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-+                topMargin = (4 * resources.displayMetrics.density).toInt()
++                topMargin = 0
 +            },
 +        )
 +
@@ -627,10 +662,10 @@ index 0000000000..04214f7ee3
 +}
 diff --git a/src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt b/src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt
 new file mode 100644
-index 0000000000..1f80289a69
+index 0000000000..91bd0b203b
 --- /dev/null
 +++ b/src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,68 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 + * SPDX-License-Identifier: Apache-2.0
@@ -638,11 +673,12 @@ index 0000000000..1f80289a69
 +
 +package com.android.launcher3.oxygenrr
 +
++import android.appwidget.AppWidgetHostView
 +import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 +import android.appwidget.AppWidgetProviderInfo
 +import android.content.Context
-+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-+import android.widget.FrameLayout
++import android.view.View
++import android.view.ViewGroup
 +import com.android.launcher3.R
 +import com.android.launcher3.dagger.LauncherComponentProvider.appComponent
 +import com.android.launcher3.widget.LauncherAppWidgetHostView
@@ -677,11 +713,26 @@ index 0000000000..1f80289a69
 +        info.initialLayout = 0
 +    }
 +
-+    override fun createView(context: Context, info: LauncherAppWidgetProviderInfo) =
-+        LauncherAppWidgetHostView(context).apply {
-+            setAppWidget(INVALID_APPWIDGET_ID, info)
-+            addView(OxygenClockView(context), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
++    override fun createView(context: Context, info: LauncherAppWidgetProviderInfo): AppWidgetHostView =
++        OxygenClockHostView(context).apply { setAppWidget(INVALID_APPWIDGET_ID, info) }
++
++    /**
++     * There are never RemoteViews for this widget, so the host always falls back to its default
++     * (or error) view: make that view the clock itself.
++     */
++    private class OxygenClockHostView(context: Context) : LauncherAppWidgetHostView(context) {
++        private var clock: OxygenClockView? = null
++
++        private fun clockView(): View {
++            val view = clock ?: OxygenClockView(context).also { clock = it }
++            (view.parent as? ViewGroup)?.takeIf { it !== this }?.removeView(view)
++            return view
 +        }
++
++        override fun getDefaultView(): View = clockView()
++
++        override fun getErrorView(): View = clockView()
++    }
 +}
 diff --git a/src/com/android/launcher3/oxygenrr/OxygenPalette.kt b/src/com/android/launcher3/oxygenrr/OxygenPalette.kt
 new file mode 100644

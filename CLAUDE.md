@@ -96,3 +96,10 @@ Kod `src/com/android/launcher3/oxygenrr/` altında.
 3. Kilometre taşı 3: dikey son uygulamalar. Önce prototip; akıcı değilse yatay kalır.
    Yol: `PagedOrientationHandler`'ın Y ekseni sürümü, küçük ve üst üste binen kartlar.
 
+## İstenen ROM özellikleri
+
+- **Güvenli pencerelerde ekran görüntüsü (kullanıcının en çok istediği, 18 Ara):** bankacılık uygulaması içinden SS alıp
+  arkadaşlara gönderebilmek. Tasarım: yalnızca kullanıcının kendi başlattığı ekran görüntüsü (güç+ses kısma, SystemUI
+  screenshot) FLAG_SECURE katmanlarını yakalar; ekran kaydı, MediaProjection, yayınlama ve diğer uygulamalar için
+  FLAG_SECURE aynen korunur. Ayarlar'da aç/kapa. Bankacılık uygulamaları: Garanti BBVA (`com.garanti.cepsubesi`).
+
