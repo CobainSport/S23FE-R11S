@@ -1,0 +1,62 @@
+﻿Metadata version: 10.0
+Metadata size: 668 bytes
+Metadata max size: 65536 bytes
+Metadata slot count: 2
+Header flags: none
+Partition table:
+------------------------
+  Name: system
+  Group: group_basic
+  Attributes: readonly
+  Extents:
+    0 .. 10487959 linear super 2048
+------------------------
+  Name: vendor
+  Group: group_basic
+  Attributes: readonly
+  Extents:
+    0 .. 2582815 linear super 10490880
+------------------------
+  Name: product
+  Group: group_basic
+  Attributes: readonly
+  Extents:
+    0 .. 1658599 linear super 13074432
+------------------------
+  Name: odm
+  Group: group_basic
+  Attributes: readonly
+  Extents:
+    0 .. 1231 linear super 14733312
+------------------------
+  Name: vendor_dlkm
+  Group: group_basic
+  Attributes: readonly
+  Extents:
+    0 .. 13063 linear super 14735360
+------------------------
+Super partition layout:
+------------------------
+super: 2048 .. 10490008: system (10487960 sectors)
+super: 10490880 .. 13073696: vendor (2582816 sectors)
+super: 13074432 .. 14733032: product (1658600 sectors)
+super: 14733312 .. 14734544: odm (1232 sectors)
+super: 14735360 .. 14748424: vendor_dlkm (13064 sectors)
+------------------------
+Block device table:
+------------------------
+  Partition name: super
+  First sector: 2048
+  Size: 12006195200 bytes
+  Flags: none
+------------------------
+Group table:
+------------------------
+  Name: default
+  Maximum size: 0 bytes
+  Flags: none
+------------------------
+  Name: group_basic
+  Maximum size: 12002000896 bytes
+  Flags: none
+------------------------

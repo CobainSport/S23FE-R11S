@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <remote name="github" fetch="https://github.com/" />
+
+    <!-- Device Trees (Exynos 2200 / Galaxy S23 FE r11s) -->
+    <project path="device/samsung/r11s"
+             name="ExtremeXT/android_device_samsung_r11s"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="device/samsung/s5e9925-common"
+             name="LineageOS/android_device_samsung_s5e9925-common"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="device/samsung_slsi/sepolicy"
+             name="LineageOS/android_device_samsung_slsi_sepolicy"
+             remote="github"
+             revision="lineage-24.0" />
+
+    <!-- Kernel -->
+    <project path="kernel/samsung/s5e9925"
+             name="LineageOS/android_kernel_samsung_s5e9925"
+             remote="github"
+             revision="lineage-24.0" />
+
+    <!-- Samsung / Exynos SLSI Hardware HALs -->
+    <project path="hardware/samsung"
+             name="LineageOS/android_hardware_samsung"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/codec2"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_codec2"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/config"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_config"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/exynos"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_exynos"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/exynos5"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_exynos5"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/graphics"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_graphics"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/interfaces"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_interfaces"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/openmax"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_openmax"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi-linaro/sgpu"
+             name="LineageOS/android_hardware_samsung_slsi-linaro_sgpu"
+             remote="github"
+             revision="lineage-24.0" />
+
+    <!-- Optional: Pre-extracted common blobs (if you don't want to extract common blobs locally)
+    <project path="vendor/samsung/s5e9925-common"
+             name="TheMuppets/proprietary_vendor_samsung_s5e9925-common"
+             remote="github"
+             revision="lineage-24.0" />
+    -->
+</manifest>

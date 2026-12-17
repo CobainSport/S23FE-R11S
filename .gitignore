@@ -1,0 +1,12 @@
+# Partition images are large (1.5 GB) and stay out of git.
+# Checksums are tracked in images/SHA256SUMS.
+images/*.img
+
+# Working directories created by scripts
+work/
+diag/
+out/
+
+*.zip
+*.tar
+*.tar.*
