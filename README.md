@@ -4,7 +4,7 @@
 **Hedef:** Cihazı olması gereken yazılım kalitesine getirmek: düşük boşta pil tüketimi, swap'sız akıcılık, düşük RAM kullanımı.
 
 Şu anki ROM: UN1CA 3.1.0 (S22 / S901B One UI 8 tabanlı port), vendor S711BXXSFFZD2.
-Başlangıç ölçümleri: [docs/baseline-2026-12-17.md](docs/baseline-2026-12-17.md) · Yol haritası: [docs/roadmap.md](docs/roadmap.md)
+Claude devir notu: [CLAUDE.md](CLAUDE.md) · Başlangıç ölçümleri: [docs/baseline-2026-12-17.md](docs/baseline-2026-12-17.md) · Yol haritası: [docs/roadmap.md](docs/roadmap.md)
 
 ## Klasörler
 
