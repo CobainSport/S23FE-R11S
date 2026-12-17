@@ -1,0 +1,5 @@
+-keep class org.oxygenrr.launcher.** { *; }
+-dontwarn kotlin.**
+-dontwarn kotlinx.**
+-dontwarn androidx.**
+-dontwarn android.app.StatusBarManager

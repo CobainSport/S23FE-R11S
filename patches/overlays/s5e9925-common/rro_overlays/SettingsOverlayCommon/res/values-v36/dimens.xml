@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Override SettingsLib values-v36/dimens.xml (20dp -> 8dp) on Android 17 -->
+    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
+</resources>

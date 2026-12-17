@@ -1,0 +1,123 @@
+diff --git a/arch/arm64/configs/r11s.config b/arch/arm64/configs/r11s.config
+index 0eb3c4400a89..feadf9bc3f24 100644
+--- a/arch/arm64/configs/r11s.config
++++ b/arch/arm64/configs/r11s.config
+@@ -132,3 +132,10 @@ CONFIG_TOUCHSCREEN_SYNAPTICS_I2C=m
+ 
+ # Touchscreen - STM
+ CONFIG_TOUCHSCREEN_STM=m
++
++# Network - TCP BBR congestion control
++CONFIG_TCP_CONG_ADVANCED=y
++CONFIG_TCP_CONG_CUBIC=y
++CONFIG_TCP_CONG_BBR=y
++CONFIG_DEFAULT_BBR=y
++CONFIG_DEFAULT_TCP_CONG="bbr"
+diff --git a/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h b/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h
+index 3253acd62353..3a234b4f731c 100755
+--- a/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h
++++ b/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h
+@@ -223,7 +223,22 @@ enum diag_tx_status {
+  *
+  * Returns TX status specified in enum diag_tx_status
+  */
++#ifdef FEATURE_DP_TRACE
+ enum diag_tx_status wlan_get_diag_tx_status(enum qdf_dp_tx_rx_status tx_status);
++#else
++static inline enum diag_tx_status
++wlan_get_diag_tx_status(enum qdf_dp_tx_rx_status tx_status)
++{
++	switch ((int)tx_status) {
++	case DIAG_TX_RX_STATUS_NO_ACK:
++		return DIAG_TX_STATUS_NO_ACK;
++	case DIAG_TX_RX_STATUS_OK:
++		return DIAG_TX_STATUS_ACK;
++	default:
++		return DIAG_TX_STATUS_FAIL;
++	}
++}
++#endif
+ #endif
+ 
+ #define CASE_RETURN_STRING(str) case ((str)): return (uint8_t *)(# str);
+diff --git a/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/Kbuild b/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/Kbuild
+index 3f072f4aa0fc..3d54b3177690 100755
+--- a/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/Kbuild
++++ b/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/Kbuild
+@@ -3256,6 +3256,8 @@ ccflags-y += $(INCS)
+ cppflags-y +=	-DANI_OS_TYPE_ANDROID=6 \
+ 		-Wall\
+ 		-Werror\
++		-Wno-unused-variable\
++		-Wno-unused-but-set-variable\
+ 		-D__linux__
+ 
+ cppflags-$(CONFIG_DP_TRAFFIC_END_INDICATION) += -DDP_TRAFFIC_END_INDICATION
+@@ -4738,6 +4740,7 @@ ccflags-y += -Wmissing-prototypes
+ ifeq ($(call cc-option-yn, -Wheader-guard), y)
+ ccflags-y += -Wheader-guard
+ endif
++ccflags-y += -Wno-unused-variable -Wno-unused-but-set-variable -Wno-unused-function
+ # If the module name is not "wlan", then the define MULTI_IF_NAME to be the
+ # same a the QCA CHIP name. The host driver will then append MULTI_IF_NAME to
+ # any string that must be unique for all instances of the driver on the system.
+diff --git a/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/configs/default_defconfig b/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/configs/default_defconfig
+index 070c3cc10b7f..7a7613126560 100755
+--- a/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/configs/default_defconfig
++++ b/drivers/net/wireless/qualcomm/r11s/qcacld-3.0/configs/default_defconfig
+@@ -718,7 +718,7 @@ CONFIG_QCA_WIFI_QCA8074 := y
+ CONFIG_QCA_WIFI_QCA8074_VP := y
+ CONFIG_DP_INTR_POLL_BASED := y
+ CONFIG_TX_PER_PDEV_DESC_POOL := y
+-CONFIG_DP_TRACE := y
++CONFIG_DP_TRACE := n
+ CONFIG_FEATURE_TSO := y
+ CONFIG_FEATURE_FORCE_WAKE := y
+ CONFIG_DP_LFR := y
+@@ -797,7 +797,7 @@ endif
+ # Feature flags which are not (currently) configurable via Kconfig
+ 
+ #Whether to build debug version
+-BUILD_DEBUG_VERSION := y
++BUILD_DEBUG_VERSION := n
+ 
+ #Enable this flag to build driver in diag version
+ BUILD_DIAG_VERSION := y
+@@ -821,14 +821,14 @@ ifeq ($(CONFIG_WLAN_SAMSUNG_FEATURE), y)
+      endif
+ endif
+ 
+-# Compile all log levels by default
++# Compile only essential error/warn log levels for battery efficiency
+ CONFIG_WLAN_LOG_FATAL := y
+ CONFIG_WLAN_LOG_ERROR := y
+ CONFIG_WLAN_LOG_WARN := y
+-CONFIG_WLAN_LOG_INFO := y
+-CONFIG_WLAN_LOG_DEBUG := y
+-CONFIG_WLAN_LOG_ENTER := y
+-CONFIG_WLAN_LOG_EXIT := y
++CONFIG_WLAN_LOG_INFO := n
++CONFIG_WLAN_LOG_DEBUG := n
++CONFIG_WLAN_LOG_ENTER := n
++CONFIG_WLAN_LOG_EXIT := n
+ 
+ #Enable OL debug and wmi unified functions
+ CONFIG_ATH_PERF_PWR_OFFLOAD := y
+@@ -1155,7 +1155,7 @@ CONFIG_WLAN_WEXT_SUPPORT_ENABLE := y
+ endif
+ 
+ #Flag to enable/disable MTRACE feature
+-CONFIG_ENABLE_MTRACE_LOG := y
++CONFIG_ENABLE_MTRACE_LOG := n
+ 
+ #Flag to enable nud tracking feature
+ CONFIG_WLAN_NUD_TRACKING := y
+@@ -1273,7 +1273,7 @@ CONFIG_WMI_ROAM_SUPPORT := y
+ CONFIG_WMI_CONCURRENCY_SUPPORT := y
+ CONFIG_WMI_STA_SUPPORT := y
+ 
+-CONFIG_DP_TRACE := y
++CONFIG_DP_TRACE := n
+ 
+ ifeq ($(CONFIG_HELIUMPLUS), y)
+ ifneq ($(CONFIG_FORCE_ALLOC_FROM_DMA_ZONE), y)

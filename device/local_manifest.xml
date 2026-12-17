@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-    <remote name="github" fetch="https://github.com/" />
+    <!-- Note: LineageOS default.xml already defines the 'github' remote. -->
 
     <!-- Device Trees (Exynos 2200 / Galaxy S23 FE r11s) -->
     <project path="device/samsung/r11s"
@@ -25,6 +25,10 @@
     <!-- Samsung / Exynos SLSI Hardware HALs -->
     <project path="hardware/samsung"
              name="LineageOS/android_hardware_samsung"
+             remote="github"
+             revision="lineage-24.0" />
+    <project path="hardware/samsung_slsi/nfc"
+             name="LineageOS/android_hardware_samsung_slsi_nfc"
              remote="github"
              revision="lineage-24.0" />
     <project path="hardware/samsung_slsi-linaro/codec2"
@@ -60,10 +64,9 @@
              remote="github"
              revision="lineage-24.0" />
 
-    <!-- Optional: Pre-extracted common blobs (if you don't want to extract common blobs locally)
+    <!-- Pre-extracted s5e9925-common proprietary blobs (TheMuppets) -->
     <project path="vendor/samsung/s5e9925-common"
              name="TheMuppets/proprietary_vendor_samsung_s5e9925-common"
              remote="github"
              revision="lineage-24.0" />
-    -->
 </manifest>

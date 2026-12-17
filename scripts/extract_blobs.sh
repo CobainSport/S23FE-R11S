@@ -26,9 +26,13 @@ for p in vendor odm vendor_dlkm; do
 done
 
 echo "[2/4] Staging libui (VNDK v31)..."
-mkdir -p "$DUMP_DIR/system/system_ext/apex/com.android.vndk.v31/lib64"
-cp -f "$REPO/device/extra_blobs/libui.so" \
-      "$DUMP_DIR/system/system_ext/apex/com.android.vndk.v31/lib64/libui.so"
+for p in \
+    "$DUMP_DIR/system_ext/apex/com.android.vndk.v31/lib64" \
+    "$DUMP_DIR/system/system_ext/apex/com.android.vndk.v31/lib64" \
+    "$DUMP_DIR/system/system/system_ext/apex/com.android.vndk.v31/lib64"; do
+    mkdir -p "$p"
+    cp -f "$REPO/device/extra_blobs/libui.so" "$p/libui.so"
+done
 
 echo "[3/4] Looking for sgpu firmware (vangogh_lite_unified.bin)..."
 UNPACK="$LOS_DIR/system/tools/mkbootimg/unpack_bootimg.py"
@@ -53,6 +57,10 @@ echo "  sgpu firmware: ${found:-NOT FOUND}"
 
 echo "[4/4] Running extract-files.py..."
 cd "$LOS_DIR/device/samsung/r11s"
-./extract-files.py "$DUMP_DIR"
+if [[ -d "$LOS_DIR/vendor/samsung/s5e9925-common/.git" ]]; then
+    ./extract-files.py --only-target -k "$DUMP_DIR"
+else
+    ./extract-files.py -k "$DUMP_DIR"
+fi
 
 echo "Done: $LOS_DIR/vendor/samsung/{r11s,s5e9925-common}"

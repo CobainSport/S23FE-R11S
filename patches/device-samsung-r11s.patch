@@ -1,0 +1,518 @@
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 1e02c31..ab77ef9 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -15,6 +15,7 @@ BOARD_HAVE_BLUETOOTH_QCOM := true
+ TARGET_SCREEN_DENSITY := 450
+ TARGET_SCREEN_HEIGHT := 2340
+ TARGET_SCREEN_WIDTH := 1080
++TARGET_BOOTANIMATION := $(DEVICE_PATH)/configs/media/bootanimation.zip
+ 
+ # Kernel Modules
+ BOARD_VENDOR_KERNEL_MODULES_LOAD += wlan.ko
+diff --git a/device.mk b/device.mk
+index 44ff238..389113c 100644
+--- a/device.mk
++++ b/device.mk
+@@ -40,6 +40,7 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     ApertureOverlayDevice \
+     FrameworkResOverlayDevice \
++    OxygenLauncher \
+     SettingsProviderOverlayDevice \
+     SettingsOverlayDevice \
+     SystemUIOverlayDevice \
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index 34c9b3c..a5e3bde 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -2,232 +2,232 @@
+ # Vendor security patch level 2026-05-01
+ 
+ # Audio
+-vendor/lib64/lib_SoundBooster_ver2000.so
++vendor/lib64/lib_SoundBooster_ver2000.so|6da26a0edf7b49113affede63fa11335913dffb5
+ 
+ # Bluetooth
+-vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti
+-vendor/etc/init/android.hardware.bluetooth@1.0-service-qti.rc
+-vendor/firmware/bt_nvm_loading_2nd.xml
+-vendor/firmware/bt_nvm_loading.xml
+-vendor/firmware/hpbtfw21.tlv
+-vendor/firmware/hpnv21.b9a
+-vendor/firmware/hpnv21g.b9a
+-vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so
+-vendor/lib64/vendor.samsung.hardware.bluetooth@2.0.so
++vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti|cdae899b566cf64999bef5a7e3cf224f5476bfbc
++vendor/etc/init/android.hardware.bluetooth@1.0-service-qti.rc|f4ee3b2da2b08647447869ade86ec63f7340accc
++vendor/firmware/bt_nvm_loading_2nd.xml|d09f89fb9ada3b2265cde184a9045cf0b7fcae9b
++vendor/firmware/bt_nvm_loading.xml|57cd5508f76a7e954440676b4a5f5f12e380f5f2
++vendor/firmware/hpbtfw21.tlv|464ebac7cf17756d057d1ff5b1855e18c12dd224
++vendor/firmware/hpnv21.b9a|69d4c678398b479c04fe10772f5f62b020d403f5
++vendor/firmware/hpnv21g.b9a|a50aa0f881684ccad2fa043546f7a349653b9d7a
++vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so|ef2869663622b71cafdacb3205e2b0d147d9d17d
++vendor/lib64/vendor.samsung.hardware.bluetooth@2.0.so|49786e9f2ede8a63f00aad98dabff182c900fe35
+ 
+ # Camera
+-vendor/firmware/setfile_3j1.bin
+-vendor/firmware/setfile_3l6.bin
+-vendor/firmware/setfile_gn3.bin
+-vendor/firmware/setfile_hi847.bin
+-vendor/firmware/swcnr_IMX374.json
+-vendor/firmware/swcnr_S5K2LA.json
+-vendor/firmware/swcnr_S5K2LD.json
+-vendor/firmware/swcnr_S5K3K1.json
+-vendor/lib64/libtriplecam_image_optical_zoom.so
+-vendor/lib64/libtriplecam_video_optical_zoom.so
+-vendor/lib64/libtriplecapture_interface.so
+-vendor/lib64/libtriplepreview_interface.so
++vendor/firmware/setfile_3j1.bin|9bbdc5b9cb050b9283b039f67134548d7143b3a5
++vendor/firmware/setfile_3l6.bin|20e83fb25d4d917b0431141d33a257255b956dbd
++vendor/firmware/setfile_gn3.bin|a8bb29711dd144b701aae180f5202a379f596b0c
++vendor/firmware/setfile_hi847.bin|c617edf612dda619213a06af832c7f2fa2fa13fc
++vendor/firmware/swcnr_IMX374.json|f49359a4c315a22c25b6a0cb119c102dbb42a305
++vendor/firmware/swcnr_S5K2LA.json|f49359a4c315a22c25b6a0cb119c102dbb42a305
++vendor/firmware/swcnr_S5K2LD.json|f49359a4c315a22c25b6a0cb119c102dbb42a305
++vendor/firmware/swcnr_S5K3K1.json|f49359a4c315a22c25b6a0cb119c102dbb42a305
++vendor/lib64/libtriplecam_image_optical_zoom.so|aa2177b7d475c7e63fc618c9e8fb36653c2b292a
++vendor/lib64/libtriplecam_video_optical_zoom.so|8267f222f275cb6ff9f58ee5d4efea5d43c00d87
++vendor/lib64/libtriplecapture_interface.so|c81ce676c9230f649c8d67f64c6f46333a22a512
++vendor/lib64/libtriplepreview_interface.so|1d6499296cd145dfb961673cd1e5c04df93defd1
+ 
+ # DQE
+-vendor/etc/dqe/calib_data_colormode0_s6e3fc3_r11s.xml
++vendor/etc/dqe/calib_data_colormode0_s6e3fc3_r11s.xml|8b2dc2016cebe31f9d6aa76f639592cda4e0f286
+ 
+ # Firmware
+-vendor/firmware/camera_tilt_calibration_info_1_2
+-vendor/firmware/camera_tilt_calibration_info_3_1
+-vendor/firmware/rvpdec.bin
+-vendor/firmware/rvpenc.bin
+-vendor/firmware/tfa9878.bin
+-vendor/firmware/tfa98xx.cnt
+-vendor/firmware/tsp_stm/fts5cu56a_r11s.bin
+-vendor/firmware/tsp_synaptics/s3907_r11s.bin
++vendor/firmware/camera_tilt_calibration_info_1_2|69c2b85ff7a90ff155cd87f5f5466d5baf268d6b
++vendor/firmware/camera_tilt_calibration_info_3_1|4ef2cd8a6f4e47acf8fce9bb05a96a1a98b44420
++vendor/firmware/rvpdec.bin|bbd3a23c2f75e06d3f7fa4459d36f0df76b616b4
++vendor/firmware/rvpenc.bin|d87a00dffc29ce3bf8b8535bb1a5ecba03ad36db
++vendor/firmware/tfa9878.bin|e48688649e4169cebc9e07821c34b23a4476cd96
++vendor/firmware/tfa98xx.cnt|379f6b31a9499eaf3503b5d7f68da63f83524cea
++vendor/firmware/tsp_stm/fts5cu56a_r11s.bin|904b8e1b774cd03349e743ef6bca916a9fcfaef0
++vendor/firmware/tsp_synaptics/s3907_r11s.bin|3f407da99dda124eb0912abefe8d81c97996c2e9
+ 
+ # Graphics
+-vendor/lib64/libexynosgraphicbuffer.so:vendor/lib64/libexynosgraphicbuffer_camera.so;FIX_SONAME
++vendor/lib64/libexynosgraphicbuffer.so:vendor/lib64/libexynosgraphicbuffer_camera.so;FIX_SONAME|c7fa850da5e8cc488ad6a1f8bc6ba300d0fa16df|2b2cec346442e0ce38075a0a0d1c547a8b233dcc
+ 
+ # NFC
+-vendor/firmware/nfc/sec_s3nsen6_firmware.bin
+-vendor/etc/nfc/sec_s3nsen6_hwreg.bin
+-vendor/etc/nfc/sec_s3nsen6_swreg.bin
++vendor/firmware/nfc/sec_s3nsen6_firmware.bin|cddebe918815b10675df0c266a2f1cfe1567b4b1
++vendor/etc/nfc/sec_s3nsen6_hwreg.bin|2691b617ab3d289705763cd16bc35848eb3a44d3
++vendor/etc/nfc/sec_s3nsen6_swreg.bin|7b5a9bb5f09288092386e77625e427cc6667bb6f
+ 
+ # RAMDisk
+-vendor/firmware/tsp_stm/fts5cu56a_r11s.bin:recovery/root/vendor/firmware/tsp_stm/fts5cu56a_r11s.bin
+-vendor/firmware/tsp_stm/fts5cu56a_r11s.bin:vendor_ramdisk/vendor/firmware/tsp_stm/fts5cu56a_r11s.bin
+-vendor/firmware/tsp_synaptics/s3907_r11s.bin:recovery/root/vendor/firmware/tsp_synaptics/s3907_r11s.bin
+-vendor/firmware/tsp_synaptics/s3907_r11s.bin:vendor_ramdisk/vendor/firmware/tsp_synaptics/s3907_r11s.bin
++vendor/firmware/tsp_stm/fts5cu56a_r11s.bin:recovery/root/vendor/firmware/tsp_stm/fts5cu56a_r11s.bin|904b8e1b774cd03349e743ef6bca916a9fcfaef0
++vendor/firmware/tsp_stm/fts5cu56a_r11s.bin:vendor_ramdisk/vendor/firmware/tsp_stm/fts5cu56a_r11s.bin|904b8e1b774cd03349e743ef6bca916a9fcfaef0
++vendor/firmware/tsp_synaptics/s3907_r11s.bin:recovery/root/vendor/firmware/tsp_synaptics/s3907_r11s.bin|3f407da99dda124eb0912abefe8d81c97996c2e9
++vendor/firmware/tsp_synaptics/s3907_r11s.bin:vendor_ramdisk/vendor/firmware/tsp_synaptics/s3907_r11s.bin|3f407da99dda124eb0912abefe8d81c97996c2e9
+ 
+ # Sensors
+-vendor/lib64/sensors.inputvirtual.so
+-vendor/etc/init/init.sensorhub.rc
+-vendor/firmware/os.checked.bin
++vendor/lib64/sensors.inputvirtual.so|1c84e106c15f811aa3e7bc7c257b459ee0384a85|2b1915862c7499ce3164f88a9f0db68d35eae290
++vendor/etc/init/init.sensorhub.rc|802555bdc3d80b655125fc212cd2022013131a29
++vendor/firmware/os.checked.bin|26b9df825ddc0a51c78841e86f2ca3cf70a04101
+ 
+ # TEEgris firmware (latest)
+-vendor/tee/00000000-0000-0000-0000-46494e474552:vendor/etc/tee_new/00000000-0000-0000-0000-46494e474552
+-vendor/tee/00000000-0000-0000-0000-544545535355:vendor/etc/tee_new/00000000-0000-0000-0000-544545535355
++vendor/tee/00000000-0000-0000-0000-46494e474552:vendor/etc/tee_new/00000000-0000-0000-0000-46494e474552|0f805e54e0233e488809ce16555be2de9a1cf04b
++vendor/tee/00000000-0000-0000-0000-544545535355:vendor/etc/tee_new/00000000-0000-0000-0000-544545535355|860190239e16d6ac24209ce9c0708323b8fa5193
+ 
+ # TEEgris Firmware (S711BXXSAEYI1)
+-vendor/tee/00000000-0000-0000-0000-000000010081|b85778e275873884d9c6e8bb24deb29301331f50
+-vendor/tee/00000000-0000-0000-0000-000000020081|da1bf2bf5c27642dd568ba6fe1be4f1dfc512143
+-vendor/tee/00000000-0000-0000-0000-000000534b4d|55ab74177cb9504f874d7df958ec53ac44bb3d30
+-vendor/tee/00000000-0000-0000-0000-000048444350|2b248e216d5f3766fff11d0778efc90888c375f0
+-vendor/tee/00000000-0000-0000-0000-0000534b504d|10de58bda2e9c915caf64a0119734d4c9dc57946
+-vendor/tee/00000000-0000-0000-0000-0050524f4341|6bf27359dd4994e78d4e35fca4290aa0ffca8ec5
+-vendor/tee/00000000-0000-0000-0000-0053545354ab|40c5d4899e10dff19b976febc5aacc6fe02fd674
+-vendor/tee/00000000-0000-0000-0000-00575644524d|e8ef6c285912ad4d564c668976bda476caba9245
+-vendor/tee/00000000-0000-0000-0000-42494f535542|63db93ad1187f6759e57115ffc6a43f2e0097237
+-vendor/tee/00000000-0000-0000-0000-46494e474552|c4c94ec52398cb0de7618685b6e41b43eceb3cd7
+-vendor/tee/00000000-0000-0000-0000-4662436b6d52|fe8ba91081863a90b1c8c402f98fb382e2690c34
+-vendor/tee/00000000-0000-0000-0000-474154454b45|6ddece907b54582bc15d1fc42e3ec753ada5c3be
+-vendor/tee/00000000-0000-0000-0000-487641557457|91bca92a367a1206b0826066d038c8c0c7b09c44
+-vendor/tee/00000000-0000-0000-0000-4b45594d5354|60c8ef9e35f5625c0fe551bd4a6a5deef8dc102e
+-vendor/tee/00000000-0000-0000-0000-4d5053545549|c266c5c2b6de20966732af1e999faa7d632a4f44
+-vendor/tee/00000000-0000-0000-0000-4d704e434954|34d15170931bd41d22c2bcd832c98a7e2c414216
+-vendor/tee/00000000-0000-0000-0000-4d70536b566e|38bb4713d60a6fa86b83ae37a285b68864ec6b55
+-vendor/tee/00000000-0000-0000-0000-4d7073534d43|3eb9f712a0ce2450ade51880fa4d50d80cb5ae3b
+-vendor/tee/00000000-0000-0000-0000-4d7073617574|2a0db901a25788e8f35df7ad859e561d9ae63c33
+-vendor/tee/00000000-0000-0000-0000-505256544545|c214645ebcd502c7cce7dcc267c8e2b32facc575
+-vendor/tee/00000000-0000-0000-0000-534258505859|dfa0fc61ef88dde41eb673aa9b947c1f201fc74a
+-vendor/tee/00000000-0000-0000-0000-5345435f4652|acf81c9a679bd0bba5c8d52210f56b832b512dc7
+-vendor/tee/00000000-0000-0000-0000-53454d655345|0695a09fcc12cd5e0c34fa34031ad76484e06104
+-vendor/tee/00000000-0000-0000-0000-54412d48444d|6897f9acfe0cfa34a2929473e15e3d932dd5ae40
+-vendor/tee/00000000-0000-0000-0000-544545535355|86fb870533b15ad2c51d7817a62f2dd6812932b6
+-vendor/tee/00000000-0000-0000-0000-54496473706c|c302a177a1a12fc8d9f5671ed33c8cb8d7384336
+-vendor/tee/00000000-0000-0000-0000-544974684c6c|997688a9663a8756e3dd15c4686f82b1fb1f4fd9
+-vendor/tee/00000000-0000-0000-0000-564c544b5052|5f24f686b8bcc1d53c64384834a9d3e83b34c2eb
+-vendor/tee/00000000-0000-0000-0000-64756c444152|d0cc33b132f931b3cf154d7fd78e4643f7e0f9d6
+-vendor/tee/00000000-0000-0000-0000-656e676d6f64|a0ab695de265282e5aaaf0d08be67e48be10058c
+-vendor/tee/00000000-0000-0000-0000-657365636f6d|a15926b45605a02510370dc7be09bf736dde8885
+-vendor/tee/00000000-0000-0000-0000-6b6e78677564|dea87dbc03057806a01057b86169ef54257af538
+-vendor/tee/00000000-0000-0000-0000-6d706f667376|376e194889a30ae433571b3ace0eb3306eb725d2
+-vendor/tee/00000000-0000-0000-0000-6d73745f5441|d0044e1a4e00a003f7df309577646661809f7ac1
+-vendor/tee/ffffffff-0000-0000-0000-000000000030|0638993a839d6bc7379ea3e9bd780dc57888080f
++vendor/tee/00000000-0000-0000-0000-000000010081|3f639057e50deaf919f63ce5ff1f843b24a66fbc
++vendor/tee/00000000-0000-0000-0000-000000020081|7c7b5e4eb013456deb4197268995b914eff90ced
++vendor/tee/00000000-0000-0000-0000-000000534b4d|88c3b1d46aa74c8a1c0beb5ac32e21eb786cb631
++vendor/tee/00000000-0000-0000-0000-000048444350|1ebc94bb00a988383b4b7b282d3c65fe97be2512
++vendor/tee/00000000-0000-0000-0000-0000534b504d|457fca7b65c7d98bb39388846bf18473b0c6cdb2
++vendor/tee/00000000-0000-0000-0000-0050524f4341|2cf61b707bb4b4dadf7864f506427ebe5228b4e6
++vendor/tee/00000000-0000-0000-0000-0053545354ab|02a14be4112ef4dd3542566e8fea6ce287e8025c
++vendor/tee/00000000-0000-0000-0000-00575644524d|6a2504af7bd3d1c6498f6e4a97ba8b38f9b2b430
++vendor/tee/00000000-0000-0000-0000-42494f535542|0c5eb436cc04234433d8cb06d063bb4e0380a11a
++vendor/tee/00000000-0000-0000-0000-46494e474552|0f805e54e0233e488809ce16555be2de9a1cf04b
++vendor/tee/00000000-0000-0000-0000-4662436b6d52|0bb057c0a6c8d48249a3f9adf2a3c21708a3e279
++vendor/tee/00000000-0000-0000-0000-474154454b45|8b3f878303bc7d48b14712062d43c710905145ce
++vendor/tee/00000000-0000-0000-0000-487641557457|5eb80df61c60e65f5521f53b18454f81ba2b3a1c
++vendor/tee/00000000-0000-0000-0000-4b45594d5354|bc9dc91980a82bbae0dbacc1eb6b913a590b2f82
++vendor/tee/00000000-0000-0000-0000-4d5053545549|932e522c525d9317439b1ba7f4b5fb84f5b317eb
++vendor/tee/00000000-0000-0000-0000-4d704e434954|d4bc42248d42b0a6dc832a0445e138a3c23a1092
++vendor/tee/00000000-0000-0000-0000-4d70536b566e|043219a059cbb2da9941b7a3f57e267ac167f472
++vendor/tee/00000000-0000-0000-0000-4d7073534d43|2ad59ea24fe7b61785ba6dd82c08430b4f4acc8c
++vendor/tee/00000000-0000-0000-0000-4d7073617574|f737054ac56eb2da03f69ccd49a0cdd5b8c6affc
++vendor/tee/00000000-0000-0000-0000-505256544545|8eea4cbe2b805b902002bb7c052d9fb3a908320b
++vendor/tee/00000000-0000-0000-0000-534258505859|0f2f5ee3e13fd600c64bedea937904e6bc6adfea
++vendor/tee/00000000-0000-0000-0000-5345435f4652|8ba4d32bc4357e03b641286531333422d51b6366
++vendor/tee/00000000-0000-0000-0000-53454d655345|05a8ec66d0e550a26e63109812c875f56a47ec7f
++vendor/tee/00000000-0000-0000-0000-54412d48444d|35ee424116f0424411011bb3b1539cea993d9def
++vendor/tee/00000000-0000-0000-0000-544545535355|860190239e16d6ac24209ce9c0708323b8fa5193
++vendor/tee/00000000-0000-0000-0000-54496473706c|899ab4bd9ff65ae8dd7df02fdf9476f79bc8d440
++vendor/tee/00000000-0000-0000-0000-544974684c6c|e4c4f6e76d221033d524e47d851a23295da2d317
++vendor/tee/00000000-0000-0000-0000-564c544b5052|a33111b0926a068a8ab3d7d340e4b6508641be35
++vendor/tee/00000000-0000-0000-0000-64756c444152|ae9a29ce7f0161d3c8250d994ed51dd409e83135
++vendor/tee/00000000-0000-0000-0000-656e676d6f64|a93acc573b5e1f84c059ec272f48de8c945d2224
++vendor/tee/00000000-0000-0000-0000-657365636f6d|0d8ac57cde94b711e2ea50c6e855a5b8d02be417
++vendor/tee/00000000-0000-0000-0000-6b6e78677564|a1861474ee9ca2a90a0b6c081724f0812edacee6
++vendor/tee/00000000-0000-0000-0000-6d706f667376|f80a8dcfba34741d05abef28ee2194bfbea93286
++vendor/tee/00000000-0000-0000-0000-6d73745f5441|00af5db87345423213a013b06352cdc9040f2ec2
++vendor/tee/ffffffff-0000-0000-0000-000000000030|15cc5d0a18d84b97fd9b677f80c4f907c506e12e
+ vendor/tee/tui/resolution_common/ID00000100|a091703ae478a3da9b16201f559d296a665d7b8d
+-vendor/tee/driver/00000000-0000-0000-0000-494363447256|89b74d6d789eb44c9888ff4432fd948a768980e8
+-vendor/tee/driver/00000000-0000-0000-0000-4d53546d7374|6462be50e6e060ad8303783666320945210bffee
+-vendor/tee/driver/00000000-0000-0000-0000-53626f786476|5bbbcba42fcc435f57e3ca1f7a2deda44852f5f8
+-vendor/tee/driver/00000000-0000-0000-0000-564c544b4456|f90e41383ca37768fb1c79bb036f1804fc268d15
++vendor/tee/driver/00000000-0000-0000-0000-494363447256|a5c918d9343616b78fac89e18f015b3376c5b6b2
++vendor/tee/driver/00000000-0000-0000-0000-4d53546d7374|665d781354760aacd94ac83d2f7647f1431bc1fb
++vendor/tee/driver/00000000-0000-0000-0000-53626f786476|76c0a2be5795939d03cd6d4ab57f9d14dac4f7b5
++vendor/tee/driver/00000000-0000-0000-0000-564c544b4456|4a871e0c590faf0d4b79617b727ced89e20f169b
+ vendor/tee/driver/18d9f073-18a5-4ade-9def-875e07f7f293_|dfec28fe72d4422b9a9b0c79dc277612092a38c8
+ 
+ # Vibrator
+-vendor/firmware/aw8622x_haptic.bin
+-vendor/firmware/RTP1_RTP.bin
+-vendor/firmware/RTP10_RTP.bin
+-vendor/firmware/RTP100_RTP.bin
+-vendor/firmware/RTP101_RTP.bin
+-vendor/firmware/RTP102_RTP.bin
+-vendor/firmware/RTP103_RTP.bin
+-vendor/firmware/RTP104_RTP.bin
+-vendor/firmware/RTP105_RTP.bin
+-vendor/firmware/RTP106_RTP.bin
+-vendor/firmware/RTP107_RTP.bin
+-vendor/firmware/RTP108_RTP.bin
+-vendor/firmware/RTP109_RTP.bin
+-vendor/firmware/RTP11_RTP.bin
+-vendor/firmware/RTP12_RTP.bin
+-vendor/firmware/RTP13_RTP.bin
+-vendor/firmware/RTP14_RTP.bin
+-vendor/firmware/RTP15_RTP.bin
+-vendor/firmware/RTP16_RTP.bin
+-vendor/firmware/RTP17_RTP.bin
+-vendor/firmware/RTP19_RTP.bin
+-vendor/firmware/RTP27_RTP.bin
+-vendor/firmware/RTP36_RTP.bin
+-vendor/firmware/RTP37_RTP.bin
+-vendor/firmware/RTP38_RTP.bin
+-vendor/firmware/RTP110_RTP.bin
+-vendor/firmware/RTP111_RTP.bin
+-vendor/firmware/RTP2_RTP.bin
+-vendor/firmware/RTP24_RTP.bin
+-vendor/firmware/RTP25_RTP.bin
+-vendor/firmware/RTP28_RTP.bin
+-vendor/firmware/RTP29_RTP.bin
+-vendor/firmware/RTP3_RTP.bin
+-vendor/firmware/RTP30_RTP.bin
+-vendor/firmware/RTP31_RTP.bin
+-vendor/firmware/RTP32_RTP.bin
+-vendor/firmware/RTP33_RTP.bin
+-vendor/firmware/RTP34_RTP.bin
+-vendor/firmware/RTP35_RTP.bin
+-vendor/firmware/RTP39_RTP.bin
+-vendor/firmware/RTP4_RTP.bin
+-vendor/firmware/RTP40_RTP.bin
+-vendor/firmware/RTP41_RTP.bin
+-vendor/firmware/RTP42_RTP.bin
+-vendor/firmware/RTP47_RTP.bin
+-vendor/firmware/RTP48_RTP.bin
+-vendor/firmware/RTP5_RTP.bin
+-vendor/firmware/RTP50_RTP.bin
+-vendor/firmware/RTP51_RTP.bin
+-vendor/firmware/RTP52_RTP.bin
+-vendor/firmware/RTP53_RTP.bin
+-vendor/firmware/RTP54_RTP.bin
+-vendor/firmware/RTP55_RTP.bin
+-vendor/firmware/RTP56_RTP.bin
+-vendor/firmware/RTP57_RTP.bin
+-vendor/firmware/RTP58_RTP.bin
+-vendor/firmware/RTP59_RTP.bin
+-vendor/firmware/RTP6_RTP.bin
+-vendor/firmware/RTP60_RTP.bin
+-vendor/firmware/RTP61_RTP.bin
+-vendor/firmware/RTP62_RTP.bin
+-vendor/firmware/RTP63_RTP.bin
+-vendor/firmware/RTP64_RTP.bin
+-vendor/firmware/RTP65_RTP.bin
+-vendor/firmware/RTP66_RTP.bin
+-vendor/firmware/RTP67_RTP.bin
+-vendor/firmware/RTP68_RTP.bin
+-vendor/firmware/RTP69_RTP.bin
+-vendor/firmware/RTP7_RTP.bin
+-vendor/firmware/RTP70_RTP.bin
+-vendor/firmware/RTP71_RTP.bin
+-vendor/firmware/RTP72_RTP.bin
+-vendor/firmware/RTP73_RTP.bin
+-vendor/firmware/RTP74_RTP.bin
+-vendor/firmware/RTP75_RTP.bin
+-vendor/firmware/RTP76_RTP.bin
+-vendor/firmware/RTP77_RTP.bin
+-vendor/firmware/RTP78_RTP.bin
+-vendor/firmware/RTP79_RTP.bin
+-vendor/firmware/RTP8_RTP.bin
+-vendor/firmware/RTP80_RTP.bin
+-vendor/firmware/RTP82_RTP.bin
+-vendor/firmware/RTP83_RTP.bin
+-vendor/firmware/RTP84_RTP.bin
+-vendor/firmware/RTP85_RTP.bin
+-vendor/firmware/RTP86_RTP.bin
+-vendor/firmware/RTP87_RTP.bin
+-vendor/firmware/RTP88_RTP.bin
+-vendor/firmware/RTP89_RTP.bin
+-vendor/firmware/RTP9_RTP.bin
+-vendor/firmware/RTP90_RTP.bin
+-vendor/firmware/RTP91_RTP.bin
+-vendor/firmware/RTP92_RTP.bin
+-vendor/firmware/RTP93_RTP.bin
+-vendor/firmware/RTP94_RTP.bin
+-vendor/firmware/RTP95_RTP.bin
+-vendor/firmware/RTP96_RTP.bin
+-vendor/firmware/RTP97_RTP.bin
+-vendor/firmware/RTP98_RTP.bin
+-vendor/firmware/RTP99_RTP.bin
++vendor/firmware/aw8622x_haptic.bin|c71e9b247388fc56f9dc5c6afb2775fb30a9cd1c
++vendor/firmware/RTP1_RTP.bin|2e9f722468c912526a96df2dd26573deb3cac1b0
++vendor/firmware/RTP10_RTP.bin|93c30bc6a8d329ab02ef05b673fc6f549a878078
++vendor/firmware/RTP100_RTP.bin|824ac34ca9393cef9273fb08a34e3d019f834500
++vendor/firmware/RTP101_RTP.bin|ca4c065a5fdcba89466f357c60f89872a6e46a35
++vendor/firmware/RTP102_RTP.bin|ae2aa830b26b0535e79703a76f7c3d1582971fc9
++vendor/firmware/RTP103_RTP.bin|c0d5bbcf3083e01f02ff35578d197f6c82487737
++vendor/firmware/RTP104_RTP.bin|46699e283e5c3b630039b45208028ca5d0b0ad5b
++vendor/firmware/RTP105_RTP.bin|86ca7ee3004ed4ee5c62a1088981596e4c6decbf
++vendor/firmware/RTP106_RTP.bin|5ae08553b4276a1546653716a886dce35bbb2665
++vendor/firmware/RTP107_RTP.bin|06c63549ce33a65a99c9135815d183331f0ccb16
++vendor/firmware/RTP108_RTP.bin|02a0d35b2c6f29a8068d08d62b5b1134bfac3dd6
++vendor/firmware/RTP109_RTP.bin|c7d33b908e1876906e311b97a04e15599a9d5691
++vendor/firmware/RTP11_RTP.bin|44ff078def8bde553d49041f6d175ba42acb0b20
++vendor/firmware/RTP12_RTP.bin|f3df044cd9cae9de7934b4dd459a817d99f79139
++vendor/firmware/RTP13_RTP.bin|a693edc21f81097d0e5de08875ea57c4bac934c9
++vendor/firmware/RTP14_RTP.bin|5f97a94604ca41204a0de60de58229a34457ad23
++vendor/firmware/RTP15_RTP.bin|13abb49879a4f5d528219a989a467a2bdb61fd62
++vendor/firmware/RTP16_RTP.bin|e158cf33659c8409a4877e4e25fa2d1bf89c12ae
++vendor/firmware/RTP17_RTP.bin|e7754af2e409775dbce18a9c296528584bd88584
++vendor/firmware/RTP19_RTP.bin|6873d2618b8d0300dc1b7e622fbd9fe203a65641
++vendor/firmware/RTP27_RTP.bin|1a38a0e0c98a52e1d7a4e6fb7cf9e926eb01cab6
++vendor/firmware/RTP36_RTP.bin|31cd1e715955ff139cd6e6c626ee7836def24cb0
++vendor/firmware/RTP37_RTP.bin|b891244dc73dab7e9fd53606b71fda8e944adb35
++vendor/firmware/RTP38_RTP.bin|925178b43d9a7c49389c5febae5fdd798d56037c
++vendor/firmware/RTP110_RTP.bin|99e1bcb8b83583a477b6d054ec6082282f195e42
++vendor/firmware/RTP111_RTP.bin|dad7ac4fbe9a835029180750de9bf21e968755e0
++vendor/firmware/RTP2_RTP.bin|a115ef7267c79cfa42c72cd7e58758727ac2d6c7
++vendor/firmware/RTP24_RTP.bin|1eb0bec53eb62a908afc0820c267f72ec42f46b6
++vendor/firmware/RTP25_RTP.bin|fdfcea62d1e68c0f2626acf5a956dc3149fe4818
++vendor/firmware/RTP28_RTP.bin|837f639cc7e86e75296364fe3109dbade267ed9f
++vendor/firmware/RTP29_RTP.bin|afef54e21419b1509c1154e2c076a29a076825fe
++vendor/firmware/RTP3_RTP.bin|044c58f4d633132b08341200d05d44b1f92114f8
++vendor/firmware/RTP30_RTP.bin|2f95cb6e7c018e146c81faea0a8445ebc4361ac1
++vendor/firmware/RTP31_RTP.bin|106699027a6fc2290070ca32c2abdcf48df71059
++vendor/firmware/RTP32_RTP.bin|106699027a6fc2290070ca32c2abdcf48df71059
++vendor/firmware/RTP33_RTP.bin|e82fb08480b824f8524d7ef2cde2904c1573644b
++vendor/firmware/RTP34_RTP.bin|a488621daca01c1f489344fbf696e746874d71d9
++vendor/firmware/RTP35_RTP.bin|2e3e9a466037514160c1c091d6efef713fa8d5bf
++vendor/firmware/RTP39_RTP.bin|111d7aff0de1fde10c16e95d97ea100a27eaccc6
++vendor/firmware/RTP4_RTP.bin|f9303d8f33e64e2357199e63617f28957e709298
++vendor/firmware/RTP40_RTP.bin|5fc84b516efbd5f6a3e93a0a1ebe475488437bb1
++vendor/firmware/RTP41_RTP.bin|85cd308d8283df54ec5900178bac5c0caa69db02
++vendor/firmware/RTP42_RTP.bin|e1d6600071112750918cd306c1582f3930881ff1
++vendor/firmware/RTP47_RTP.bin|82e85408e6ddb4e66927e3d946984b3c8175f6a1
++vendor/firmware/RTP48_RTP.bin|17a89d27338ce94cdaa850707fc894d136dfab30
++vendor/firmware/RTP5_RTP.bin|fb94c40b21f2f651ad842e0731997863515f6f1e
++vendor/firmware/RTP50_RTP.bin|0f47b7af0963c38d17aba19d7fa95e63eb761325
++vendor/firmware/RTP51_RTP.bin|792442a49ad145ce621ad21df6db229c91f9d885
++vendor/firmware/RTP52_RTP.bin|4abeb40548a78d7e274a285e583afc45ff5f1772
++vendor/firmware/RTP53_RTP.bin|d1fb3c271ba1e777d4e227571bff0508fad6035d
++vendor/firmware/RTP54_RTP.bin|e14e82758b6e390730156487523eec8dae91735b
++vendor/firmware/RTP55_RTP.bin|bb687c0ad4fd19b93cb76bb1dad5408e93b09adb
++vendor/firmware/RTP56_RTP.bin|d3f28611af47024554d5455cee7a51dd682c450c
++vendor/firmware/RTP57_RTP.bin|17f4529ec33d51b01fc5708e5170a0350eabd8ea
++vendor/firmware/RTP58_RTP.bin|87f52a8fb38501024cf62082df3a40bba106311f
++vendor/firmware/RTP59_RTP.bin|f75064762833fb2d8876654fbb6c27d84bdb5746
++vendor/firmware/RTP6_RTP.bin|a2b7c61c4366c8578afb846cd956f25b0a01866d
++vendor/firmware/RTP60_RTP.bin|93db253f666e3560076c5c438c39d2c28df5028b
++vendor/firmware/RTP61_RTP.bin|a87249dcfdce7656ee5df28c33453430dea1a53f
++vendor/firmware/RTP62_RTP.bin|f2f6c61bc46942ebac2e27965d3b79b849dd6a94
++vendor/firmware/RTP63_RTP.bin|2e5de0ee91076f04a2ac75635c5394cfe870e1b6
++vendor/firmware/RTP64_RTP.bin|8be9048aaa2fb16cb3e3981168158d3ac01e0468
++vendor/firmware/RTP65_RTP.bin|4d864e38a09d093fcefdc767d9fda926d86b81ea
++vendor/firmware/RTP66_RTP.bin|d711ce7dc2c6539b08584f08dfcb4e2be46a9a09
++vendor/firmware/RTP67_RTP.bin|ee5115a70e67dd2204d79fa83cfa6c5b82ae1ec1
++vendor/firmware/RTP68_RTP.bin|6e8b6f99472673e7b5b74b12acbdd6f6fbcf1ba3
++vendor/firmware/RTP69_RTP.bin|5a30f5d2afda5eb7c92dd04ebb0457ac372dc1ba
++vendor/firmware/RTP7_RTP.bin|6c66ed9c5b572da70c5473f5e9a01aa2a8205d41
++vendor/firmware/RTP70_RTP.bin|ac43a88195a90a0ff2703aa61224d421ea39a5f4
++vendor/firmware/RTP71_RTP.bin|f8c650e4f0786521e22c80112dd191f526eb8ef0
++vendor/firmware/RTP72_RTP.bin|d97f98b3e83bdfdce7dd335637f93d6be4749a05
++vendor/firmware/RTP73_RTP.bin|89cdabd72198faca4a9f61ae85bed351d84b4cde
++vendor/firmware/RTP74_RTP.bin|58344b9ff17255a121e0d88164aeec52e58c436f
++vendor/firmware/RTP75_RTP.bin|7485505ac4b77ead3a1d2dbd20571ffea7b0fde0
++vendor/firmware/RTP76_RTP.bin|43c1db52248c053dddc71e3d6bb0a11583bc47e7
++vendor/firmware/RTP77_RTP.bin|5df04e9376c564d48d0bf6ecf957e3b25634f06b
++vendor/firmware/RTP78_RTP.bin|b2b617cf12e66ba25f80e8c480219c8244e0e325
++vendor/firmware/RTP79_RTP.bin|e59ec15182c464c2252bb0fb0dec2fbda743384e
++vendor/firmware/RTP8_RTP.bin|91e03c0f765a1e615dfff9a6ad441b4c65393f70
++vendor/firmware/RTP80_RTP.bin|15e45ae52e7b7fbaafdb20e255594da750e51038
++vendor/firmware/RTP82_RTP.bin|48133103d3b45eefc9b6f388a84ccac9fcafb0c8
++vendor/firmware/RTP83_RTP.bin|34564eefb59739824dd11f9b3387485f5148f94f
++vendor/firmware/RTP84_RTP.bin|ebb2469da50f49dffe9263e401b518c455600d81
++vendor/firmware/RTP85_RTP.bin|4ce6e1f832debc1264673af7fd3aaf04705cf5ee
++vendor/firmware/RTP86_RTP.bin|7cd9768a0b9abb6dcb22e73a836acbb239b7c487
++vendor/firmware/RTP87_RTP.bin|e3a7f67d68e90e14f8e54c5a7170a3605e96ef06
++vendor/firmware/RTP88_RTP.bin|332504ae802d82e1d1e85d364c93b6816cf841a6
++vendor/firmware/RTP89_RTP.bin|e1e31a75753c2aef4b0554b89ea56012ae92f096
++vendor/firmware/RTP9_RTP.bin|4fe957896590ed1035aef69af6046efa02ba74cb
++vendor/firmware/RTP90_RTP.bin|0648e4b4f5c834ba6d2600fea75f8d96665859cc
++vendor/firmware/RTP91_RTP.bin|fa140b7ced01c479bc09172d4b53cd11d6e97d62
++vendor/firmware/RTP92_RTP.bin|adc3a527d6304b2fbe0ecfadc23555f9fac2b544
++vendor/firmware/RTP93_RTP.bin|775e4dace34bc2fce070bdd918da1fffcfc5a36c
++vendor/firmware/RTP94_RTP.bin|67b607b5a2b81f9d457f1bc432d7b3342655f8d9
++vendor/firmware/RTP95_RTP.bin|3292453694e4a28afe13ca828832e84ac689d5c1
++vendor/firmware/RTP96_RTP.bin|97ac038f89ab0b9a9a190ce04c1494e08ecb1a7c
++vendor/firmware/RTP97_RTP.bin|3ca1a2c0b2940debedb4e6b1afe2a7d73bde4e83
++vendor/firmware/RTP98_RTP.bin|140c5edfb37815f5be934be19c28f7a21a7f2b49
++vendor/firmware/RTP99_RTP.bin|b03f99b580cbd67f5f9b980bd6c1207b20937cb2
+ 
+ # Wi-Fi
+-vendor/etc/init/wifi_qcom_ap_exynos.rc
+-vendor/etc/init/wifi.rc
+-vendor/firmware/Data.msc
+-vendor/firmware/qca6490/amss20.bin
+-vendor/firmware/qca6490/bdwlan.elf
+-vendor/firmware/qca6490/bdwlan.elf1
+-vendor/firmware/qca6490/bdwlan.elf10
+-vendor/firmware/qca6490/bdwlan.elf2
+-vendor/firmware/qca6490/bdwlang.elf
+-vendor/firmware/qca6490/bdwlang.elf1
+-vendor/firmware/qca6490/bdwlang.elf10
+-vendor/firmware/qca6490/bdwlang.elf2
+-vendor/firmware/qca6490/m3.bin
+-vendor/firmware/qca6490/regdb.bin
+-vendor/firmware/wlan-connection-roaming-backup.ini
+-vendor/firmware/wlan-connection-roaming.ini
+-vendor/firmware/wlan/qcom_cfg.ini
++vendor/etc/init/wifi_qcom_ap_exynos.rc|f1cf739e9ec79fc545b940d2562d6bf989e30ad0
++vendor/etc/init/wifi.rc|32e5e693911ac0b8bc884cad6c29e1870d521513
++vendor/firmware/Data.msc|d0e6548f051b7472d30e29e15eb12c07443871e4
++vendor/firmware/qca6490/amss20.bin|9966cd9f6d6da95bb85ef211d69f68721e6fd1f2
++vendor/firmware/qca6490/bdwlan.elf|1942738470205b44dfa981264c2a895b4b3e7981
++vendor/firmware/qca6490/bdwlan.elf1|a168ee5949f1d3328967efc4c74a8e4971209975
++vendor/firmware/qca6490/bdwlan.elf10|208ecce6afc983d656b10544b794b51a778e15a5
++vendor/firmware/qca6490/bdwlan.elf2|9d5bd86b3700dd322a9b23065fd8efdde69df621
++vendor/firmware/qca6490/bdwlang.elf|a7b74f8d260cc656e3f1ee9f623319aad7518fe5
++vendor/firmware/qca6490/bdwlang.elf1|e5ea905b4e5fe366e7091cd6e04b25fcbc0eee88
++vendor/firmware/qca6490/bdwlang.elf10|1654d8ff4cffd9dcb4c7875e36d37831ec94f038
++vendor/firmware/qca6490/bdwlang.elf2|60ccf087a27568813ff2b7e880a2e11e7e914455
++vendor/firmware/qca6490/m3.bin|f6dd52dcc04945e63965c2b2862575b78848cf9a
++vendor/firmware/qca6490/regdb.bin|25fed5aeb2e9f060c6728fcc27a1fbce504de22b
++vendor/firmware/wlan-connection-roaming-backup.ini|3c0053eda0ebd27090b87c9e4ac5d893558be7cf
++vendor/firmware/wlan-connection-roaming.ini|3c0053eda0ebd27090b87c9e4ac5d893558be7cf
++vendor/firmware/wlan/qcom_cfg.ini|7c6595cc9ac7ce24465f9518c5f029840e1d60f7
+ 
+ # VNDK
+ system/system_ext/apex/com.android.vndk.v31/lib64/libui.so:vendor/lib64/libui-v31.so;FIX_SONAME|8234cbe1aae673f8e100b37b5f660739d0812f55|a0e31eab23d6bc92d575162e017d40b89ea146a7
+diff --git a/rro_overlays/ApertureOverlayDevice/res/values/config.xml b/rro_overlays/ApertureOverlayDevice/res/values/config.xml
+index 71067af..d424277 100644
+--- a/rro_overlays/ApertureOverlayDevice/res/values/config.xml
++++ b/rro_overlays/ApertureOverlayDevice/res/values/config.xml
+@@ -4,21 +4,26 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <resources>
+-    <!-- An array of triplets made of (camera ID, approximate zoom ratio, exact zoom ratio).
+-         These values will be added to the lens selector if one or more cameras uses the
+-         multi-camera API to let the user select which lens to use.
+-         It's highly recommended to leave config_enableAuxCameras to false, since with
+-         multi-camera API you only use a single camera device for all sensors.
+-         You may enable it if you need auxiliary camera devices for a set of cameras on one
+-         of the device's side (e.g. logical main back camera but multiple physical camera
+-         devices on front), in that case if a main device side's lens is referenced here
+-         all the auxiliary camera devices of that side will be ignored.
+-         You may be able to get the exact zoom ratio needed to trigger the lens switch from
+-         your stock camera app and observing the zoom ratio it sets with the following command:
+-         adb shell dumpsys media.camera | grep 'android.control.zoomRatio' -1
+-    -->
++    <bool name="config_enableAuxCameras">false</bool>
++
++    <!-- Hide cropped duplicate front camera (ID 3) and internal physical lenses -->
++    <string-array name="config_ignoredAuxCameraIds">
++        <item>2</item>
++        <item>3</item>
++        <item>4</item>
++        <item>5</item>
++        <item>6</item>
++    </string-array>
++
++    <!-- Logical multi-camera zoom stops for r11s (0.6x UW, 1x Main, 3x Tele) -->
+     <string-array name="config_logicalZoomRatios">
+         <item>0</item> <item>0.6</item> <item>0.60000002</item>
+         <item>0</item> <item>3</item> <item>3</item>
+     </string-array>
++
++    <!-- Expose 1080p60 on back (ID 0) and front (ID 1) where HAL min frame duration is 16.6ms -->
++    <string-array name="config_additionalVideoConfigurations">
++        <item>0</item> <item>fhd</item> <item>60</item>
++        <item>1</item> <item>fhd</item> <item>60</item>
++    </string-array>
+ </resources>
+diff --git a/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml b/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml
+index 2d59d15..87c4f34 100644
+--- a/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml
++++ b/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml
+@@ -6,4 +6,8 @@
+ <resources>
+     <!-- Default for Settings.Global.DEVICE_NAME $1=MODEL-->
+     <string name="def_device_name_simple">Galaxy S23 FE</string>
++
++    <!-- OxygenRR instant-response 0.25x animations -->
++    <fraction name="def_window_animation_scale">25%</fraction>
++    <fraction name="def_window_transition_scale">25%</fraction>
+ </resources>

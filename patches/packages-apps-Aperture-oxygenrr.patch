@@ -1,0 +1,70 @@
+diff --git a/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt b/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt
+index d64c48a..1f8d2d8 100644
+--- a/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt
++++ b/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt
+@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
+ import android.app.Application
+ import androidx.camera.camera2.internal.CameraCompatibilityFilter
+ import com.google.android.material.color.DynamicColors
++import com.google.android.material.color.DynamicColorsOptions
+ import kotlinx.coroutines.MainScope
+ import org.lineageos.aperture.repositories.CameraRepository
+ import org.lineageos.aperture.repositories.MediaRepository
+@@ -27,8 +28,13 @@ class ApertureApplication : Application() {
+     override fun onCreate() {
+         super.onCreate()
+ 
+-        // Observe dynamic colors changes
+-        DynamicColors.applyToActivitiesIfAvailable(this)
++        // Observe dynamic colors changes (camera UI keeps fixed OxygenRR #000000 x #EB0028 palette)
++        DynamicColors.applyToActivitiesIfAvailable(
++            this,
++            DynamicColorsOptions.Builder()
++                .setPrecondition { activity, _ -> activity !is CameraActivity }
++                .build()
++        )
+ 
+         // Set backward compatible camera ids
+         CameraCompatibilityFilter.setBackwardCompatibleCameraIds(
+diff --git a/app/src/main/res/drawable/ic_shutter_base.xml b/app/src/main/res/drawable/ic_shutter_base.xml
+index f6f3800..44f0205 100644
+--- a/app/src/main/res/drawable/ic_shutter_base.xml
++++ b/app/src/main/res/drawable/ic_shutter_base.xml
+@@ -10,7 +10,7 @@
+     android:viewportHeight="72">
+     <group android:name="backplate">
+         <path
+-            android:fillColor="@color/gray_10"
++            android:fillColor="@color/oxygen_black"
+             android:fillType="evenOdd"
+             android:pathData="M70 36C70 54.7777 54.7777 70 36 70C17.2223 70 2 54.7777 2 36C2 17.2223 17.2223 2 36 2C54.7777 2 70 17.2223 70 36Z"
+             android:strokeWidth="4"
+diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
+index e5a30f9..332f2d2 100644
+--- a/app/src/main/res/values/colors.xml
++++ b/app/src/main/res/values/colors.xml
+@@ -8,5 +8,7 @@
+     <color name="gray_60">#FF2A3232</color>
+     <color name="dark_grey">#FF444444</color>
+     <color name="yellow">#E9B650</color>
+-    <color name="rec_red">#FFE95950</color>
++    <color name="rec_red">#FFEB0028</color>
++    <color name="oxygen_black">#FF000000</color>
++    <color name="oxygen_red">#FFEB0028</color>
+ </resources>
+diff --git a/app/src/main/res/values/themes.xml b/app/src/main/res/values/themes.xml
+index 7d061a2..2e18f14 100644
+--- a/app/src/main/res/values/themes.xml
++++ b/app/src/main/res/values/themes.xml
+@@ -19,6 +19,11 @@
+             shortEdges
+         </item>
+         <item name="enableEdgeToEdge">true</item>
++        <item name="colorPrimary">@color/oxygen_red</item>
++        <item name="colorSecondaryContainer">@color/oxygen_red</item>
++        <item name="colorOnSecondaryContainer">@android:color/white</item>
++        <item name="colorSurface">@color/oxygen_black</item>
++        <item name="android:colorBackground">@color/oxygen_black</item>
+     </style>
+ 
+     <!-- Secondary bar icons base theme -->

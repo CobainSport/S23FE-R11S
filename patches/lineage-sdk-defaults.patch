@@ -1,0 +1,21 @@
+diff --git a/packages/LineageSettingsProvider/res/values/defaults.xml b/packages/LineageSettingsProvider/res/values/defaults.xml
+index 1d59bacd..369d2999 100644
+--- a/packages/LineageSettingsProvider/res/values/defaults.xml
++++ b/packages/LineageSettingsProvider/res/values/defaults.xml
+@@ -62,7 +62,7 @@
+          * 1: Display the battery as a circle
+          * 2: Display the battery as plain text
+     -->
+-    <integer name="def_battery_style">0</integer>
++    <integer name="def_battery_style">1</integer>
+ 
+     <!-- Default clock position
+          * 0: show the clock in the right position (LTR)
+@@ -74,6 +74,6 @@
+     <!-- Defaults for AOSP Global -->
+ 
+     <!-- Default for Settings.Global.DISABLE_WINDOW_BLURS -->
+-    <integer name="def_disable_window_blurs">0</integer>
++    <integer name="def_disable_window_blurs">1</integer>
+ 
+ </resources>

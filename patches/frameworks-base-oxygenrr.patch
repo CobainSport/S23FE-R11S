@@ -1,0 +1,95 @@
+diff --git a/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt b/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt
+index 5ee4b9536446..4c6b49726814 100644
+--- a/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt
++++ b/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt
+@@ -223,13 +223,20 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+             }
+         }
+ 
++    private fun effectiveColor(isDozingState: Boolean): Int {
++        if (text == "1") return 0xFFEB0028.toInt()
++        if ((text.length == 1 && text[0].isDigit()) || text.contains(':')) return Color.WHITE
++        return if (isDozingState) aodColor else lockscreenColor
++    }
++
+     fun updateColor(lockscreenColor: Int, aodColor: Int = Color.WHITE) {
+         this.lockscreenColor = lockscreenColor
+         this.aodColor = aodColor
+-        lockscreenPaint.color = lockscreenColor
++        val appliedLockColor = effectiveColor(false)
++        lockscreenPaint.color = appliedLockColor
+ 
+         textAnimator.setTextStyle(
+-            TextAnimator.Style(color = if (dozeFraction < 0.5f) lockscreenColor else aodColor)
++            TextAnimator.Style(color = effectiveColor(dozeFraction >= 0.5f))
+         )
+         invalidate()
+     }
+@@ -398,7 +405,7 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+             isDozing,
+             TextAnimator.Style(
+                 fVar = fontVariations.getStandard(isDozing),
+-                color = if (isDozing) aodColor else lockscreenColor,
++                color = effectiveColor(isDozing),
+                 textSize = if (isDozing) aodFontSizePx else lockscreenPaint.textSize,
+             ),
+             TextAnimator.Animation(
+@@ -481,6 +488,11 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+             requestLayout()
+         } else {
+             updateAnimators(layout)
++            if (this::textAnimator.isInitialized) {
++                val appliedColor = effectiveColor(isDozing)
++                lockscreenPaint.color = effectiveColor(false)
++                textAnimator.setTextStyle(TextAnimator.Style(color = appliedColor))
++            }
+         }
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
+index 2d6145d17d76..6c2deb152c8f 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
+@@ -28,6 +28,7 @@ import androidx.compose.animation.animateColorAsState
+ import androidx.compose.animation.core.animateDpAsState
+ import androidx.compose.foundation.ExperimentalFoundationApi
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.border
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.combinedClickable
+ import androidx.compose.foundation.gestures.Orientation
+@@ -63,6 +64,7 @@ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.semantics.contentDescription
+ import androidx.compose.ui.semantics.role
+ import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.semantics.stateDescription
+ import androidx.compose.ui.semantics.toggleableState
+ import androidx.compose.ui.unit.Density
+@@ -227,6 +229,13 @@ fun ContentScope.Tile(
+                 modifier =
+                     modifier
+                         .then(surfaceRevealModifier)
++                        .then(
++                            if (uiState.visualState != STATE_ACTIVE) {
++                                Modifier.border(1.dp, Color(0xFF262626), tileShape)
++                            } else {
++                                Modifier
++                            }
++                        )
+                         .borderOnFocus(
+                             color = MaterialTheme.colorScheme.secondary,
+                             tileShape.topEnd,
+diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
+index ea7a1925d5ef..5c1b22fe43ee 100644
+--- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
++++ b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
+@@ -837,7 +837,7 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+ 
+         final boolean useBlackTheme = LineageSettings.Secure.getIntForUser(
+                 mContext.getContentResolver(), LineageSettings.Secure.BERRY_BLACK_THEME,
+-                0, currentUser) == 1;
++                1, currentUser) == 1;
+ 
+         // Compatibility with legacy themes, where full packages were defined, instead of just
+         // colors.

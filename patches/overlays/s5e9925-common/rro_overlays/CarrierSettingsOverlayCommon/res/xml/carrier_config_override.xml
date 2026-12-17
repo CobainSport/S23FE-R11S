@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<carrier_config>
+    <!-- libsec-ril may advertise stale QoS TFTs after IMS PDN re-setup; avoid 8s 145 drops -->
+    <int name="imsvoice.dedicated_bearer_wait_timer_millis_int" value="-1" />
+</carrier_config>

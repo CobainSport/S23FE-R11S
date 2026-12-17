@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- OxygenRR Stealth Carbon Settings Homepage Icons: Pitch Obsidian tiles + Pure White / OnePlus Red glyphs -->
+    <color name="homepage_generic_icon_background">#141414</color>
+
+    <color name="homepage_blue_variant_bg">#141414</color>
+    <color name="homepage_blue_bg">#141414</color>
+    <color name="homepage_pink_bg">#141414</color>
+    <color name="homepage_orange_bg">#141414</color>
+    <color name="homepage_yellow_bg">#141414</color>
+    <color name="homepage_green_bg">#141414</color>
+    <color name="homepage_grey_bg">#141414</color>
+    <color name="homepage_cyan_bg">#141414</color>
+    <color name="homepage_red_bg">#EB0028</color>
+    <color name="homepage_purple_bg">#141414</color>
+
+    <!-- Eliminate Google rainbow icon foreground tints -> crisp #F2F2F2 pure white + selective #EB0028 highlights -->
+    <color name="homepage_blue_variant_fg">#F2F2F2</color>
+    <color name="homepage_blue_fg">#F2F2F2</color>
+    <color name="homepage_pink_fg">#F2F2F2</color>
+    <color name="homepage_orange_fg">#F2F2F2</color>
+    <color name="homepage_yellow_fg">#F2F2F2</color>
+    <color name="homepage_green_fg">#EB0028</color>
+    <color name="homepage_grey_fg">#F2F2F2</color>
+    <color name="homepage_cyan_fg">#F2F2F2</color>
+    <color name="homepage_red_fg">#FFFFFF</color>
+    <color name="homepage_purple_fg">#F2F2F2</color>
+
+    <color name="homepage_battery_foreground">#EB0028</color>
+    <color name="homepage_system_foreground">#EB0028</color>
+
+    <color name="contextual_card_background">#0D0D0D</color>
+    <color name="notification_importance_button_unselected">#2A2A2A</color>
+
+    <!-- Biometric / UDFPS / Fingerprint OnePlus Red accents -->
+    <color name="biometric_enroll_intro_color_bar">#EB0028</color>
+    <color name="biometric_enroll_intro_color_icon">#EB0028</color>
+    <color name="biometric_enroll_intro_color_outline">#333333</color>
+    <color name="fingerprint_enrollment_finish_color_outline">#EB0028</color>
+    <color name="fingerprint_enrollment_fp_captured_color">#EB0028</color>
+    <color name="fingerprint_enrollment_progress_bar_bg_color">#222222</color>
+    <color name="fingerprint_enrollment_progress_bar_fill_color">#EB0028</color>
+    <color name="udfps_enroll_icon">#EB0028</color>
+    <color name="udfps_enroll_progress">#EB0028</color>
+    <color name="udfps_enroll_progress_help">#80EB0028</color>
+    <color name="udfps_moving_target_fill">#262626</color>
+</resources>

@@ -1,0 +1,362 @@
+diff --git a/configs/audio/audio_effects.xml b/configs/audio/audio_effects.xml
+index 273aae2..4e9123e 100644
+--- a/configs/audio/audio_effects.xml
++++ b/configs/audio/audio_effects.xml
+@@ -67,9 +67,7 @@
+             <apply effect="ns"/>
+         </stream>
+         <stream type="voice_communication">
+-            <apply effect="agc"/>
+             <apply effect="aec"/>
+-            <apply effect="ns"/>
+         </stream>
+     </preprocess>
+ 
+diff --git a/configs/init/firmware.sh.in b/configs/init/firmware.sh.in
+index a4687a0..a1eb7ed 100644
+--- a/configs/init/firmware.sh.in
++++ b/configs/init/firmware.sh.in
+@@ -4,6 +4,6 @@
+ # SPDX-License-Identifier: Apache-2.0
+ #
+ 
+-if strings /dev/block/modem | grep -Eq "FYI3|GZH3|EYI1|GZI4"; then
++if strings /dev/block/modem | grep -Eq "FYI3|GZH3|EYI1|GZI4|EYG1"; then
+     setprop vendor.firmware_flashable true
+ fi
+diff --git a/configs/init/tee.sh.in b/configs/init/tee.sh.in
+index a547fce..85e7bed 100644
+--- a/configs/init/tee.sh.in
++++ b/configs/init/tee.sh.in
+@@ -3,6 +3,6 @@
+ # We cannot use ro.bootloader as it comes from the old sboot.bin, but we can check in the "radio" (modem) partition.
+ # If the string for older TEE isn't matched, a system property will be set which will be used later to
+ # bind mount the correct TEEgris folder.
+-if ! strings /dev/block/modem | grep -Eq "FYI3|EYI1"; then
++if ! strings /dev/block/modem | grep -Eq "FYI3|EYI1|EYG1"; then
+     setprop vendor.teegris.new true
+ fi
+diff --git a/configs/power/powerhint.json b/configs/power/powerhint.json
+index e6a9efe..bee46cb 100644
+--- a/configs/power/powerhint.json
++++ b/configs/power/powerhint.json
+@@ -28,7 +28,39 @@
+             "Path": "/sys/kernel/gpu/gpu_max_clock",
+             "Values": [
+                 "1306000",
+-                "1095000"
++                "1095000",
++                "711000",
++                "404000"
++            ],
++            "DefaultIndex": 0,
++            "ResetOnInit": true
++        },
++        {
++            "Name": "CPULittleMaxFreq",
++            "Path": "/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq",
++            "Values": [
++                "1824000",
++                "1344000"
++            ],
++            "DefaultIndex": 0,
++            "ResetOnInit": true
++        },
++        {
++            "Name": "CPUMidMaxFreq",
++            "Path": "/sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq",
++            "Values": [
++                "2515000",
++                "1440000"
++            ],
++            "DefaultIndex": 0,
++            "ResetOnInit": true
++        },
++        {
++            "Name": "CPUPrimeMaxFreq",
++            "Path": "/sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq",
++            "Values": [
++                "2803000",
++                "960000"
+             ],
+             "DefaultIndex": 0,
+             "ResetOnInit": true
+@@ -214,6 +246,30 @@
+             "Duration": 0,
+             "Value": "1"
+         },
++        {
++            "PowerHint": "LOW_POWER",
++            "Node": "GPUMaxFreq",
++            "Duration": 0,
++            "Value": "404000"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Node": "CPULittleMaxFreq",
++            "Duration": 0,
++            "Value": "1344000"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Node": "CPUMidMaxFreq",
++            "Duration": 0,
++            "Value": "1440000"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Node": "CPUPrimeMaxFreq",
++            "Duration": 0,
++            "Value": "960000"
++        },
+         {
+             "PowerHint": "INTERACTION",
+             "Node": "EmsTuneReqMode",
+diff --git a/configs/props/vendor.prop b/configs/props/vendor.prop
+index 63380f3..4acdf0d 100644
+--- a/configs/props/vendor.prop
++++ b/configs/props/vendor.prop
+@@ -85,7 +85,7 @@ ro.surface_flinger.running_without_sync_framework=false
+ ro.surface_flinger.set_display_power_timer_ms=200
+ ro.surface_flinger.set_idle_timer_ms=250
+ ro.surface_flinger.set_touch_timer_ms=300
+-ro.surface_flinger.supports_background_blur=1
++ro.surface_flinger.supports_background_blur=0
+ ro.surface_flinger.use_color_management=true
+ ro.surface_flinger.use_content_detection_for_refresh_rate=true
+ vendor.hwc.drm.device=/dev/dri/card1
+diff --git a/device-common.mk b/device-common.mk
+index fea7fb9..2347bda 100644
+--- a/device-common.mk
++++ b/device-common.mk
+@@ -181,6 +181,7 @@ endif
+ 
+ # Overlays
+ PRODUCT_PACKAGES += \
++    CarrierSettingsOverlayCommon \
+     FrameworkResOverlayCommon \
+     LineageSDKOverlayCommon \
+     SettingsOverlayCommon \
+diff --git a/proprietary-files-device.txt b/proprietary-files-device.txt
+index 25e1bf9..211b7e7 100644
+--- a/proprietary-files-device.txt
++++ b/proprietary-files-device.txt
+@@ -2,87 +2,87 @@
+ # device's proprietary-files.txt, unless pinned
+ 
+ # Audio
+-vendor/etc/dolby/dax-default.xml
+-vendor/etc/floating_feature.xml
+-vendor/etc/mixer_usb_default.xml
+-vendor/etc/mixer_usb_gray.xml
+-vendor/etc/mixer_usb_white.xml
+-vendor/etc/SoundBoosterParam.txt
+-vendor/firmware/SoundBoosterParam.bin
+-vendor/lib64/soundfx/libaudiosaplus_sec.so
+-vendor/lib64/soundfx/libswdap.so
+-vendor/lib64/soundfx/libswspatializer.so
++vendor/etc/dolby/dax-default.xml|95dcb515ba9194cd10bb0fe5a920bfd49e6c888c
++vendor/etc/floating_feature.xml|f9b3f13f78f64656380349f1667da9d099df5226
++vendor/etc/mixer_usb_default.xml|2edbd3955b2277ffa3e33dcf7f33f06f8194afc7
++vendor/etc/mixer_usb_gray.xml|978db066434bcfd54f9357f9147e527d20868fd9
++vendor/etc/mixer_usb_white.xml|7cd46de9e0349a1bc63aa62c7aa5d1fe13f8070b
++vendor/etc/SoundBoosterParam.txt|64f9392b6a424285b7c6672a375924be78c18b17
++vendor/firmware/SoundBoosterParam.bin|9557685e21e7704d23684e24e488cb1187d2d573
++vendor/lib64/soundfx/libaudiosaplus_sec.so|7dd47f84fbc88e9f484829d24f154ad3ad580fec
++vendor/lib64/soundfx/libswdap.so|cbad7f1c6a7c7c2a2a9d12ff53f74b43fc7b6854
++vendor/lib64/soundfx/libswspatializer.so|43f538170f32b4c1aab903c7396ea9034568a05d
+ 
+ # Camera
+-vendor/lib64/hw/camera.s5e9925.so
+-vendor/lib64/libeis_core.so
+-vendor/lib64/libeis_interface.so
+-vendor/lib64/libMERTA.so
+-vendor/lib64/libsemseg.so
+-vendor/lib64/libvdis_core.so
+-vendor/lib64/libvdis_interface.so
+-vendor/lib64/libvpl.so
++vendor/lib64/hw/camera.s5e9925.so|51236759ea0538644d07856e8908a4bf53df62a5|961d6a56d9e196f6251e15e060001af972c47daa
++vendor/lib64/libeis_core.so|993c4bce0f75704a00112cf0de4a132ea33565dd|9873dcb5822ea2cc5ea94e870958bfb8a0a27eeb
++vendor/lib64/libeis_interface.so|a74f9d29328c7192ad5df780edb95ae9b32fbccd
++vendor/lib64/libMERTA.so|5cfd2d7e8d7e8e9ec7ffce119976646003d35640
++vendor/lib64/libsemseg.so|0cf5eeeef1799a05e672584d68b92a0320db3749
++vendor/lib64/libvdis_core.so|dc64fa68dec1fe882b3a94154372be9cb541d9e2|c5c8f36e8b3fb620e53f648d53d3ff9a0c00f368
++vendor/lib64/libvdis_interface.so|060539a89939d332fc07e0e5ffa3e1b36a3fd568
++vendor/lib64/libvpl.so|e49ccce10df36800f96ea7658c11d5486b49fc63
+ 
+ # DQE
+-vendor/etc/dqe/calib_data_atc.xml
+-vendor/etc/dqe/calib_data_colormode0.xml
++vendor/etc/dqe/calib_data_atc.xml|82df885dde8749ea53a6ebae94f7c8061c34d701
++vendor/etc/dqe/calib_data_colormode0.xml|8b2dc2016cebe31f9d6aa76f639592cda4e0f286
+ 
+ # Fingerprint
+-vendor/lib64/libbauthserver.so
+-vendor/lib64/libbauthtzcommon.so
+-vendor/lib64/libegis_fp_normal_sensor_test.so
+-vendor/lib64/libqfp_sensortest.so
++vendor/lib64/libbauthserver.so|7063c303fc6ba3dae5174bcabd67253b6768ca54
++vendor/lib64/libbauthtzcommon.so|57e84150994af72cdefd9cdecdb42aa8fe0f6057
++vendor/lib64/libegis_fp_normal_sensor_test.so|a0246eb6ad12092f9728da6a8c4b0f02325bd162
++vendor/lib64/libqfp_sensortest.so|fda9dfa6359ca14d52a6ae6451f2568b23bac644
+ 
+ # Firmware
+-vendor/firmware/a2dpcom.bin
+-vendor/firmware/abox_tplg.bin
+-vendor/firmware/abox_tplg.conf
+-vendor/firmware/AIE.bin
+-vendor/firmware/AP_AUDIO_SLSI.bin
+-vendor/firmware/APBargeIn_AUDIO_SLSI.bin
+-vendor/firmware/APBiBF_AUDIO_SLSI.bin
+-vendor/firmware/APDV_AUDIO_SLSI.bin
+-vendor/firmware/avsyncmix.bin
+-vendor/firmware/Cal360.bin
+-vendor/firmware/calliope_dram.bin
+-vendor/firmware/calliope_sram.bin
+-vendor/firmware/dax_param.bin
+-vendor/firmware/icc_profile.bin
+-vendor/firmware/is_lib.bin
+-vendor/firmware/is_mcu_fw.bin
+-vendor/firmware/is_rta.bin
+-vendor/firmware/mfc_fw.bin
+-vendor/firmware/mfc/mfc_fw_flash_s2miw04.bin
+-vendor/firmware/mfc/mfc_fw_flash.bin
+-vendor/firmware/rxse.bin
+-vendor/firmware/sb_ll.bin
+-vendor/firmware/sb_music.bin
+-vendor/firmware/sb_others.bin
+-vendor/firmware/sectiongraph_tplg.bin
+-vendor/firmware/sectiongraph_tplg.conf
+-vendor/firmware/txse1.bin
+-vendor/firmware/txse2.bin
+-vendor/firmware/vts.bin
++vendor/firmware/a2dpcom.bin|281859d3a68f8014a82d6aaeaf46435a470808ef
++vendor/firmware/abox_tplg.bin|2a8269816e2204df6ea3f8d442dab9e3b15c3429
++vendor/firmware/abox_tplg.conf|af93908e755db3775f33fb90e1621ab30daa9417
++vendor/firmware/AIE.bin|9b76b743f14a62097854af7a25e241fd62ee1d06
++vendor/firmware/AP_AUDIO_SLSI.bin|cd5a7547d48db06d52a1f8b5f5d8949cd663f2db
++vendor/firmware/APBargeIn_AUDIO_SLSI.bin|1dd90869c7eaa3e28f98ddfc38b9ba78a969f64c
++vendor/firmware/APBiBF_AUDIO_SLSI.bin|d8dc1ffc4c3e8dbd389b45c60aa1922cb32dfa11
++vendor/firmware/APDV_AUDIO_SLSI.bin|9cca85db20cfdbbfa7e7cea6ba98a15e5b36a3af
++vendor/firmware/avsyncmix.bin|6f2b5c636f123c4c2ff350e94519dcc65ad037a7
++vendor/firmware/Cal360.bin|85d70ea8ccc56f05b1fdd68220861655503807db
++vendor/firmware/calliope_dram.bin|99771891c0b5e3c9b13dee402464c0ddd4869f9f
++vendor/firmware/calliope_sram.bin|a4ca6534eaae5268aae660710db18782694222cb
++vendor/firmware/dax_param.bin|68f33fbe5c63579b71c40322146cd37ede55ddb9
++vendor/firmware/icc_profile.bin|f174185c1a81f5d43841487de9394be887e99c91
++vendor/firmware/is_lib.bin|bf9589d372d2bb37a925fa05e7bbb262416416ca
++vendor/firmware/is_mcu_fw.bin|a509630d7220dcb660f6c80fbde495ef5b9ead46
++vendor/firmware/is_rta.bin|b3f140c979125fb052ccecd07bb9d59d95a53eff
++vendor/firmware/mfc_fw.bin|9c6e94458966d4b3aa41cead6db619ca9ec0c56e
++vendor/firmware/mfc/mfc_fw_flash_s2miw04.bin|b4a6714eee79a4e6b7e0982f1802ab0f66a82ab4
++vendor/firmware/mfc/mfc_fw_flash.bin|3cc4984442c024c3efe5a611d1a9d4acbf53ee93
++vendor/firmware/rxse.bin|1980527760bf453964081237822437c6a2c7e0e3
++vendor/firmware/sb_ll.bin|919a750bb6405c2dad210824dae18c1311588952
++vendor/firmware/sb_music.bin|d3352354a95c3452d5c4b26dcc9a7e299edb1ac0
++vendor/firmware/sb_others.bin|b3f1937217677bc2513c760dddef923f164c081e
++vendor/firmware/sectiongraph_tplg.bin|a281228b11b847e1b7994f94d833366a1753e37e
++vendor/firmware/sectiongraph_tplg.conf|0edfa6fdbdf706e3ae39a48ad3a8db6332465b66
++vendor/firmware/txse1.bin|a2d9558ec661ad8d264226bfac1f3202b6a61655
++vendor/firmware/txse2.bin|21f323d72bd00eb3664ed35dc9357e9dab8279d3
++vendor/firmware/vts.bin|8b54706b047b315402923fc8a81e5380a815e7e1
+ 
+ # GNSS
+-vendor/bin/hw/gpsd
+-vendor/etc/gnss/gps.cfg
++vendor/bin/hw/gpsd|dfef0393c1123dacde1fda3f1dcb686587ec4efa|35b66a36d2889e60335b130ff6df4522f2aac0d3
++vendor/etc/gnss/gps.cfg|cd39d979a47ec59876882e2b82b3b38b4955b3d3
+ 
+ # RAMDisk
+-recovery/lib/firmware/sgpu/vangogh_lite_unified.bin
+-recovery/lib/firmware/sgpu/vangogh_lite_unified.bin:vendor_ramdisk/lib/firmware/sgpu/vangogh_lite_unified.bin
++recovery/lib/firmware/sgpu/vangogh_lite_unified.bin|b795a758215e747e2d1e9b760163af3ffb26eb2b
++recovery/lib/firmware/sgpu/vangogh_lite_unified.bin:vendor_ramdisk/lib/firmware/sgpu/vangogh_lite_unified.bin|b795a758215e747e2d1e9b760163af3ffb26eb2b
+ 
+ # Sensors
+-vendor/lib64/sensors.sensorhub.so
++vendor/lib64/sensors.sensorhub.so|3114e502ed9324983044faf88f9cebee750dc47f|1ce270007f23ffc544d12834bf6a2684525aaad7
+ 
+ # TEEgris Firmware (latest)
+-vendor/tee/00000000-0000-0000-0000-0053545354ab:vendor/etc/tee_new/00000000-0000-0000-0000-0053545354ab
+-vendor/tee/00000000-0000-0000-0000-474154454b45:vendor/etc/tee_new/00000000-0000-0000-0000-474154454b45
+-vendor/tee/00000000-0000-0000-0000-487641557457:vendor/etc/tee_new/00000000-0000-0000-0000-487641557457
+-vendor/tee/00000000-0000-0000-0000-4b45594d5354:vendor/etc/tee_new/00000000-0000-0000-0000-4b45594d5354
+-vendor/tee/driver/00000000-0000-0000-0000-494363447256:vendor/etc/tee_new/driver/00000000-0000-0000-0000-494363447256
+-vendor/tee/driver/00000000-0000-0000-0000-53626f786476:vendor/etc/tee_new/driver/00000000-0000-0000-0000-53626f786476
++vendor/tee/00000000-0000-0000-0000-0053545354ab:vendor/etc/tee_new/00000000-0000-0000-0000-0053545354ab|02a14be4112ef4dd3542566e8fea6ce287e8025c
++vendor/tee/00000000-0000-0000-0000-474154454b45:vendor/etc/tee_new/00000000-0000-0000-0000-474154454b45|8b3f878303bc7d48b14712062d43c710905145ce
++vendor/tee/00000000-0000-0000-0000-487641557457:vendor/etc/tee_new/00000000-0000-0000-0000-487641557457|5eb80df61c60e65f5521f53b18454f81ba2b3a1c
++vendor/tee/00000000-0000-0000-0000-4b45594d5354:vendor/etc/tee_new/00000000-0000-0000-0000-4b45594d5354|bc9dc91980a82bbae0dbacc1eb6b913a590b2f82
++vendor/tee/driver/00000000-0000-0000-0000-494363447256:vendor/etc/tee_new/driver/00000000-0000-0000-0000-494363447256|a5c918d9343616b78fac89e18f015b3376c5b6b2
++vendor/tee/driver/00000000-0000-0000-0000-53626f786476:vendor/etc/tee_new/driver/00000000-0000-0000-0000-53626f786476|76c0a2be5795939d03cd6d4ab57f9d14dac4f7b5
+ 
+ # Wi-Fi
+-vendor/etc/wifi/p2p_supplicant_overlay.conf
+-vendor/etc/wifi/wpa_supplicant_overlay.conf
++vendor/etc/wifi/p2p_supplicant_overlay.conf|2e22ebbbfc91fbc89a7e15920e4a5fa0481a9f64
++vendor/etc/wifi/wpa_supplicant_overlay.conf|21abad2deb45d853436f6ba5c53ddb4ca4fc5d95
+diff --git a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml b/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
+index 7d01864..f8fbecb 100644
+--- a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
++++ b/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
+@@ -212,4 +212,23 @@
+ 
+     <!-- Whether the device enable the non-standalone (NSA) mode of 5G NR.-->
+     <bool name="config_telephony5gNonStandalone">true</bool>
++
++    <!-- OxygenRR Pitch Black x OnePlus Red UI defaults -->
++    <integer name="config_defaultNightMode">2</integer>
++    <string-array name="theming_defaults" translatable="false">
++        <item>*|VIBRANT|#EB0028</item>
++    </string-array>
++    <dimen name="config_dialogCornerRadius">8dp</dimen>
++    <dimen name="config_buttonCornerRadius">6dp</dimen>
++    <dimen name="config_progressBarCornerRadius">2dp</dimen>
++
++    <!-- OxygenRR System Typography (Google Sans Flex) -->
++    <string name="config_bodyFontFamily" translatable="false">google-sans-flex</string>
++    <string name="config_bodyFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
++    <string name="config_headlineFontFamily" translatable="false">google-sans-flex</string>
++    <string name="config_headlineFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
++    <string name="config_clockFontFamily" translatable="false">google-sans-flex-clock</string>
++
++    <!-- OxygenRR Sharp Rounded-Square Adaptive Icon Shape -->
++    <string name="config_icon_mask" translatable="false">"M 50 0 L 82 0 A 18 18 0 0 1 100 18 L 100 82 A 18 18 0 0 1 82 100 L 18 100 A 18 18 0 0 1 0 82 L 0 18 A 18 18 0 0 1 18 0 L 50 0 Z"</string>
+ </resources>
+diff --git a/sepolicy/vendor/audioserver.te b/sepolicy/vendor/audioserver.te
+index 3733629..30caa9c 100644
+--- a/sepolicy/vendor/audioserver.te
++++ b/sepolicy/vendor/audioserver.te
+@@ -3,5 +3,8 @@
+ # SPDX-License-Identifier: Apache-2.0
+ #
+ 
++# ABOX MMAP (AAudio exclusive) buffers are dmabufs created in kernel context
++allow audioserver kernel:fd use;
++
+ # Hide QCOM audio prop denials
+ dontaudit audioserver vendor_placeholder_prop:file read;
+diff --git a/sepolicy/vendor/hal_audio_default.te b/sepolicy/vendor/hal_audio_default.te
+index 8885e11..0320e7e 100644
+--- a/sepolicy/vendor/hal_audio_default.te
++++ b/sepolicy/vendor/hal_audio_default.te
+@@ -4,6 +4,7 @@
+ #
+ 
+ allow hal_audio_default rild:unix_stream_socket connectto;
++wakelock_use(hal_audio_default)
+ 
+ # Hide QCOM audio prop denials
+ dontaudit hal_audio_default vendor_placeholder_prop:file read;
+diff --git a/sepolicy/vendor/hal_camera_default.te b/sepolicy/vendor/hal_camera_default.te
+index 50d1fbd..99753a3 100644
+--- a/sepolicy/vendor/hal_camera_default.te
++++ b/sepolicy/vendor/hal_camera_default.te
+@@ -23,6 +23,7 @@ allow hal_camera_default dmabuf_camera_heap_device:chr_file r_file_perms;
+ allow hal_camera_default jsqz_device:chr_file rw_file_perms;
+ allow hal_camera_default npu_device:chr_file r_file_perms;
+ allow hal_camera_default sysfs_camera_writable:file w_file_perms;
++allow hal_camera_default rild:unix_stream_socket connectto;
+ get_prop(hal_camera_default, exported_camera_prop)
+ set_prop(hal_camera_default, vendor_camera_prop)
+ 
