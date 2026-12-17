@@ -1,0 +1,926 @@
+From 807f3eabc2a8f2d155ad9e6a1138aa793957c6e8 Mon Sep 17 00:00:00 2001
+From: CobainSport <120226238+CobainSport@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 01:23:52 +0300
+Subject: [PATCH] Launcher3: OxygenRR Launcher milestone 1
+
+Pitch black theme, monochrome icons by default (#F2F2F2 on #141414),
+in-process OxygenRR clock widget (<oxygenclock> layout tag), RAM and
+battery card in the app drawer header, app name OxygenRR Launcher.
+
+Change-Id: I6d185cbf475d8a91622bb6e2b8e087f120bd42cb
+---
+ .../res/layout/floating_header_content.xml    |   6 +
+ .../oxygenrr_themed_icons.xml                 |  15 ++
+ .../values-night/oxygenrr_themed_icons.xml    |  15 ++
+ .../res/values-v31/oxygenrr_themed_icons.xml  |  15 ++
+ .../res/values/oxygenrr_themed_icons.xml      |  15 ++
+ res/values-tr/oxygenrr_strings.xml            |   8 +
+ res/values/lineage_strings.xml                |   2 +-
+ res/values/oxygenrr_colors.xml                |  13 ++
+ res/values/oxygenrr_strings.xml               |  10 +
+ res/values/styles.xml                         |  27 +--
+ res/xml/default_workspace_3x6.xml             |   9 +-
+ res/xml/default_workspace_4x5.xml             |   7 +-
+ res/xml/default_workspace_5x5.xml             |   7 +-
+ .../android/launcher3/AutoInstallsLayout.java |  16 +-
+ .../launcher3/DefaultLayoutParser.java        |   2 +
+ .../launcher3/dagger/LauncherModelModule.kt   |   7 +
+ .../graphics/theme/ThemePreference.kt         |   3 +-
+ .../launcher3/oxygenrr/OxygenClockView.kt     | 172 ++++++++++++++
+ .../launcher3/oxygenrr/OxygenClockWidget.kt   |  52 +++++
+ .../launcher3/oxygenrr/OxygenPalette.kt       |  15 ++
+ .../launcher3/oxygenrr/OxygenTelemetryRow.kt  | 211 ++++++++++++++++++
+ 21 files changed, 598 insertions(+), 29 deletions(-)
+ create mode 100644 quickstep/res/values-night-v31/oxygenrr_themed_icons.xml
+ create mode 100644 quickstep/res/values-night/oxygenrr_themed_icons.xml
+ create mode 100644 quickstep/res/values-v31/oxygenrr_themed_icons.xml
+ create mode 100644 quickstep/res/values/oxygenrr_themed_icons.xml
+ create mode 100644 res/values-tr/oxygenrr_strings.xml
+ create mode 100644 res/values/oxygenrr_colors.xml
+ create mode 100644 res/values/oxygenrr_strings.xml
+ create mode 100644 src/com/android/launcher3/oxygenrr/OxygenClockView.kt
+ create mode 100644 src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt
+ create mode 100644 src/com/android/launcher3/oxygenrr/OxygenPalette.kt
+ create mode 100644 src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt
+
+diff --git a/quickstep/res/layout/floating_header_content.xml b/quickstep/res/layout/floating_header_content.xml
+index 0021e224f5..eb4df4be30 100644
+--- a/quickstep/res/layout/floating_header_content.xml
++++ b/quickstep/res/layout/floating_header_content.xml
+@@ -1,6 +1,12 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <merge xmlns:android="http://schemas.android.com/apk/res/android" >
+ 
++    <!-- OxygenRR: RAM and battery card above the predicted apps -->
++    <com.android.launcher3.oxygenrr.OxygenTelemetryRow
++        android:id="@+id/oxygenrr_telemetry_row"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content" />
++
+     <com.android.launcher3.appprediction.PredictionRowView
+         android:id="@+id/prediction_row"
+         android:layout_width="match_parent"
+diff --git a/quickstep/res/values-night-v31/oxygenrr_themed_icons.xml b/quickstep/res/values-night-v31/oxygenrr_themed_icons.xml
+new file mode 100644
+index 0000000000..49eec10e9d
+--- /dev/null
++++ b/quickstep/res/values-night-v31/oxygenrr_themed_icons.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++
++     OxygenRR themed (monochrome) icons: white glyph on obsidian, in light and dark mode.
++     Lives in quickstep/res (the app's own resources) so it wins over iconloaderlib.
++-->
++<resources>
++    <color name="themed_icon_color">#FFF2F2F2</color>
++    <color name="themed_icon_background_color">#FF141414</color>
++    <color name="themed_icon_adaptive_background_color">#FF141414</color>
++    <color name="themed_badge_icon_color">#FF141414</color>
++    <color name="themed_badge_icon_background_color">#FFF2F2F2</color>
++</resources>
+diff --git a/quickstep/res/values-night/oxygenrr_themed_icons.xml b/quickstep/res/values-night/oxygenrr_themed_icons.xml
+new file mode 100644
+index 0000000000..49eec10e9d
+--- /dev/null
++++ b/quickstep/res/values-night/oxygenrr_themed_icons.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++
++     OxygenRR themed (monochrome) icons: white glyph on obsidian, in light and dark mode.
++     Lives in quickstep/res (the app's own resources) so it wins over iconloaderlib.
++-->
++<resources>
++    <color name="themed_icon_color">#FFF2F2F2</color>
++    <color name="themed_icon_background_color">#FF141414</color>
++    <color name="themed_icon_adaptive_background_color">#FF141414</color>
++    <color name="themed_badge_icon_color">#FF141414</color>
++    <color name="themed_badge_icon_background_color">#FFF2F2F2</color>
++</resources>
+diff --git a/quickstep/res/values-v31/oxygenrr_themed_icons.xml b/quickstep/res/values-v31/oxygenrr_themed_icons.xml
+new file mode 100644
+index 0000000000..49eec10e9d
+--- /dev/null
++++ b/quickstep/res/values-v31/oxygenrr_themed_icons.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++
++     OxygenRR themed (monochrome) icons: white glyph on obsidian, in light and dark mode.
++     Lives in quickstep/res (the app's own resources) so it wins over iconloaderlib.
++-->
++<resources>
++    <color name="themed_icon_color">#FFF2F2F2</color>
++    <color name="themed_icon_background_color">#FF141414</color>
++    <color name="themed_icon_adaptive_background_color">#FF141414</color>
++    <color name="themed_badge_icon_color">#FF141414</color>
++    <color name="themed_badge_icon_background_color">#FFF2F2F2</color>
++</resources>
+diff --git a/quickstep/res/values/oxygenrr_themed_icons.xml b/quickstep/res/values/oxygenrr_themed_icons.xml
+new file mode 100644
+index 0000000000..49eec10e9d
+--- /dev/null
++++ b/quickstep/res/values/oxygenrr_themed_icons.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++
++     OxygenRR themed (monochrome) icons: white glyph on obsidian, in light and dark mode.
++     Lives in quickstep/res (the app's own resources) so it wins over iconloaderlib.
++-->
++<resources>
++    <color name="themed_icon_color">#FFF2F2F2</color>
++    <color name="themed_icon_background_color">#FF141414</color>
++    <color name="themed_icon_adaptive_background_color">#FF141414</color>
++    <color name="themed_badge_icon_color">#FF141414</color>
++    <color name="themed_badge_icon_background_color">#FFF2F2F2</color>
++</resources>
+diff --git a/res/values-tr/oxygenrr_strings.xml b/res/values-tr/oxygenrr_strings.xml
+new file mode 100644
+index 0000000000..d389cd8f32
+--- /dev/null
++++ b/res/values-tr/oxygenrr_strings.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="oxygenrr_telemetry_battery">Pil</string>
++</resources>
+diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
+index f223b4c384..de2f5f4a3b 100644
+--- a/res/values/lineage_strings.xml
++++ b/res/values/lineage_strings.xml
+@@ -15,7 +15,7 @@
+ -->
+ <resources>
+     <!-- Application name -->
+-    <string name="lineageos_app_name" translatable="false">Trebuchet</string>
++    <string name="lineageos_app_name" translatable="false">OxygenRR Launcher</string>
+ 
+     <!-- Folder titles -->
+     <string name="google_folder_title" translatable="false">Google</string>
+diff --git a/res/values/oxygenrr_colors.xml b/res/values/oxygenrr_colors.xml
+new file mode 100644
+index 0000000000..6733cdef93
+--- /dev/null
++++ b/res/values/oxygenrr_colors.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="oxygenrr_black">#FF000000</color>
++    <color name="oxygenrr_obsidian">#FF141414</color>
++    <color name="oxygenrr_carbon">#FF1E1E1E</color>
++    <color name="oxygenrr_text_primary">#FFF2F2F2</color>
++    <color name="oxygenrr_text_secondary">#FFD0D0D0</color>
++    <color name="oxygenrr_red">#FFEB0028</color>
++</resources>
+diff --git a/res/values/oxygenrr_strings.xml b/res/values/oxygenrr_strings.xml
+new file mode 100644
+index 0000000000..413ed099e4
+--- /dev/null
++++ b/res/values/oxygenrr_strings.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="oxygenrr_clock_widget_label" translatable="false">OxygenRR Clock</string>
++    <string name="oxygenrr_telemetry_ram">RAM</string>
++    <string name="oxygenrr_telemetry_battery">Battery</string>
++</resources>
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index aaea321e1f..64f902ddf9 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -117,6 +117,7 @@
+         <item name="dropTargetHoverButtonColor">@color/drop_target_hover_button_color_dark</item>
+     </style>
+ 
++    <!-- OxygenRR: pitch black surfaces, obsidian popups and folders, red accents -->
+     <style name="LauncherTheme.Dark" parent="@style/LauncherTheme">
+         <item name="android:textColorPrimary">@color/text_color_primary_dark</item>
+         <item name="android:textColorSecondary">@color/text_color_secondary_dark</item>
+@@ -124,37 +125,37 @@
+         <item name="android:textColorHint">#A0FFFFFF</item>
+         <item name="android:colorControlHighlight">#19FFFFFF</item>
+         <item name="android:colorPrimary">#FF212121</item>
+-        <item name="allAppsScrimColor">@color/materialColorSurfaceDim</item>
+-        <item name="allappsHeaderProtectionColor">@color/materialColorSurfaceContainerLow</item>
++        <item name="allAppsScrimColor">@color/oxygenrr_black</item>
++        <item name="allappsHeaderProtectionColor">@color/oxygenrr_black</item>
+         <item name="allAppsNavBarScrimColor">#80000000</item>
+         <item name="allAppsSearchTextColor">@color/widget_picker_search_text_color_dark</item>
+-        <item name="popupColorPrimary">@color/popup_color_primary_dark</item>
+-        <item name="popupColorSecondary">@color/popup_color_secondary_dark</item>
+-        <item name="popupColorTertiary">@color/popup_color_tertiary_dark</item>
+-        <item name="popupTextColor">@color/system_on_surface_dark</item>
+-        <item name="popupNotificationDotColor">@color/popup_notification_dot_dark</item>
++        <item name="popupColorPrimary">@color/oxygenrr_obsidian</item>
++        <item name="popupColorSecondary">@color/oxygenrr_carbon</item>
++        <item name="popupColorTertiary">@color/oxygenrr_carbon</item>
++        <item name="popupTextColor">@color/oxygenrr_text_primary</item>
++        <item name="popupNotificationDotColor">@color/oxygenrr_red</item>
+         <item name="popupShadeFirst">@color/popup_shade_first_dark</item>
+         <item name="popupShadeSecond">@color/popup_shade_second_dark</item>
+         <item name="popupShadeThird">@color/popup_shade_third_dark</item>
+-        <item name="notificationDotColor">@color/notification_dot_color_dark</item>
++        <item name="notificationDotColor">@color/oxygenrr_red</item>
+         <item name="widgetsTheme">@style/WidgetContainerTheme.Dark</item>
+         <item name="pageIndicatorDotColor">@color/page_indicator_dot_color_dark</item>
+         <item name="pageIndicatorArrowBgColor">@color/page_indicator_arrow_bg_dark</item>
+-        <item name="folderPreviewColor">@color/folder_preview_dark</item>
+-        <item name="folderBackgroundColor">@color/folder_background_dark</item>
++        <item name="folderPreviewColor">@color/oxygenrr_obsidian</item>
++        <item name="folderBackgroundColor">@color/oxygenrr_obsidian</item>
+         <item name="folderIconBorderColor">?android:attr/colorPrimary</item>
+         <item name="isFolderDarkText">false</item>
+-        <item name="folderTextColor">@color/folder_text_color_dark</item>
++        <item name="folderTextColor">@color/oxygenrr_text_primary</item>
+         <item name="folderHintTextColor">@color/folder_hint_text_color_dark</item>
+         <item name="appPairSurfaceInFolder">@color/materialColorSurfaceContainerLowest</item>
+         <item name="isMainColorDark">true</item>
+         <item name="loadingIconColor">#99FFFFFF</item>
+         <item name="iconOnlyShortcutColor">#B3FFFFFF</item>
+-        <item name="overviewScrimColorFallback">@color/overview_scrim_dark</item>
++        <item name="overviewScrimColorFallback">@color/oxygenrr_black</item>
+         <item name="overviewScrimForegroundPrimaryBlur">@color/overview_scrim_foreground_primary_dark</item>
+         <item name="overviewScrimForegroundSecondaryBlur">@color/overview_scrim_foreground_secondary_dark</item>
+         <item name="overviewScrimColorBlur">#80000000</item>
+-        <item name="preloadIconAccentColor">@color/preload_icon_accent_color_dark</item>
++        <item name="preloadIconAccentColor">@color/oxygenrr_red</item>
+         <item name="preloadIconBackgroundColor">@color/preload_icon_background_color_dark</item>
+     </style>
+ 
+diff --git a/res/xml/default_workspace_3x6.xml b/res/xml/default_workspace_3x6.xml
+index 1c586cab29..6dac81582a 100644
+--- a/res/xml/default_workspace_3x6.xml
++++ b/res/xml/default_workspace_3x6.xml
+@@ -52,14 +52,13 @@
+ 
+ 
+     <!-- Screen 0 -->
+-    <appwidget
+-        launcher:packageName="com.android.deskclock"
+-        launcher:className="com.android.alarmclock.DigitalAppWidgetProvider"
++    <!-- OxygenRR clock (in-process launcher widget) -->
++    <oxygenclock
+         launcher:screen="0"
+         launcher:x="0"
+-        launcher:y="1"
++        launcher:y="0"
+         launcher:spanX="3"
+-        launcher:spanY="1" />
++        launcher:spanY="2" />
+ 
+     <resolve
+         launcher:screen="0"
+diff --git a/res/xml/default_workspace_4x5.xml b/res/xml/default_workspace_4x5.xml
+index 40c0344009..b12ddcae10 100644
+--- a/res/xml/default_workspace_4x5.xml
++++ b/res/xml/default_workspace_4x5.xml
+@@ -68,14 +68,13 @@
+         launcher:spanX="4"
+         launcher:spanY="1" />
+ 
+-    <appwidget
+-        launcher:packageName="com.android.deskclock"
+-        launcher:className="com.android.alarmclock.DigitalAppWidgetProvider"
++    <!-- OxygenRR clock (in-process launcher widget) -->
++    <oxygenclock
+         launcher:screen="0"
+         launcher:x="0"
+         launcher:y="1"
+         launcher:spanX="4"
+-        launcher:spanY="1" />
++        launcher:spanY="2" />
+ 
+     <!-- Google folder -->
+     <!-- Google, Gmail, Maps, YouTube, Drive, YouTube Music, Play Movies, Duo, Photos -->
+diff --git a/res/xml/default_workspace_5x5.xml b/res/xml/default_workspace_5x5.xml
+index 3dc72e61fb..993cec0ab4 100644
+--- a/res/xml/default_workspace_5x5.xml
++++ b/res/xml/default_workspace_5x5.xml
+@@ -76,14 +76,13 @@
+         launcher:spanX="5"
+         launcher:spanY="1" />
+ 
+-    <appwidget
+-        launcher:packageName="com.android.deskclock"
+-        launcher:className="com.android.alarmclock.DigitalAppWidgetProvider"
++    <!-- OxygenRR clock (in-process launcher widget) -->
++    <oxygenclock
+         launcher:screen="0"
+         launcher:x="0"
+         launcher:y="1"
+         launcher:spanX="5"
+-        launcher:spanY="1" />
++        launcher:spanY="2" />
+ 
+     <!-- Google Folder -->
+     <!-- Google, Gmail, Maps, YouTube, Drive, YouTube Music, Play Movies, Duo, Photos -->
+diff --git a/src/com/android/launcher3/AutoInstallsLayout.java b/src/com/android/launcher3/AutoInstallsLayout.java
+index 5dc29b1799..4d2a63207c 100644
+--- a/src/com/android/launcher3/AutoInstallsLayout.java
++++ b/src/com/android/launcher3/AutoInstallsLayout.java
+@@ -51,6 +51,7 @@ import com.android.launcher3.model.data.AppPairInfo;
+ import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+ import com.android.launcher3.model.data.WorkspaceItemInfo;
+ import com.android.launcher3.pm.UserCache;
++import com.android.launcher3.oxygenrr.OxygenClockWidget;
+ import com.android.launcher3.qsb.OseCustomWidget;
+ import com.android.launcher3.shortcuts.ShortcutKey;
+ import com.android.launcher3.util.ApiWrapper;
+@@ -134,6 +135,7 @@ public class AutoInstallsLayout {
+     public static final String TAG_APP_PAIR = "apppair";
+     public static final String TAG_APPWIDGET = "appwidget";
+     protected static final String TAG_SEARCH_WIDGET = "searchwidget";
++    protected static final String TAG_OXYGEN_CLOCK = "oxygenclock";
+     public static final String TAG_SHORTCUT = "shortcut";
+     private static final String TAG_EXTRA = "extra";
+ 
+@@ -364,6 +366,7 @@ public class AutoInstallsLayout {
+         parsers.put(TAG_APP_PAIR, new AppPairParser());
+         parsers.put(TAG_APPWIDGET, new PendingWidgetParser());
+         parsers.put(TAG_SEARCH_WIDGET, new SearchWidgetParser());
++        parsers.put(TAG_OXYGEN_CLOCK, new SearchWidgetParser(OxygenClockWidget.WIDGET_ID));
+         parsers.put(TAG_SHORTCUT, new ShortcutParser());
+         return parsers;
+     }
+@@ -540,11 +543,22 @@ public class AutoInstallsLayout {
+         }
+     }
+ 
++    /** Adds an in-process custom widget (OSE search bar by default, or the OxygenRR clock). */
+     protected class SearchWidgetParser implements TagParser {
+ 
++        private final String mCustomWidgetId;
++
++        public SearchWidgetParser() {
++            this(OseCustomWidget.INSTANCE.getId());
++        }
++
++        public SearchWidgetParser(String customWidgetId) {
++            mCustomWidgetId = customWidgetId;
++        }
++
+         @Override
+         public int parseAndAdd(XmlElement element) throws XmlPullParserException, IOException {
+-            var cn = new ComponentName(CUSTOM_WIDGET_PACKAGE, OseCustomWidget.INSTANCE.getId());
++            var cn = new ComponentName(CUSTOM_WIDGET_PACKAGE, mCustomWidgetId);
+             mValues.put(Favorites.SPANX, element.get(ATTR_SPAN_X));
+             mValues.put(Favorites.SPANY, element.get(ATTR_SPAN_Y));
+             mValues.put(Favorites.ITEM_TYPE, Favorites.ITEM_TYPE_APPWIDGET);
+diff --git a/src/com/android/launcher3/DefaultLayoutParser.java b/src/com/android/launcher3/DefaultLayoutParser.java
+index f7f7420ccf..efa5a49073 100644
+--- a/src/com/android/launcher3/DefaultLayoutParser.java
++++ b/src/com/android/launcher3/DefaultLayoutParser.java
+@@ -21,6 +21,7 @@ import com.android.launcher3.util.Partner;
+ import com.android.launcher3.util.Thunk;
+ import com.android.launcher3.util.XmlElement;
+ import com.android.launcher3.widget.LauncherWidgetHolder;
++import com.android.launcher3.oxygenrr.OxygenClockWidget;
+ 
+ import org.xmlpull.v1.XmlPullParserException;
+ 
+@@ -82,6 +83,7 @@ public class DefaultLayoutParser extends AutoInstallsLayout {
+         parsers.put(TAG_FAVORITE, new AppShortcutWithUriParser());
+         parsers.put(TAG_APPWIDGET, new AppWidgetParser());
+         parsers.put(TAG_SEARCH_WIDGET, new SearchWidgetParser());
++        parsers.put(TAG_OXYGEN_CLOCK, new SearchWidgetParser(OxygenClockWidget.WIDGET_ID));
+         parsers.put(TAG_SHORTCUT, new ShortcutParser());
+         parsers.put(TAG_RESOLVE, new ResolveParser());
+         parsers.put(TAG_FOLDER, new MyFolderParser());
+diff --git a/src/com/android/launcher3/dagger/LauncherModelModule.kt b/src/com/android/launcher3/dagger/LauncherModelModule.kt
+index 65216246ca..385e7f5bac 100644
+--- a/src/com/android/launcher3/dagger/LauncherModelModule.kt
++++ b/src/com/android/launcher3/dagger/LauncherModelModule.kt
+@@ -48,6 +48,7 @@ import dagger.multibindings.IntoSet
+ import dagger.multibindings.Multibinds
+ import dagger.multibindings.StringKey
+ import javax.inject.Named
++import com.android.launcher3.oxygenrr.OxygenClockWidget
+ 
+ @Module
+ abstract class LauncherModelModule {
+@@ -89,6 +90,12 @@ abstract class LauncherModelModule {
+         @JvmStatic
+         fun monoSearchCustomWidget(): CustomWidget = OseCustomWidget
+ 
++        @Provides
++        @IntoSet
++        @Named(NAMED_CUSTOM_WIDGETS)
++        @JvmStatic
++        fun oxygenClockCustomWidget(): CustomWidget = OxygenClockWidget
++
+         @Provides
+         @JvmStatic
+         @ElementsIntoSet
+diff --git a/src/com/android/launcher3/graphics/theme/ThemePreference.kt b/src/com/android/launcher3/graphics/theme/ThemePreference.kt
+index 3f8f102fda..3cd4f914f8 100644
+--- a/src/com/android/launcher3/graphics/theme/ThemePreference.kt
++++ b/src/com/android/launcher3/graphics/theme/ThemePreference.kt
+@@ -99,7 +99,8 @@ private constructor(
+         @JvmField val MONO_THEME_VALUE = ThemeValue(MONO_FACTORY_ID, MONO_THEME_CONTROLLER.themeID)
+ 
+         private const val KEY_ICON_THEME = "icon_theme_id"
+-        private val THEME_ID = backedUpItem(KEY_ICON_THEME, "")
++        // OxygenRR: themed (monochrome) icons are the default look.
++        private val THEME_ID = backedUpItem(KEY_ICON_THEME, MONO_THEME_VALUE.toString())
+ 
+         @VisibleForTesting val LEGACY_MONO_THEME_ICON = backedUpItem("themed_icons", false)
+ 
+diff --git a/src/com/android/launcher3/oxygenrr/OxygenClockView.kt b/src/com/android/launcher3/oxygenrr/OxygenClockView.kt
+new file mode 100644
+index 0000000000..04214f7ee3
+--- /dev/null
++++ b/src/com/android/launcher3/oxygenrr/OxygenClockView.kt
+@@ -0,0 +1,172 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.launcher3.oxygenrr
++
++import android.content.ActivityNotFoundException
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import android.graphics.Typeface
++import android.os.BatteryManager
++import android.provider.AlarmClock
++import android.text.SpannableString
++import android.text.Spanned
++import android.text.format.DateFormat
++import android.text.style.ForegroundColorSpan
++import android.util.TypedValue
++import android.view.Gravity
++import android.widget.LinearLayout
++import android.widget.TextView
++import java.text.NumberFormat
++import java.util.Date
++import java.util.Locale
++
++/**
++ * OxygenRR home clock: large time with every "1" in OxygenRR red, and a line with date, battery
++ * level and battery temperature.
++ *
++ * Broadcast receivers are registered only while the launcher window is visible, so the clock costs
++ * nothing while an app is in front or the screen is off.
++ */
++class OxygenClockView(context: Context) : LinearLayout(context) {
++
++    private val timeView = TextView(context)
++    private val infoView = TextView(context)
++
++    private var registered = false
++    private var batteryPct = -1
++    private var batteryTempC = Float.NaN
++    private var charging = false
++
++    private val receiver =
++        object : BroadcastReceiver() {
++            override fun onReceive(c: Context, intent: Intent) {
++                if (intent.action == Intent.ACTION_BATTERY_CHANGED) readBattery(intent)
++                update()
++            }
++        }
++
++    init {
++        orientation = VERTICAL
++        gravity = Gravity.CENTER
++
++        timeView.apply {
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, 64f)
++            typeface = Typeface.create(Typeface.DEFAULT, 300, false)
++            letterSpacing = -0.02f
++            includeFontPadding = false
++            gravity = Gravity.CENTER
++            setTextColor(OxygenPalette.TEXT_PRIMARY)
++        }
++        infoView.apply {
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
++            typeface = Typeface.create(Typeface.DEFAULT, 500, false)
++            letterSpacing = 0.03f
++            gravity = Gravity.CENTER
++            setTextColor(OxygenPalette.TEXT_SECONDARY)
++            maxLines = 1
++        }
++        addView(timeView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
++        addView(
++            infoView,
++            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
++                topMargin = (4 * resources.displayMetrics.density).toInt()
++            },
++        )
++
++        setOnClickListener { openClockApp() }
++        update()
++    }
++
++    override fun onAttachedToWindow() {
++        super.onAttachedToWindow()
++        if (windowVisibility == VISIBLE) register()
++    }
++
++    override fun onDetachedFromWindow() {
++        unregister()
++        super.onDetachedFromWindow()
++    }
++
++    override fun onWindowVisibilityChanged(visibility: Int) {
++        super.onWindowVisibilityChanged(visibility)
++        if (visibility == VISIBLE) register() else unregister()
++    }
++
++    private fun register() {
++        if (registered) return
++        val filter =
++            IntentFilter().apply {
++                addAction(Intent.ACTION_TIME_TICK)
++                addAction(Intent.ACTION_TIME_CHANGED)
++                addAction(Intent.ACTION_TIMEZONE_CHANGED)
++                addAction(Intent.ACTION_BATTERY_CHANGED)
++            }
++        // All four are protected system broadcasts; NOT_EXPORTED still receives them.
++        context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)?.let {
++            readBattery(it)
++        }
++        registered = true
++        update()
++    }
++
++    private fun unregister() {
++        if (!registered) return
++        context.unregisterReceiver(receiver)
++        registered = false
++    }
++
++    private fun readBattery(intent: Intent) {
++        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
++        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
++        batteryPct = if (level >= 0 && scale > 0) level * 100 / scale else -1
++        batteryTempC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
++            .let { if (it == Int.MIN_VALUE) Float.NaN else it / 10f }
++        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
++        charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
++            status == BatteryManager.BATTERY_STATUS_FULL
++    }
++
++    private fun update() {
++        val now = Date()
++        val locale = resources.configuration.locales[0] ?: Locale.getDefault()
++
++        val timePattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
++        val time = DateFormat.format(timePattern, now).toString()
++        timeView.text = SpannableString(time).apply {
++            time.forEachIndexed { i, ch ->
++                if (ch == '1') {
++                    setSpan(
++                        ForegroundColorSpan(OxygenPalette.RED),
++                        i,
++                        i + 1,
++                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
++                    )
++                }
++            }
++        }
++
++        val datePattern = DateFormat.getBestDateTimePattern(locale, "dMMMEEE")
++        val parts = mutableListOf(DateFormat.format(datePattern, now).toString())
++        if (batteryPct >= 0) {
++            val pct = NumberFormat.getPercentInstance(locale).format(batteryPct / 100.0)
++            parts += if (charging) "$pct ⚡" else pct
++        }
++        if (!batteryTempC.isNaN()) parts += String.format(locale, "%.0f°C", batteryTempC)
++        infoView.text = parts.joinToString("  •  ")
++    }
++
++    private fun openClockApp() {
++        try {
++            context.startActivity(
++                Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++            )
++        } catch (e: ActivityNotFoundException) {
++            // No clock app installed: nothing to open.
++        }
++    }
++}
+diff --git a/src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt b/src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt
+new file mode 100644
+index 0000000000..1f80289a69
+--- /dev/null
++++ b/src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt
+@@ -0,0 +1,52 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.launcher3.oxygenrr
++
++import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
++import android.appwidget.AppWidgetProviderInfo
++import android.content.Context
++import android.view.ViewGroup.LayoutParams.MATCH_PARENT
++import android.widget.FrameLayout
++import com.android.launcher3.R
++import com.android.launcher3.dagger.LauncherComponentProvider.appComponent
++import com.android.launcher3.widget.LauncherAppWidgetHostView
++import com.android.launcher3.widget.LauncherAppWidgetProviderInfo
++import com.android.launcher3.widget.custom.CustomWidget
++
++/**
++ * The OxygenRR clock as an in-process launcher widget: a native view, no RemoteViews and no
++ * separate app. It can be moved, resized horizontally and removed like any widget, and re-added
++ * from the widget picker.
++ */
++object OxygenClockWidget : CustomWidget {
++
++    const val WIDGET_ID = "oxygenrr-clock"
++
++    override val id: String = WIDGET_ID
++
++    override fun updateWidgetInfo(context: Context, info: LauncherAppWidgetProviderInfo) {
++        val idp = context.appComponent.idp
++        info.label = context.getString(R.string.oxygenrr_clock_widget_label)
++        info.resizeMode = AppWidgetProviderInfo.RESIZE_HORIZONTAL
++        info.spanX = idp.numColumns
++        info.spanY = 2
++        info.minSpanX = minOf(2, idp.numColumns)
++        info.minSpanY = 2
++        info.maxSpanX = Int.MAX_VALUE
++        info.maxSpanY = 2
++        // The base info is cloned from an unrelated provider: drop its resource ids.
++        info.icon = 0
++        info.previewImage = 0
++        info.previewLayout = 0
++        info.initialLayout = 0
++    }
++
++    override fun createView(context: Context, info: LauncherAppWidgetProviderInfo) =
++        LauncherAppWidgetHostView(context).apply {
++            setAppWidget(INVALID_APPWIDGET_ID, info)
++            addView(OxygenClockView(context), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
++        }
++}
+diff --git a/src/com/android/launcher3/oxygenrr/OxygenPalette.kt b/src/com/android/launcher3/oxygenrr/OxygenPalette.kt
+new file mode 100644
+index 0000000000..ecd192a5b1
+--- /dev/null
++++ b/src/com/android/launcher3/oxygenrr/OxygenPalette.kt
+@@ -0,0 +1,15 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.launcher3.oxygenrr
++
++/** OxygenRR colors used from code. Resource colors live in res/values/oxygenrr_colors.xml. */
++object OxygenPalette {
++    const val BLACK = 0xFF000000.toInt()
++    const val OBSIDIAN = 0xFF141414.toInt()
++    const val TEXT_PRIMARY = 0xFFF2F2F2.toInt()
++    const val TEXT_SECONDARY = 0xFFD0D0D0.toInt()
++    const val RED = 0xFFEB0028.toInt()
++}
+diff --git a/src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt b/src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt
+new file mode 100644
+index 0000000000..52cb84ce13
+--- /dev/null
++++ b/src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt
+@@ -0,0 +1,211 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.launcher3.oxygenrr
++
++import android.app.ActivityManager
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import android.graphics.Canvas
++import android.graphics.Paint
++import android.graphics.RectF
++import android.graphics.Typeface
++import android.graphics.drawable.GradientDrawable
++import android.os.BatteryManager
++import android.util.AttributeSet
++import android.util.TypedValue
++import android.view.Gravity
++import android.view.View
++import android.widget.FrameLayout
++import android.widget.LinearLayout
++import android.widget.TextView
++import com.android.launcher3.R
++import com.android.launcher3.allapps.FloatingHeaderRow
++import com.android.launcher3.allapps.FloatingHeaderView
++import com.android.launcher3.anim.AlphaUpdateListener
++import java.text.NumberFormat
++import java.util.Locale
++
++/**
++ * App drawer header card with RAM and battery bars. Refreshes every 2 s only while the drawer is
++ * actually visible; otherwise it does no work.
++ */
++class OxygenTelemetryRow
++@JvmOverloads
++constructor(context: Context, attrs: AttributeSet? = null) :
++    FrameLayout(context, attrs), FloatingHeaderRow {
++
++    private val density = resources.displayMetrics.density
++    private fun dp(v: Int) = (v * density).toInt()
++
++    private val cardHeight = dp(92)
++    private val bottomGap = dp(12)
++
++    private val ramValue = valueText()
++    private val ramBar = BarView(context)
++    private val batteryValue = valueText()
++    private val batteryBar = BarView(context)
++
++    private var refreshing = false
++    private val refresher =
++        object : Runnable {
++            override fun run() {
++                refresh()
++                postDelayed(this, REFRESH_MS)
++            }
++        }
++
++    init {
++        val card =
++            LinearLayout(context).apply {
++                orientation = LinearLayout.VERTICAL
++                gravity = Gravity.CENTER_VERTICAL
++                setPadding(dp(16), dp(12), dp(16), dp(12))
++                background =
++                    GradientDrawable().apply {
++                        setColor(OxygenPalette.OBSIDIAN)
++                        cornerRadius = dp(10).toFloat()
++                        setStroke(maxOf(1, dp(1) / 2), 0xFF262626.toInt())
++                    }
++            }
++        card.addView(labelRow(R.string.oxygenrr_telemetry_ram, ramValue))
++        card.addView(ramBar, barParams())
++        card.addView(
++            labelRow(R.string.oxygenrr_telemetry_battery, batteryValue),
++            LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
++                topMargin = dp(10)
++            },
++        )
++        card.addView(batteryBar, barParams())
++        addView(card, LayoutParams(LayoutParams.MATCH_PARENT, cardHeight))
++    }
++
++    private fun valueText() =
++        TextView(context).apply {
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
++            setTextColor(OxygenPalette.TEXT_PRIMARY)
++            typeface = Typeface.create(Typeface.DEFAULT, 500, false)
++            maxLines = 1
++        }
++
++    private fun labelRow(labelRes: Int, value: TextView) =
++        LinearLayout(context).apply {
++            orientation = LinearLayout.HORIZONTAL
++            addView(
++                TextView(context).apply {
++                    setText(labelRes)
++                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
++                    setTextColor(OxygenPalette.TEXT_SECONDARY)
++                },
++                LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f),
++            )
++            addView(value)
++        }
++
++    private fun barParams() =
++        LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(4)).apply { topMargin = dp(6) }
++
++    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
++        super.onMeasure(
++            widthMeasureSpec,
++            MeasureSpec.makeMeasureSpec(cardHeight + bottomGap, MeasureSpec.EXACTLY),
++        )
++    }
++
++    override fun onVisibilityAggregated(isVisible: Boolean) {
++        super.onVisibilityAggregated(isVisible)
++        if (isVisible) startRefreshing() else stopRefreshing()
++    }
++
++    override fun onDetachedFromWindow() {
++        stopRefreshing()
++        super.onDetachedFromWindow()
++    }
++
++    private fun startRefreshing() {
++        if (refreshing) return
++        refreshing = true
++        refresher.run()
++    }
++
++    private fun stopRefreshing() {
++        refreshing = false
++        removeCallbacks(refresher)
++    }
++
++    private fun refresh() {
++        val locale = resources.configuration.locales[0] ?: Locale.getDefault()
++
++        val mem = ActivityManager.MemoryInfo()
++        context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mem)
++        if (mem.totalMem > 0) {
++            val gb = 1024f * 1024f * 1024f
++            val used = (mem.totalMem - mem.availMem).coerceAtLeast(0L)
++            ramValue.text = String.format(locale, "%.1f GB / %.1f GB", used / gb, mem.totalMem / gb)
++            ramBar.fraction = used.toFloat() / mem.totalMem
++        }
++
++        // Sticky broadcast read: no receiver is registered.
++        val batt = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
++        val level = batt?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
++        val scale = batt?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
++        if (level >= 0 && scale > 0) {
++            val frac = level.toFloat() / scale
++            batteryValue.text = NumberFormat.getPercentInstance(locale).format(frac.toDouble())
++            batteryBar.fraction = frac
++        }
++    }
++
++    // FloatingHeaderRow
++
++    override fun setup(parent: FloatingHeaderView, allRows: Array<FloatingHeaderRow>, tabsHidden: Boolean) {}
++
++    override fun getExpectedHeight() = cardHeight + bottomGap
++
++    override fun shouldDraw() = visibility != GONE
++
++    override fun hasVisibleContent() = true
++
++    override fun isVisible() = visibility == VISIBLE
++
++    override fun setVerticalScroll(scroll: Int, isScrolledOut: Boolean) {
++        if (!isScrolledOut) translationY = scroll.toFloat()
++        alpha = if (isScrolledOut) 0f else 1f
++        if (visibility != GONE) AlphaUpdateListener.updateVisibility(this)
++    }
++
++    override fun getTypeClass(): Class<out FloatingHeaderRow> = OxygenTelemetryRow::class.java
++
++    // getFocusedChild() comes from ViewGroup; the card has no focusable children.
++
++    /** Thin rounded progress bar: dark track, OxygenRR red fill. */
++    private class BarView(context: Context) : View(context) {
++        private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF262626.toInt() }
++        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = OxygenPalette.RED }
++        private val rect = RectF()
++
++        var fraction = 0f
++            set(value) {
++                val v = value.coerceIn(0f, 1f)
++                if (v != field) {
++                    field = v
++                    invalidate()
++                }
++            }
++
++        override fun onDraw(canvas: Canvas) {
++            val r = height / 2f
++            rect.set(0f, 0f, width.toFloat(), height.toFloat())
++            canvas.drawRoundRect(rect, r, r, track)
++            rect.right = width * fraction
++            if (rect.right > 0f) canvas.drawRoundRect(rect, r, r, fill)
++        }
++    }
++
++    private companion object {
++        const val REFRESH_MS = 2000L
++    }
++}
+-- 
+2.56.1
+

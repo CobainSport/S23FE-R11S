@@ -10,18 +10,6 @@ index 1e02c31..ab77ef9 100644
  
  # Kernel Modules
  BOARD_VENDOR_KERNEL_MODULES_LOAD += wlan.ko
-diff --git a/device.mk b/device.mk
-index 44ff238..389113c 100644
---- a/device.mk
-+++ b/device.mk
-@@ -40,6 +40,7 @@ PRODUCT_PACKAGES += \
- PRODUCT_PACKAGES += \
-     ApertureOverlayDevice \
-     FrameworkResOverlayDevice \
-+    OxygenLauncher \
-     SettingsProviderOverlayDevice \
-     SettingsOverlayDevice \
-     SystemUIOverlayDevice \
 diff --git a/proprietary-files.txt b/proprietary-files.txt
 index 34c9b3c..a5e3bde 100644
 --- a/proprietary-files.txt

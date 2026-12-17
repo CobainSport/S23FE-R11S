@@ -23,7 +23,7 @@ adb shell dumpsys meminfo      > meminfo.txt
 adb shell cat /proc/meminfo    > procmeminfo.txt
 adb shell dumpsys power        > power.txt
 adb shell "top -b -n 1 -m 30"  > top.txt
-adb shell "uptime; getprop ro.build.display.id; getprop ro.unica.version; uname -r" > info.txt
+adb shell "uptime; getprop ro.build.display.id; getprop ro.unica.version; getprop ro.lineage.version; uname -r" > info.txt
 adb shell "pm list packages -U" | tr -d '\r' > packages.txt
 
 # Section "since last charge" only

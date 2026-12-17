@@ -8,15 +8,25 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
 - **Türkçe konuşur, Türkçe cevap ver.** Doğrudan ve teknik konuşmayı sever.
 - Hedefi: S23 FE'yi "olması gereken yazılım kalitesine" getirmek, yani **en sağlam ve en hızlı** ROM.
 - En büyük şikâyeti: **pilin çok hızlı bitmesi** ("su gibi batarya içiyor"). İkincisi: One UI'nin 4–5 GB RAM tüketmesi.
+- **Kullanım profili:** hafif günlük kullanım; ağır iş (video sıkıştırma, oyun) yok. Tek ağır an Instagram'da
+  hikâye paylaşmak (kamera + video kodlama). Ayarları buna göre yap: tepe performans değil, verim ve serinlik.
+- Teknik yolu Claude'a bırakıyor ("sen nasıl öngörürsen"): hedef verimli, hızlı, sağlam cihaz. Yol önerip
+  gerekçesiyle ilerle; cihaza yazma öncesi onay kuralı yine geçerli.
+- Root'u (Magisk) yalnızca One UI sistem paketlerini düzeltebilmek için kullanıyordu. OxygenRR'de kaynak kendisinde:
+  kalıcı değişiklik ROM'a derlenir, deneme ayarları userdebug `adb root` ile yapılır; Magisk gerekmez.
 - **Knox umurunda değil**: eFuse (warranty bit) zaten atmış. Samsung Pay/Knox kaybı karar kriteri değil.
 - Bu repoyu kendisi istedi; Linux'ta klasörü açınca sohbeti buradan devralabilmek için.
 
 ## Cihaz
 
 - Galaxy S23 FE, SM-S711B, kod adı `r11s`, Exynos 2200 (`s5e9925`), 8 GB RAM, 4500 mAh, Wi-Fi çipi QCA6490 (PCIe).
-- **Root var (Magisk).** `adb shell su -c ...` çalışıyor. adb seri no.: `getprop` dosyasında maskeli; `adb devices` ile görülür.
-- Şu anki ROM: **UN1CA 3.1.0** (`ro.unica.version=3.1.0+-e3b05747`), S22 (S901B) One UI 8 / Android 16 tabanlı port.
-  Vendor ve kernel stok r11s: `S711BXXSFFZD2`, kernel 5.10.237. Bootloader `S711BXXS9EYG1`. Pil sağlığı (ASOC) %91.
+- **Şu anki ROM: OxygenRR OS v1.0** (LineageOS 24.0, `CP2A.260605.016`, userdebug). Magisk yok, `su` çalışmaz;
+  `adb root` çalışıyor (18 Ara doğrulandı; `ro.debuggable=0` görünmesine rağmen). adb seri no.: `adb devices` ile görülür.
+- Launcher3 (`com.android.launcher3`, `/system_ext/priv-app/Launcher3QuickStep`) SİLİNMEMELİ: hareketli gezinme
+  (TouchInteractionService) ve son uygulamalar (`RecentsActivity`) onun içinde. Build #6'da ana ekran ayrı bir Compose
+  uygulamasıydı (OxygenLauncher, ~76 MB) ve Launcher3 arkada ~112 MB ile yalnızca gezinme için çalışıyordu.
+- Önceki ROM (başlangıç ölçümü bunda): UN1CA 3.1.0, S22 (S901B) One UI 8 portu, stok r11s vendor `S711BXXSFFZD2`,
+  kernel 5.10.237. Bootloader `S711BXXS9EYG1`. Pil sağlığı (ASOC) %91.
 - **r11s, UN1CA'nın resmi hedefi değil** (`sixteen` dalında yok). Kullanıcının r11s UN1CA derleme ağacının nerede olduğu
   bilinmiyor; UN1CA yoluna dönülürse kullanıcıya sor.
 
@@ -33,7 +43,9 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
 ## Verilen öneriler ve kararlar
 
 - Önerilen ROM yolu: **LineageOS 24.0** (Knox önemsiz olduğu için). Bedeli: Samsung kamera işlemesi yok, VoLTE doğrulanmalı.
-  Alternatif: UN1CA'yı r11s için düzeltmek (codec, güç profili, Wi-Fi uyku, DVFS). Kullanıcı henüz kesin seçim yapmadı.
+  **Karar verildi (18 Aralık 2026):** UN1CA tamamen bırakıldı; gerekçe One UI'nin şişkinliği ve cihaza bindirdiği ek yük.
+  Kullanıcı LineageOS 24.0 tabanlı kendi ROM'unu yaptı: **OxygenRR OS** (v1.0 = Build #6, userdebug/test-keys,
+  kernel 5.10.260, Magisk/su yok). Ayrıntı: `docs/oxygenrr-v1-build6-verification-2026-12-18.md`. UN1CA'ya dönüş önerme.
 - Gerçekçi beklenti (tahmin, ölçülerek doğrulanacak): ekran kapalı 96 → 15–25 mA, günlük tüketim %120 → %75–85,
   tek şarjla ekran süresi ~4,5 → 6–7 saat. Exynos 2200'ün aktif tüketimi ve modem yazılımla tam düzelmez.
 - Undervolt/overclock önerilmedi (ECT voltaj tabloları, yüksek risk).
@@ -59,3 +71,28 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
 - Her ROM/kernel/ayar değişikliğinden sonra aynı yöntemle ölç (`scripts/collect_diag.sh --reset`, bir gece, tekrar çalıştır)
   ve sonucu `docs/` altına tarihli bir dosya olarak ekle.
 - Commit'ler: kullanıcı adı CobainSport, noreply e-posta (repo config'de ayarlı değilse ayarla).
+
+## OxygenRR ilkeleri ("fabrikadan böyle çıkmış" gibi)
+
+Kullanıcının isteği (18 Ara): minimum kaynak, 2026 tasarımı, sonradan yamanmış değil fabrika çıkışı gibi bütünlüklü.
+- Her özellik sistemin parçası olarak yazılır (launcher içinde, SystemUI içinde, overlay ile); yan uygulama, Magisk
+  modülü, boot betiği hilesi yok. Aynı işi yapan iki bileşen bulunmaz.
+- Arka planda iş yalnızca ekran görünürken (receiver/handler görünürlüğe bağlı); ekran kapalıyken sıfır uyanma.
+- Kullanılmayan paket derlemeye girmez; her ekleme RAM/PSS ve uyanma etkisiyle ölçülür.
+- Varsayılanlar doğru gelir: ilk açılışta ayar yapmaya gerek kalmaz.
+- Son hal: `user` + release-keys derleme, debug yok.
+
+## OxygenRR Launcher (18 Aralık 2026'da başlandı)
+
+Karar: tek launcher. Kullanıcı ek arayüz katmanı istemiyor. Launcher3 (Trebuchet) OxygenRR Launcher'a dönüştürülüyor;
+Compose OxygenLauncher derlemeden çıkarıldı (kaynağı `packages/OxygenLauncher`, taşıma için referans).
+Tasarım: Gemini'nin panosu `~/.gemini/antigravity/brain/95f1c537-.../oxygenrr_design_board.md` (+ jpg).
+Kaynak: `~/android/lineage/packages/apps/Launcher3`, yerel `oxygenrr` dalı; repoda `patches/packages-apps-Launcher3-oxygenrr.patch`.
+Kod `src/com/android/launcher3/oxygenrr/` altında.
+
+1. Kilometre taşı 1: siyah tema, tek renkli ikonlar varsayılan (#F2F2F2 / #141414), kırmızı "1" saat (Launcher3
+   `CustomWidget`, `<oxygenclock>` düzen etiketi), çekmece RAM/pil kartı (`FloatingHeaderRow`), ad "OxygenRR Launcher".
+2. Kilometre taşı 2: Dummy Phone modu (Pil Tasarrufu açıkken), A–Z şeridi, 28 özel ikon.
+3. Kilometre taşı 3: dikey son uygulamalar. Önce prototip; akıcı değilse yatay kalır.
+   Yol: `PagedOrientationHandler`'ın Y ekseni sürümü, küçük ve üst üste binen kartlar.
+
