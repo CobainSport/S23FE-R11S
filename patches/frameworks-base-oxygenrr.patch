@@ -78,6 +78,23 @@ index acfe5edf74cc..8fc2676f2e17 100644
  
      <!-- Keyboard shortcut helper dialog -->
      <color name="ksh_key_item_color">@*android:color/system_on_surface_variant_dark</color>
+diff --git a/packages/SystemUI/res/values-tr/oxygenrr_strings.xml b/packages/SystemUI/res/values-tr/oxygenrr_strings.xml
+new file mode 100644
+index 000000000000..0f96e6abd0a0
+--- /dev/null
++++ b/packages/SystemUI/res/values-tr/oxygenrr_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="oxygenrr_power_mode_title">Güç Modu</string>
++    <string name="oxygenrr_power_mode_normal">Normal</string>
++    <string name="oxygenrr_power_mode_performance">Performans</string>
++    <string name="oxygenrr_power_mode_ultra">Ultra</string>
++    <string name="oxygenrr_charging_pps">PPS</string>
++    <string name="oxygenrr_charging_pd">PD</string>
++    <string name="oxygenrr_charging_usb">USB</string>
++    <string name="oxygenrr_charging_wireless">Kablosuz</string>
++</resources>
 diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
 index 140bb805af52..4f2c7fc0d665 100644
 --- a/packages/SystemUI/res/values/config.xml
@@ -115,6 +132,23 @@ index 937b1a03c4d0..d90d3843cd9a 100644
  
      <!-- Stroke width for notifications focus state overlay, see id/notification_focus_outline -->
      <dimen name="notification_focus_stroke_width">3dp</dimen>
+diff --git a/packages/SystemUI/res/values/oxygenrr_strings.xml b/packages/SystemUI/res/values/oxygenrr_strings.xml
+new file mode 100644
+index 000000000000..52b154e31887
+--- /dev/null
++++ b/packages/SystemUI/res/values/oxygenrr_strings.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="oxygenrr_power_mode_title">Power Mode</string>
++    <string name="oxygenrr_power_mode_normal">Normal</string>
++    <string name="oxygenrr_power_mode_performance">Performance</string>
++    <string name="oxygenrr_power_mode_ultra">Ultra</string>
++    <string name="oxygenrr_charging_pps">PPS</string>
++    <string name="oxygenrr_charging_pd">PD</string>
++    <string name="oxygenrr_charging_usb">USB</string>
++    <string name="oxygenrr_charging_wireless">Wireless</string>
++</resources>
 diff --git a/packages/SystemUI/res/values/shade_dimens.xml b/packages/SystemUI/res/values/shade_dimens.xml
 index 01ba1d035c2a..866bdf0ab7f1 100644
 --- a/packages/SystemUI/res/values/shade_dimens.xml
@@ -136,6 +170,19 @@ index 01ba1d035c2a..866bdf0ab7f1 100644
      <dimen name="common_tile_default_inactive_tile_corner_radius">@dimen/common_tile_default_inactive_icon_corner_radius</dimen>
      <dimen name="common_tile_default_large_tile_icon_size">28dp</dimen>
      <dimen name="common_tile_default_start_padding">8dp</dimen>
+diff --git a/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt b/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt
+index 26d5562a3b30..0af2814812f7 100644
+--- a/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt
++++ b/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt
+@@ -49,7 +49,7 @@ interface BatterySaverModule {
+                 uiConfig =
+                     QSTileUIConfig.Resource(
+                         iconRes = R.drawable.qs_battery_saver_icon_off,
+-                        labelRes = R.string.battery_detail_switch_title,
++                        labelRes = R.string.oxygenrr_power_mode_title,
+                     ),
+                 instanceId = uiEventLogger.getNewInstanceId(),
+                 category = TileCategory.UTILITIES,
 diff --git a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
 index 9f143740c78a..a8b65582029b 100644
 --- a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
@@ -233,6 +280,22 @@ index 9f143740c78a..a8b65582029b 100644
  private object AnimationSpecs {
      val IconAppearSpec = tween<Float>(durationMillis = 100, delayMillis = 33)
      val IconDisappearSpec = tween<Float>(durationMillis = 50)
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
+index 7e5adc5b30bf..d57fc1ae7e8e 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
+@@ -1569,9 +1569,9 @@ private fun rememberQsBrightnessSettings(): QsBrightnessSettings {
+         val position = runCatching {
+             LineageSettings.Secure.getIntForUser(
+                 cr, LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION,
+-                0, UserHandle.USER_CURRENT
++                1, UserHandle.USER_CURRENT
+             )
+-        }.getOrElse { 0 }
++        }.getOrElse { 1 }
+ 
+         val showSliderValue = runCatching {
+             LineageSettings.Secure.getIntForUser(
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
 index 2d6145d17d76..46706b6286ca 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
@@ -324,6 +387,458 @@ index 2d6145d17d76..46706b6286ca 100644
              iconBackground = Color.Transparent,
              label = MaterialTheme.colorScheme.onSurface,
              secondaryLabel = MaterialTheme.colorScheme.onSurface,
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java
+index 9df4e42d1898..b6acec67d59a 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java
+@@ -42,6 +42,7 @@ import com.android.systemui.qs.logging.QSLogger;
+ import com.android.systemui.qs.tileimpl.QSTileImpl;
+ import com.android.systemui.res.R;
+ import com.android.systemui.statusbar.policy.BatteryController;
++import com.android.systemui.qs.tiles.impl.battery.domain.OxygenPowerModeController;
+ import com.android.systemui.util.settings.SecureSettings;
+ 
+ import javax.inject.Inject;
+@@ -132,27 +133,32 @@ public class BatterySaverTile extends QSTileImpl<BooleanState> implements
+ 
+     @Override
+     protected void handleClick(@Nullable Expandable expandable) {
+-        if (getState().state == Tile.STATE_UNAVAILABLE) {
+-            return;
+-        }
+-        mBatteryController.setPowerSaveMode(!mPowerSave, expandable);
++        OxygenPowerModeController.cycleMode(
++                mContext, mBatteryController, mPluggedIn, mPowerSave, expandable);
++        refreshState();
+     }
+ 
+     @Override
+     public CharSequence getTileLabel() {
+-        return mContext.getString(R.string.battery_detail_switch_title);
++        return mContext.getString(R.string.oxygenrr_power_mode_title);
+     }
+ 
+     @Override
+     protected void handleUpdateState(BooleanState state, Object arg) {
+-        state.state = mPluggedIn ? Tile.STATE_UNAVAILABLE
+-                : mPowerSave ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE;
+-        state.icon = maybeLoadResourceIcon(mPowerSave
++        OxygenPowerModeController.ensureInitialized(mContext, mPowerSave);
++        OxygenPowerModeController.onPowerSaveChanged(mContext, mPowerSave);
++        boolean perfMode = !mPowerSave && OxygenPowerModeController.isPerformanceModeEnabled();
++        boolean active = mPowerSave || perfMode;
++        state.state = active ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE;
++        state.icon = maybeLoadResourceIcon(active
+                 ? R.drawable.qs_battery_saver_icon_on : R.drawable.qs_battery_saver_icon_off);
+-        state.label = mContext.getString(R.string.battery_detail_switch_title);
+-        state.secondaryLabel = "";
+-        state.contentDescription = state.label;
+-        state.value = mPowerSave;
++        state.label = mContext.getString(R.string.oxygenrr_power_mode_title);
++        state.secondaryLabel = mContext.getString(
++                mPowerSave ? R.string.oxygenrr_power_mode_ultra
++                        : perfMode ? R.string.oxygenrr_power_mode_performance
++                                : R.string.oxygenrr_power_mode_normal);
++        state.contentDescription = state.label + ", " + state.secondaryLabel;
++        state.value = active;
+         state.expandedAccessibilityClassName = Switch.class.getName();
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
+new file mode 100644
+index 000000000000..530aefcb9fd9
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
+@@ -0,0 +1,104 @@
++package com.android.systemui.qs.tiles.impl.battery.domain
++
++import android.content.Context
++import android.os.IPowerManager
++import android.os.ServiceManager
++import android.provider.Settings
++import com.android.systemui.animation.Expandable
++import com.android.systemui.statusbar.policy.BatteryController
++import java.util.concurrent.atomic.AtomicBoolean
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.flow.asStateFlow
++
++/**
++ * Coordinates the 3-tier OxygenRR hardware power profiles via Power HAL:
++ *  - Normal (default): Exynos 2200 efficiency caps (powerhint.json DefaultIndex)
++ *  - Performance: android.hardware.power.Mode.FIXED_PERFORMANCE (full CPU/GPU/EMS)
++ *  - Ultra: android.hardware.power.Mode.LOW_POWER (hard caps + OxygenDummyPhone)
++ *
++ * Strictly enforces mutual exclusion between FIXED_PERFORMANCE and LOW_POWER.
++ */
++object OxygenPowerModeController {
++    // Matches android.hardware.power.Mode.FIXED_PERFORMANCE (hardware/interfaces/power/.../Mode.aidl)
++    private const val MODE_FIXED_PERFORMANCE = 3
++    private const val SETTING_PERF_MODE = "oxygen_perf_mode"
++
++    private val initialized = AtomicBoolean(false)
++    private val _isPerformanceMode = MutableStateFlow(false)
++    val isPerformanceMode: StateFlow<Boolean> = _isPerformanceMode.asStateFlow()
++
++    @JvmStatic
++    fun isPerformanceModeEnabled(): Boolean = _isPerformanceMode.value
++
++    @JvmStatic
++    fun ensureInitialized(context: Context, isPowerSaving: Boolean) {
++        if (!initialized.compareAndSet(false, true)) return
++        val saved =
++            runCatching {
++                    Settings.Global.getInt(context.contentResolver, SETTING_PERF_MODE, 0) == 1
++                }
++                .getOrDefault(false)
++        val effective = saved && !isPowerSaving
++        _isPerformanceMode.value = effective
++        applyFixedPerformance(effective)
++    }
++
++    @JvmStatic
++    fun onPowerSaveChanged(context: Context, isPowerSaving: Boolean) {
++        if (isPowerSaving && _isPerformanceMode.value) {
++            setPerformanceMode(context, false)
++        }
++    }
++
++    @JvmStatic
++    fun setPerformanceMode(context: Context, enabled: Boolean) {
++        _isPerformanceMode.value = enabled
++        runCatching {
++            Settings.Global.putInt(
++                context.contentResolver,
++                SETTING_PERF_MODE,
++                if (enabled) 1 else 0,
++            )
++        }
++        applyFixedPerformance(enabled)
++    }
++
++    /**
++     * Cycles: Normal -> Performance -> Ultra (or Normal when plugged in) -> Normal.
++     */
++    @JvmStatic
++    fun cycleMode(
++        context: Context,
++        batteryController: BatteryController,
++        isPluggedIn: Boolean,
++        isPowerSaving: Boolean,
++        expandable: Expandable?,
++    ) {
++        when {
++            isPowerSaving -> {
++                // Ultra -> Normal
++                setPerformanceMode(context, false)
++                batteryController.setPowerSaveMode(false, expandable)
++            }
++            _isPerformanceMode.value -> {
++                // Performance -> Ultra (if on battery), otherwise wrap to Normal
++                setPerformanceMode(context, false)
++                if (!isPluggedIn) {
++                    batteryController.setPowerSaveMode(true, expandable)
++                }
++            }
++            else -> {
++                // Normal -> Performance
++                setPerformanceMode(context, true)
++            }
++        }
++    }
++
++    private fun applyFixedPerformance(enabled: Boolean) {
++        runCatching {
++            val pm = IPowerManager.Stub.asInterface(ServiceManager.getService(Context.POWER_SERVICE))
++            pm?.setPowerMode(MODE_FIXED_PERFORMANCE, enabled)
++        }
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
+index 5168b034e351..ee0aa5ca4b28 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
+@@ -16,9 +16,12 @@
+ 
+ package com.android.systemui.qs.tiles.impl.battery.domain.interactor
+ 
++import android.content.Context
+ import android.os.UserHandle
++import com.android.systemui.dagger.qualifiers.Application
+ import com.android.systemui.qs.tiles.base.domain.interactor.QSTileDataInteractor
+ import com.android.systemui.qs.tiles.base.domain.model.DataUpdateTrigger
++import com.android.systemui.qs.tiles.impl.battery.domain.OxygenPowerModeController
+ import com.android.systemui.qs.tiles.impl.battery.domain.model.BatterySaverTileModel
+ import com.android.systemui.statusbar.pipeline.battery.data.repository.BatteryRepository
+ import javax.inject.Inject
+@@ -26,11 +29,13 @@ import kotlinx.coroutines.flow.Flow
+ import kotlinx.coroutines.flow.combine
+ import kotlinx.coroutines.flow.flowOf
+ 
+-/** Observes BatterySaver mode state changes providing the [BatterySaverTileModel.Standard]. */
++/** Observes OxygenRR 3-tier Power Mode (Normal / Performance / Ultra) state changes. */
+ open class BatterySaverTileDataInteractor
+ @Inject
+-constructor(private val batteryRepository: BatteryRepository) :
+-    QSTileDataInteractor<BatterySaverTileModel> {
++constructor(
++    @Application private val context: Context,
++    private val batteryRepository: BatteryRepository,
++) : QSTileDataInteractor<BatterySaverTileModel> {
+ 
+     override fun tileData(
+         user: UserHandle,
+@@ -40,12 +45,19 @@ constructor(private val batteryRepository: BatteryRepository) :
+             batteryRepository.isPluggedIn,
+             batteryRepository.isPowerSaveEnabled,
+             batteryRepository.level,
++            OxygenPowerModeController.isPerformanceMode,
+         ) {
+             isPluggedIn: Boolean,
+             isPowerSaverEnabled: Boolean,
+-            _ // we are only interested in battery level change, not the actual level
+-             ->
+-            BatterySaverTileModel.Standard(isPluggedIn, isPowerSaverEnabled)
++            _, // we are only interested in battery level change, not the actual level
++            isPerformanceMode: Boolean ->
++            OxygenPowerModeController.ensureInitialized(context, isPowerSaverEnabled)
++            OxygenPowerModeController.onPowerSaveChanged(context, isPowerSaverEnabled)
++            BatterySaverTileModel.Standard(
++                isPluggedIn = isPluggedIn,
++                isPowerSaving = isPowerSaverEnabled,
++                isPerformanceMode = isPerformanceMode && !isPowerSaverEnabled,
++            )
+         }
+ 
+     override fun availability(user: UserHandle): Flow<Boolean> = flowOf(true)
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileUserActionInteractor.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileUserActionInteractor.kt
+index 2eb05a2461f0..45edbc9266f1 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileUserActionInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileUserActionInteractor.kt
+@@ -16,20 +16,24 @@
+ 
+ package com.android.systemui.qs.tiles.impl.battery.domain.interactor
+ 
++import android.content.Context
+ import android.content.Intent
+ import android.provider.Settings
++import com.android.systemui.dagger.qualifiers.Application
+ import com.android.systemui.qs.tiles.base.domain.actions.QSTileIntentUserInputHandler
+ import com.android.systemui.qs.tiles.base.domain.interactor.QSTileUserActionInteractor
+ import com.android.systemui.qs.tiles.base.domain.model.QSTileInput
+ import com.android.systemui.qs.tiles.base.shared.model.QSTileUserAction
++import com.android.systemui.qs.tiles.impl.battery.domain.OxygenPowerModeController
+ import com.android.systemui.qs.tiles.impl.battery.domain.model.BatterySaverTileModel
+ import com.android.systemui.statusbar.policy.BatteryController
+ import javax.inject.Inject
+ 
+-/** Handles airplane mode tile clicks and long clicks. */
++/** Handles OxygenRR 3-tier Power Mode tile clicks (Normal -> Performance -> Ultra) and long clicks. */
+ class BatterySaverTileUserActionInteractor
+ @Inject
+ constructor(
++    @Application private val context: Context,
+     private val qsTileIntentUserActionHandler: QSTileIntentUserInputHandler,
+     private val batteryController: BatteryController,
+ ) : QSTileUserActionInteractor<BatterySaverTileModel> {
+@@ -38,9 +42,13 @@ constructor(
+         with(input) {
+             when (action) {
+                 is QSTileUserAction.Click -> {
+-                    if (!data.isPluggedIn) {
+-                        batteryController.setPowerSaveMode(!data.isPowerSaving, action.expandable)
+-                    }
++                    OxygenPowerModeController.cycleMode(
++                        context = context,
++                        batteryController = batteryController,
++                        isPluggedIn = data.isPluggedIn,
++                        isPowerSaving = data.isPowerSaving,
++                        expandable = action.expandable,
++                    )
+                 }
+                 is QSTileUserAction.LongClick -> {
+                     qsTileIntentUserActionHandler.handle(
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt
+index dbec50dacf0e..6c8290fdd4c0 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt
+@@ -21,11 +21,13 @@ sealed interface BatterySaverTileModel {
+ 
+     val isPluggedIn: Boolean
+     val isPowerSaving: Boolean
++    val isPerformanceMode: Boolean
+ 
+     /** For when the device does not support extreme battery saver mode. */
+     data class Standard(
+         override val isPluggedIn: Boolean,
+         override val isPowerSaving: Boolean,
++        override val isPerformanceMode: Boolean = false,
+     ) : BatterySaverTileModel
+ 
+     /**
+@@ -36,5 +38,6 @@ sealed interface BatterySaverTileModel {
+         override val isPluggedIn: Boolean,
+         override val isPowerSaving: Boolean,
+         val isExtremeSaving: Boolean,
++        override val isPerformanceMode: Boolean = false,
+     ) : BatterySaverTileModel
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt
+index 7bc3d2bfc809..bb21299cdd38 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt
+@@ -36,38 +36,31 @@ constructor(
+ 
+     override fun map(config: QSTileConfig, data: BatterySaverTileModel): QSTileState =
+         QSTileState.build(resources, theme, config.uiConfig) {
+-            label = resources.getString(R.string.battery_detail_switch_title)
+-            contentDescription = label
++            label = resources.getString(R.string.oxygenrr_power_mode_title)
++            val isElevated = data.isPowerSaving || data.isPerformanceMode
+             val iconRes =
+-                if (data.isPowerSaving) R.drawable.qs_battery_saver_icon_on
++                if (isElevated) R.drawable.qs_battery_saver_icon_on
+                 else R.drawable.qs_battery_saver_icon_off
+             icon = Icon.Loaded(resources.getDrawable(iconRes, theme), null, iconRes)
+             sideViewIcon = QSTileState.SideViewIcon.None
++            supportedActions =
++                setOf(QSTileState.UserAction.CLICK, QSTileState.UserAction.LONG_CLICK)
+ 
+-            if (data.isPluggedIn) {
+-                activationState = QSTileState.ActivationState.UNAVAILABLE
+-                supportedActions = setOf(QSTileState.UserAction.LONG_CLICK)
+-                secondaryLabel = ""
+-            } else if (data.isPowerSaving) {
+-                activationState = QSTileState.ActivationState.ACTIVE
+-                supportedActions =
+-                    setOf(QSTileState.UserAction.CLICK, QSTileState.UserAction.LONG_CLICK)
+-
+-                if (data is BatterySaverTileModel.Extreme) {
+-                    secondaryLabel =
+-                        resources.getString(
+-                            if (data.isExtremeSaving) R.string.extreme_battery_saver_text
+-                            else R.string.standard_battery_saver_text
+-                        )
+-                    stateDescription = secondaryLabel
+-                } else {
+-                    secondaryLabel = ""
++            when {
++                data.isPowerSaving -> {
++                    activationState = QSTileState.ActivationState.ACTIVE
++                    secondaryLabel = resources.getString(R.string.oxygenrr_power_mode_ultra)
++                }
++                data.isPerformanceMode -> {
++                    activationState = QSTileState.ActivationState.ACTIVE
++                    secondaryLabel = resources.getString(R.string.oxygenrr_power_mode_performance)
++                }
++                else -> {
++                    activationState = QSTileState.ActivationState.INACTIVE
++                    secondaryLabel = resources.getString(R.string.oxygenrr_power_mode_normal)
+                 }
+-            } else {
+-                activationState = QSTileState.ActivationState.INACTIVE
+-                supportedActions =
+-                    setOf(QSTileState.UserAction.CLICK, QSTileState.UserAction.LONG_CLICK)
+-                secondaryLabel = ""
+             }
++            stateDescription = secondaryLabel
++            contentDescription = "$label, $secondaryLabel"
+         }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+index 78b0da52dfba..e877df894ad1 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -1254,6 +1254,10 @@ public class KeyguardIndicationController {
+         }
+ 
+         final boolean hasChargingTime = mChargingTimeRemaining > 0;
++        String oxygenInfo = buildOxygenChargingIndication(percentage, hasChargingTime);
++        if (oxygenInfo != null) {
++            return oxygenInfo;
++        }
+         int chargingId;
+         if (mPowerPluggedInWired) {
+             switch (mChargingSpeed) {
+@@ -1297,6 +1301,78 @@ public class KeyguardIndicationController {
+         }
+     }
+ 
++    /**
++     * OxygenRR lockscreen charging telemetry: displays negotiated protocol (PPS / PD / USB /
++     * Wireless), live battery input power (W), negotiated ceiling (V / A), battery percentage,
++     * and optional remaining charge time. Runs only while keyguard battery message updates.
++     */
++    @Nullable
++    private String buildOxygenChargingIndication(String percentage, boolean hasChargingTime) {
++        Intent sticky = mContext.registerReceiver(
++                null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
++        if (sticky == null) {
++            return null;
++        }
++
++        int maxMicroVolt = sticky.getIntExtra(BatteryManager.EXTRA_MAX_CHARGING_VOLTAGE, -1);
++        int maxMicroAmp = sticky.getIntExtra(BatteryManager.EXTRA_MAX_CHARGING_CURRENT, -1);
++        int battMilliVolt = sticky.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
++
++        // Sanity-bound negotiated V/A (handles kernels before/after mV->uV overflow fix).
++        double maxV = (maxMicroVolt >= 3_000_000 && maxMicroVolt <= 22_000_000)
++                ? (maxMicroVolt / 1_000_000.0) : -1.0;
++        double maxA = (maxMicroAmp >= 100_000 && maxMicroAmp <= 6_000_000)
++                ? (maxMicroAmp / 1_000_000.0) : -1.0;
++        double negotiatedW = (maxV > 0 && maxA > 0) ? (maxV * maxA) : -1.0;
++
++        // Live battery current (auto-normalizes Samsung mA vs standard AOSP uA).
++        double liveW = -1.0;
++        BatteryManager bm = mContext.getSystemService(BatteryManager.class);
++        if (bm != null && battMilliVolt > 2500 && battMilliVolt < 5000) {
++            int rawCurrent = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
++            if (rawCurrent != Integer.MIN_VALUE && rawCurrent != 0) {
++                double absMa = Math.abs((double) rawCurrent);
++                if (absMa > 20_000.0) {
++                    absMa /= 1000.0;
++                }
++                double computedW = (battMilliVolt / 1000.0) * (absMa / 1000.0);
++                if (computedW >= 0.4 && computedW <= 65.0) {
++                    liveW = computedW;
++                }
++            }
++        }
++
++        String protocol;
++        if (mPowerPluggedInWireless) {
++            protocol = mContext.getString(R.string.oxygenrr_charging_wireless);
++        } else if (negotiatedW >= 18.0 || liveW >= 16.5 || (maxV >= 8.5 && maxA >= 2.2)) {
++            protocol = mContext.getString(R.string.oxygenrr_charging_pps);
++        } else if (negotiatedW >= 10.5 || liveW >= 10.0 || maxV >= 8.5
++                || mChargingSpeed == BatteryStatus.CHARGING_FAST) {
++            protocol = mContext.getString(R.string.oxygenrr_charging_pd);
++        } else {
++            protocol = mContext.getString(R.string.oxygenrr_charging_usb);
++        }
++
++        java.util.Locale loc = java.util.Locale.getDefault();
++        StringBuilder sb = new StringBuilder(protocol);
++        if (liveW > 0) {
++            sb.append(" · ").append(String.format(loc, "%.1fW", liveW));
++        } else if (negotiatedW > 0) {
++            sb.append(" · ").append(String.format(loc, "%.0fW", negotiatedW));
++        }
++        if (maxV > 0 && maxA > 0) {
++            sb.append(" (").append(String.format(loc, "%.1fV/%.1fA", maxV, maxA)).append(")");
++        }
++        sb.append(" · ").append(percentage);
++        if (hasChargingTime) {
++            String chargingTimeFormatted = Formatter.formatShortElapsedTimeRoundingUpToMinutes(
++                    mContext, mChargingTimeRemaining);
++            sb.append(" · ").append(chargingTimeFormatted);
++        }
++        return sb.toString();
++    }
++
+     public void setStatusBarKeyguardViewManager(
+             StatusBarKeyguardViewManager statusBarKeyguardViewManager) {
+         mStatusBarKeyguardViewManager = statusBarKeyguardViewManager;
 diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
 index ea7a1925d5ef..5c1b22fe43ee 100644
 --- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java

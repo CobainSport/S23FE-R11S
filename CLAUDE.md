@@ -96,6 +96,15 @@ Doğrulama: `docs/oxygenrr-v2-build8-verification-2026-12-18.md`.
   arkadaşlara gönderebilmek. Tasarım: yalnızca kullanıcının kendi başlattığı ekran görüntüsü (güç+ses kısma, SystemUI
   screenshot) FLAG_SECURE katmanlarını yakalar; ekran kaydı, MediaProjection, yayınlama ve diğer uygulamalar için
   FLAG_SECURE aynen korunur. Ayarlar'da aç/kapa. Bankacılık uygulamaları: Garanti BBVA (`com.garanti.cepsubesi`).
+- **Kilit ekranı PPS / 25W şarj göstergesi (18 Ara):** Sonraki tek Final derlemede `SystemUI` kilit ekranı şarj
+  satırında (`KeyguardIndicationController`) kablo/adaptör teşhisi için gerçek şarj protokolü ve canlı güç gösterilsin
+  (ör. `PPS · 23,1W (8,9V / 2,6A)` vs `PD · 14,2W` vs `Standart · 4,8W` — `sec_battery` `direct_charging_status` /
+  `hv_charger_status` + `voltage_now` × `current_now`, yalnızca kilit ekranı görünürken güncellenir).
+- **3 Kademeli OxygenRR Güç Modu — Tek QS Kutusu (`Güç Modu`, 18 Ara):** `SystemUI` içinde tek `1×1` QS kutusu
+  bastıkça **`Normal` → `Performans` → `Ultra`** döngüsü (`powerhint.json` `pixel-libperfmgr` üzerinden, sıfır arka plan servisi):
+  - **Normal (Varsayılan · `DefaultIndex` · SD845+ verim):** `policy0 1440 MHz`, `policy4 1824 MHz`, `policy7 1920 MHz`, `GPU 605 MHz`, `EMS=4 (Balance)`, `120 Hz`.
+  - **Performans (`FIXED_PERFORMANCE`):** `policy0 1824 MHz`, `policy4 2515 MHz`, `policy7 2803 MHz`, `GPU 1306 MHz`, `EMS=2 + Level=2 (Performance)`, `120 Hz`.
+  - **Ultra (`LOW_POWER` + Dummy Phone):** `policy0 1344 MHz`, `policy4 1440 MHz`, `policy7 960 MHz`, `GPU 404 MHz`, `EMS=1 (Power)`, `60 Hz` + otomatik `OxygenDummyPhone`.
 
 ## Bankacılık bulgusu (18 Ara 2026)
 

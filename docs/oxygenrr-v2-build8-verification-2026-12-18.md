@@ -67,9 +67,14 @@
 
 ---
 
-## 4. Sonraki Tek Final Derleme İçin Bekleyen 3 Küçük Cila
+## 4. Sonraki Tek Final Derleme İçin Bekleyen Cilalar
 
 UFS aşınmasını azaltmak için yeni derleme yapılmadı; sonraki tek temiz kurulum (`clean flash`) derlemesine bırakıldı:
 1. Parlaklık çubuğunu QS karelerinin altına alma (`QSFragmentCompose.kt`).
 2. Çekmece alt arama çubuğu arkasına opak `#000000` maske ekleme (`Launcher3`).
 3. `OxygenRR_AMOLED_1080x2340.png` duvar kağıdını `DEVICE_PACKAGE_OVERLAYS` içine gömme (temiz kurulumda varsayılan gelmesi için).
+4. Kilit ekranı şarj göstergesinde gerçek **PPS / 25W** ve canlı `W (V / A)` durumunu gösterme (`KeyguardIndicationController`).
+5. Tek `1×1` **Güç Modu** QS kutusu (`Normal` → `Performans` → `Ultra`) + `powerhint.json` 3 kademeli Exynos 2200 profili:
+   - `Normal` (varsayılan): `1440 / 1824 / 1920 MHz`, GPU `605 MHz`, `EMS=Balance`
+   - `Performans` (`FIXED_PERFORMANCE`): `1824 / 2515 / 2803 MHz`, GPU `1306 MHz`, `EMS=Performance`
+   - `Ultra` (`LOW_POWER` + Dummy Phone): `1344 / 1440 / 960 MHz`, GPU `404 MHz`, `EMS=Power`

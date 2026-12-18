@@ -1,8 +1,18 @@
 diff --git a/packages/LineageSettingsProvider/res/values/defaults.xml b/packages/LineageSettingsProvider/res/values/defaults.xml
-index 1d59bacd..6c922bd8 100644
+index 1d59bacd..b0e5baa8 100644
 --- a/packages/LineageSettingsProvider/res/values/defaults.xml
 +++ b/packages/LineageSettingsProvider/res/values/defaults.xml
-@@ -62,8 +62,13 @@
+@@ -20,6 +20,9 @@
+     <!-- Default for LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER -->
+     <bool name="def_qs_show_brightness_slider">true</bool>
+ 
++    <!-- Default for LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION (0=top, 1=bottom) -->
++    <integer name="def_qs_brightness_slider_position">1</integer>
++
+     <!-- Defaults for System -->
+ 
+     <!-- Default for LineageSettings.System.FORCE_SHOW_NAVBAR -->
+@@ -62,8 +65,13 @@
           * 1: Display the battery as a circle
           * 2: Display the battery as plain text
      -->
@@ -16,7 +26,7 @@ index 1d59bacd..6c922bd8 100644
      <!-- Default clock position
           * 0: show the clock in the right position (LTR)
           * 1: show the clock in the center
-@@ -74,6 +79,6 @@
+@@ -74,6 +82,6 @@
      <!-- Defaults for AOSP Global -->
  
      <!-- Default for Settings.Global.DISABLE_WINDOW_BLURS -->
@@ -25,10 +35,20 @@ index 1d59bacd..6c922bd8 100644
  
  </resources>
 diff --git a/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java b/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
-index 2057bee0..47174066 100644
+index 2057bee0..900a1359 100644
 --- a/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
 +++ b/packages/LineageSettingsProvider/src/org/lineageos/lineagesettings/LineageDatabaseHelper.java
-@@ -485,6 +485,9 @@ public class LineageDatabaseHelper extends SQLiteOpenHelper{
+@@ -444,6 +444,9 @@ public class LineageDatabaseHelper extends SQLiteOpenHelper{
+ 
+             loadBooleanSetting(stmt, LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER,
+                     R.bool.def_qs_show_brightness_slider);
++
++            loadIntegerSetting(stmt, LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION,
++                    R.integer.def_qs_brightness_slider_position);
+         } finally {
+             if (stmt != null) stmt.close();
+         }
+@@ -485,6 +488,9 @@ public class LineageDatabaseHelper extends SQLiteOpenHelper{
              loadIntegerSetting(stmt, LineageSettings.System.STATUS_BAR_BATTERY_STYLE,
                      R.integer.def_battery_style);
  

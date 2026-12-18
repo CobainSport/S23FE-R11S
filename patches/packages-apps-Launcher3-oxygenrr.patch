@@ -1782,10 +1782,18 @@ index c624c3530d..d084354fe9 100644
          @JvmField val SHOW_DESKTOP_LABELS = backedUpItem("pref_desktop_show_labels", true)
          @JvmField val SHOW_DRAWER_LABELS = backedUpItem("pref_drawer_show_labels", true)
 diff --git a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java b/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
-index b5d4b5de84..f2119c10e9 100644
+index b5d4b5de84..25c10e2605 100644
 --- a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
 +++ b/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
-@@ -175,6 +175,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -167,6 +167,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+      * View that defines the search box. Result is rendered inside {@link #mSearchRecyclerView}.
+      */
+     protected View mSearchContainer;
++    @Nullable private View mSearchDockBackdrop;
+     protected SearchUiManager mSearchUiManager;
+     protected boolean mUsingTabs;
+     protected RecyclerViewFastScroller mTouchHandler;
+@@ -175,6 +176,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
      private boolean mIsSearching;
      private boolean mRebindAdaptersAfterSearchAnimation;
      private int mNavBarScrimHeight = 0;
@@ -1794,7 +1802,27 @@ index b5d4b5de84..f2119c10e9 100644
      private SearchRecyclerView mSearchRecyclerView;
      protected SearchAdapterProvider<?> mMainAdapterProvider;
      private View mBottomSheetHandleArea;
-@@ -287,6 +289,23 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -280,6 +283,19 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+ 
+         mSearchContainer = inflateSearchBar();
+         if (!isSearchBarFloating()) {
++            if (isSearchBarBottomDocked()) {
++                // OxygenRR: solid #000000 OLED mask behind bottom-docked search bar so scrolled
++                // app icon labels clip cleanly above the pill instead of peeking below it.
++                mSearchDockBackdrop = new View(getContext());
++                mSearchDockBackdrop.setBackgroundColor(android.graphics.Color.BLACK);
++                mSearchDockBackdrop.setClickable(true);
++                mSearchDockBackdrop.setFocusable(false);
++                LayoutParams backdropLp = new LayoutParams(
++                        LayoutParams.MATCH_PARENT,
++                        getResources().getDimensionPixelSize(R.dimen.oxygenrr_search_dock_gap));
++                backdropLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
++                addView(mSearchDockBackdrop, backdropLp);
++            }
+             // Add the search box above everything else in this container (if the flag is enabled,
+             // it's added to drag layer in onAttach instead).
+             addView(mSearchContainer);
+@@ -287,6 +303,23 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
              // focused by default. It's added to end of the children list, so it needs to be
              // explicitly marked as focused by default.
              mSearchContainer.setFocusedByDefault(true);
@@ -1818,7 +1846,7 @@ index b5d4b5de84..f2119c10e9 100644
          }
          mSearchUiManager = (SearchUiManager) mSearchContainer;
      }
-@@ -314,12 +333,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -314,12 +347,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                  0 // Bottom left
          };
  
@@ -1834,7 +1862,7 @@ index b5d4b5de84..f2119c10e9 100644
  
          mSearchUiManager.initializeSearch(this);
          if (useModelRepositoryBinding()) {
-@@ -662,6 +678,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -662,6 +692,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
              scrollerLayoutParams.bottomMargin = mSearchContainer.getHeight()
                      + getResources().getDimensionPixelSize(
                              R.dimen.fastscroll_bottom_margin_floating_search);
@@ -1843,7 +1871,7 @@ index b5d4b5de84..f2119c10e9 100644
          }
  
          mAllAppsStore.registerIconContainer(mAH.get(AdapterHolder.MAIN).mRecyclerView);
-@@ -730,7 +748,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -730,7 +762,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
  
          removeCustomRules(rvContainer);
          removeCustomRules(getSearchRecyclerView());
@@ -1852,7 +1880,7 @@ index b5d4b5de84..f2119c10e9 100644
              alignParentTop(rvContainer, showTabs);
              alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
          } else {
-@@ -773,7 +791,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -773,7 +805,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
          mAdditionalHeaderRows.forEach(row -> mHeader.onPluginConnected(row, mActivityContext));
  
          removeCustomRules(mHeader);
@@ -1861,7 +1889,7 @@ index b5d4b5de84..f2119c10e9 100644
              alignParentTop(mHeader, false /* includeTabsMargin */);
          } else {
              layoutBelowSearchContainer(mHeader, false /* includeTabsMargin */);
-@@ -791,7 +809,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -791,7 +823,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
      @Override
      public void addChildrenForAccessibility(ArrayList<View> arrayList) {
          super.addChildrenForAccessibility(arrayList);
@@ -1870,7 +1898,7 @@ index b5d4b5de84..f2119c10e9 100644
              // Searchbox container is visually at the top of the all apps UI but it's present in
              // end of the children list.
              // We need to move the searchbox to the top in a11y tree for a11y services to read the
-@@ -853,6 +871,40 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -853,6 +885,48 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
          return mSearchUiDelegate.isSearchBarFloating();
      }
  
@@ -1898,6 +1926,14 @@ index b5d4b5de84..f2119c10e9 100644
 +    }
 +
 +    private void updateDockedScrollerMargin() {
++        if (mSearchDockBackdrop != null) {
++            int maskHeight = mInsets.bottom + getDockedSearchBarSpace();
++            LayoutParams backdropLp = (LayoutParams) mSearchDockBackdrop.getLayoutParams();
++            if (backdropLp.height != maskHeight) {
++                backdropLp.height = maskHeight;
++                mSearchDockBackdrop.setLayoutParams(backdropLp);
++            }
++        }
 +        if (mFastScroller == null) {
 +            return;
 +        }
@@ -1911,7 +1947,7 @@ index b5d4b5de84..f2119c10e9 100644
      /**
       * Whether the <em>floating</em> search bar should appear as a small pill when not focused.
       * <p>
-@@ -1209,6 +1261,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -1209,6 +1283,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                      grid.getAllAppsProfile().getLeftRightMargin(), 0);
          }
          InsettableFrameLayout.dispatchInsets(this, insets);
@@ -1921,7 +1957,7 @@ index b5d4b5de84..f2119c10e9 100644
      }
  
      /**
-@@ -1655,6 +1710,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -1655,6 +1732,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                  }
                  if (isSearchBarFloating()) {
                      bottomOffset += mSearchContainer.getHeight();
