@@ -70,6 +70,8 @@ private enum class CustomGlyph {
     SHOPPING,
 }
 
+fun hasCustomVectorGlyph(pkg: String): Boolean = matchCustomGlyph(pkg) != null
+
 private fun matchCustomGlyph(pkg: String): CustomGlyph? {
     val p = pkg.lowercase()
     return when {

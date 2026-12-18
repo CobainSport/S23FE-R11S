@@ -117,17 +117,21 @@ object SystemBridge {
         return list
             .filter { it.componentName.packageName != selfPkg }
             .map { info ->
-                val raw = runCatching { info.getIcon(0) }.getOrNull()
+                val pkg = info.componentName.packageName
+                val hasVector = hasCustomVectorGlyph(pkg)
+                // Skip heavy multi-layer bitmap allocations for bespoke vector apps; use lean 80px for others
+                val raw = if (!hasVector) runCatching { info.getIcon(0) }.getOrNull() else null
                 val badged = runCatching { info.getBadgedIcon(0) }.getOrNull() ?: raw
                 val adaptive = raw as? AdaptiveIconDrawable ?: badged as? AdaptiveIconDrawable
-                val mono = adaptive?.monochrome?.toAdaptiveLayerBitmap(128)
-                val fg = if (mono == null) adaptive?.foreground?.toAdaptiveLayerBitmap(128) else null
+                val mono = if (!hasVector) adaptive?.monochrome?.toAdaptiveLayerBitmap(80) else null
+                val fg = if (!hasVector && mono == null) adaptive?.foreground?.toAdaptiveLayerBitmap(80) else null
+                val fallbackIcon = if (!hasVector && mono == null && fg == null) badged?.toImageBitmap(80) else badged?.toImageBitmap(64)
                 AppEntry(
-                    packageName = info.componentName.packageName,
+                    packageName = pkg,
                     activityName = info.componentName.className,
-                    label = info.label?.toString() ?: info.componentName.packageName,
+                    label = info.label?.toString() ?: pkg,
                     user = info.user,
-                    icon = badged?.toImageBitmap(128),
+                    icon = fallbackIcon,
                     monochromeIcon = mono,
                     foregroundIcon = fg,
                 )
@@ -293,11 +297,29 @@ object SystemBridge {
     }
 
     fun readTelemetry(context: Context): SystemTelemetry {
-        val am = context.getSystemService(ActivityManager::class.java)
-        val memInfo = ActivityManager.MemoryInfo()
-        am?.getMemoryInfo(memInfo)
-        val totalGb = memInfo.totalMem / (1024f * 1024f * 1024f)
-        val usedGb = (memInfo.totalMem - memInfo.availMem).coerceAtLeast(0L) / (1024f * 1024f * 1024f)
+        var totalGb = 0f
+        var usedGb = 0f
+        runCatching {
+            var memTotalKb = 0L
+            var memAvailKb = 0L
+            java.io.File("/proc/meminfo").forEachLine { line ->
+                when {
+                    line.startsWith("MemTotal:") -> memTotalKb = line.split(Regex("\\s+")).getOrNull(1)?.toLongOrNull() ?: 0L
+                    line.startsWith("MemAvailable:") -> memAvailKb = line.split(Regex("\\s+")).getOrNull(1)?.toLongOrNull() ?: 0L
+                }
+            }
+            if (memTotalKb > 0L) {
+                totalGb = memTotalKb / (1024f * 1024f)
+                usedGb = (memTotalKb - memAvailKb).coerceAtLeast(0L) / (1024f * 1024f)
+            }
+        }
+        if (totalGb <= 0f) {
+            val am = context.getSystemService(ActivityManager::class.java)
+            val memInfo = ActivityManager.MemoryInfo()
+            am?.getMemoryInfo(memInfo)
+            totalGb = memInfo.totalMem / (1024f * 1024f * 1024f)
+            usedGb = (memInfo.totalMem - memInfo.availMem).coerceAtLeast(0L) / (1024f * 1024f * 1024f)
+        }
 
         val batt = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batt?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
