@@ -1,67 +1,23 @@
-From c16ee58d04c3512266c6a24a3988c98e5cfcb576 Mon Sep 17 00:00:00 2001
-From: CobainSport <120226238+CobainSport@users.noreply.github.com>
-Date: Fri, 18 Dec 2026 01:23:52 +0300
-Subject: [PATCH] Launcher3: OxygenRR Launcher milestone 1
-
-Pitch black theme, monochrome icons by default (#F2F2F2 on #141414),
-in-process OxygenRR clock widget (<oxygenclock> layout tag), RAM and
-battery card in the app drawer header, app name OxygenRR Launcher.
-
-Change-Id: I6d185cbf475d8a91622bb6e2b8e087f120bd42cb
----
- .../res/layout/floating_header_content.xml    |   6 +
- .../oxygenrr_themed_icons.xml                 |  15 ++
- .../values-night/oxygenrr_themed_icons.xml    |  15 ++
- .../res/values-v31/oxygenrr_themed_icons.xml  |  15 ++
- .../res/values/oxygenrr_themed_icons.xml      |  15 ++
- res/values-tr/oxygenrr_strings.xml            |   8 +
- res/values/lineage_strings.xml                |   2 +-
- res/values/oxygenrr_colors.xml                |  13 ++
- res/values/oxygenrr_strings.xml               |  10 +
- res/values/styles.xml                         |  27 +--
- res/xml/default_workspace_3x6.xml             |   9 +-
- res/xml/default_workspace_4x5.xml             |   7 +-
- res/xml/default_workspace_5x5.xml             |   7 +-
- .../android/launcher3/AutoInstallsLayout.java |  16 +-
- .../launcher3/DefaultLayoutParser.java        |   2 +
- src/com/android/launcher3/LauncherPrefs.kt    |   2 +-
- .../allapps/ActivityAllAppsContainerView.java |   9 +-
- .../launcher3/dagger/LauncherModelModule.kt   |   7 +
- .../graphics/theme/ThemePreference.kt         |   3 +-
- .../launcher3/oxygenrr/OxygenClockView.kt     | 172 ++++++++++++++
- .../launcher3/oxygenrr/OxygenClockWidget.kt   |  68 ++++++
- .../launcher3/oxygenrr/OxygenPalette.kt       |  15 ++
- .../launcher3/oxygenrr/OxygenTelemetryRow.kt  | 211 ++++++++++++++++++
- 23 files changed, 618 insertions(+), 36 deletions(-)
- create mode 100644 quickstep/res/values-night-v31/oxygenrr_themed_icons.xml
- create mode 100644 quickstep/res/values-night/oxygenrr_themed_icons.xml
- create mode 100644 quickstep/res/values-v31/oxygenrr_themed_icons.xml
- create mode 100644 quickstep/res/values/oxygenrr_themed_icons.xml
- create mode 100644 res/values-tr/oxygenrr_strings.xml
- create mode 100644 res/values/oxygenrr_colors.xml
- create mode 100644 res/values/oxygenrr_strings.xml
- create mode 100644 src/com/android/launcher3/oxygenrr/OxygenClockView.kt
- create mode 100644 src/com/android/launcher3/oxygenrr/OxygenClockWidget.kt
- create mode 100644 src/com/android/launcher3/oxygenrr/OxygenPalette.kt
- create mode 100644 src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt
-
-diff --git a/quickstep/res/layout/floating_header_content.xml b/quickstep/res/layout/floating_header_content.xml
-index 0021e224f5..eb4df4be30 100644
---- a/quickstep/res/layout/floating_header_content.xml
-+++ b/quickstep/res/layout/floating_header_content.xml
-@@ -1,6 +1,12 @@
- <?xml version="1.0" encoding="utf-8"?>
- <merge xmlns:android="http://schemas.android.com/apk/res/android" >
+diff --git a/quickstep/res/layout/overview_actions_container.xml b/quickstep/res/layout/overview_actions_container.xml
+index ce54028256..54a1a1db1d 100644
+--- a/quickstep/res/layout/overview_actions_container.xml
++++ b/quickstep/res/layout/overview_actions_container.xml
+@@ -23,6 +23,15 @@
+     android:theme="?attr/overviewActionsContainerStyle"
+     tools:ignore="ButtonStyle">
  
-+    <!-- OxygenRR: RAM and battery card above the predicted apps -->
-+    <com.android.launcher3.oxygenrr.OxygenTelemetryRow
-+        android:id="@+id/oxygenrr_telemetry_row"
++    <com.android.quickstep.views.OxygenOverviewTelemetryCard
++        android:id="@+id/oxygenrr_overview_telemetry_card"
 +        android:layout_width="match_parent"
-+        android:layout_height="wrap_content" />
++        android:layout_height="wrap_content"
++        android:layout_gravity="bottom|center_horizontal"
++        android:layout_marginLeft="16dp"
++        android:layout_marginRight="16dp"
++        android:visibility="gone" />
 +
-     <com.android.launcher3.appprediction.PredictionRowView
-         android:id="@+id/prediction_row"
-         android:layout_width="match_parent"
+     <LinearLayout
+         android:id="@+id/action_buttons"
+         android:layout_width="wrap_content"
 diff --git a/quickstep/res/values-night-v31/oxygenrr_themed_icons.xml b/quickstep/res/values-night-v31/oxygenrr_themed_icons.xml
 new file mode 100644
 index 0000000000..49eec10e9d
@@ -104,6 +60,21 @@ index 0000000000..49eec10e9d
 +    <color name="themed_badge_icon_color">#FF141414</color>
 +    <color name="themed_badge_icon_background_color">#FFF2F2F2</color>
 +</resources>
+diff --git a/quickstep/res/values-tr/oxygenrr_strings.xml b/quickstep/res/values-tr/oxygenrr_strings.xml
+new file mode 100644
+index 0000000000..77936e805c
+--- /dev/null
++++ b/quickstep/res/values-tr/oxygenrr_strings.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="oxygenrr_overview_clear_all">Temizle</string>
++    <string name="oxygenrr_telemetry_free">Boş %1$s</string>
++</resources>
 diff --git a/quickstep/res/values-v31/oxygenrr_themed_icons.xml b/quickstep/res/values-v31/oxygenrr_themed_icons.xml
 new file mode 100644
 index 0000000000..49eec10e9d
@@ -125,12 +96,47 @@ index 0000000000..49eec10e9d
 +    <color name="themed_badge_icon_color">#FF141414</color>
 +    <color name="themed_badge_icon_background_color">#FFF2F2F2</color>
 +</resources>
+diff --git a/quickstep/res/values/oxygenrr_dimens.xml b/quickstep/res/values/oxygenrr_dimens.xml
+new file mode 100644
+index 0000000000..51a059b8e8
+--- /dev/null
++++ b/quickstep/res/values/oxygenrr_dimens.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Max scale of each task card in the OxygenRR vertical Recents list (~2 cards visible). -->
++    <item name="oxygenrr_vertical_task_scale" format="float" type="dimen">0.40</item>
++    <!-- Bottom space reserved for the Overview telemetry card + vertical breathing room. -->
++    <dimen name="oxygenrr_overview_card_space">160dp</dimen>
++</resources>
+diff --git a/quickstep/res/values/oxygenrr_strings.xml b/quickstep/res/values/oxygenrr_strings.xml
+new file mode 100644
+index 0000000000..dd9ef7c084
+--- /dev/null
++++ b/quickstep/res/values/oxygenrr_strings.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="oxygenrr_overview_clear_all">Clear all</string>
++    <string name="oxygenrr_telemetry_free">Free %1$s</string>
++    <string name="oxygenrr_telemetry_temp" translatable="false">%1$.1f °C</string>
++    <string name="oxygenrr_telemetry_gb" translatable="false">%1$.1f GB</string>
++    <string name="oxygenrr_telemetry_ram_usage" translatable="false">%1$.1f / %2$.1f GB</string>
++</resources>
 diff --git a/quickstep/res/values/oxygenrr_themed_icons.xml b/quickstep/res/values/oxygenrr_themed_icons.xml
 new file mode 100644
-index 0000000000..49eec10e9d
+index 0000000000..0b9a13522f
 --- /dev/null
 +++ b/quickstep/res/values/oxygenrr_themed_icons.xml
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -145,13 +151,1286 @@ index 0000000000..49eec10e9d
 +    <color name="themed_icon_adaptive_background_color">#FF141414</color>
 +    <color name="themed_badge_icon_color">#FF141414</color>
 +    <color name="themed_badge_icon_background_color">#FFF2F2F2</color>
++    <color name="themed_icon_stroke_color">#FF282828</color>
++    <dimen name="themed_icon_stroke_width">1dp</dimen>
 +</resources>
+diff --git a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewDismissTouchController.kt b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewDismissTouchController.kt
+index cb9e9976e8..6d89d215f1 100644
+--- a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewDismissTouchController.kt
++++ b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewDismissTouchController.kt
+@@ -69,6 +69,8 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+             recentsView.pagedOrientationHandler.upDownSwipeDirection,
+         )
+     private val isRtl = isRtl(container.resources)
++    private val bidirectional = recentsView.pagedOrientationHandler.isVerticalList
++    private val rtlSign = if (isRtl) -1 else 1
+     private val upDirection: Int = recentsView.pagedOrientationHandler.getUpDirection(isRtl)
+     private val maxUndershoot =
+         container.resources.getDimension(R.dimen.task_dismiss_max_undershoot)
+@@ -89,6 +91,8 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+     private var taskDragDisplacementValue: ViewMotionValue? = null
+     private var springAnimation: RecentsDismissUtils.SpringSet? = null
+     private var dismissLength: Int = 0
++    private var dismissLengthRight: Int = 0
++    private var dismissLengthLeft: Int = 0
+     private var verticalFactor: Int = 0
+     private var hasDismissThresholdHapticRun = false
+     private var initialDisplacement: Float = 0f
+@@ -159,7 +163,7 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+         val wasInitialTouchUp =
+             (upDirectionIsPositive && detector.wasInitialTouchPositive()) ||
+                 (!upDirectionIsPositive && !detector.wasInitialTouchPositive())
+-        return detector.isDraggingState && wasInitialTouchUp
++        return detector.isDraggingState && (bidirectional || wasInitialTouchUp)
+     }
+ 
+     override fun onControllerTouchEvent(ev: MotionEvent?): Boolean = detector.onTouchEvent(ev)
+@@ -207,18 +211,33 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+         // Dismiss length as bottom of task so it is fully off screen when dismissed.
+         // Take into account the recents scale when fully zoomed out on dismiss.
+         taskBeingDragged.getThumbnailBounds(tempTaskThumbnailBounds, relativeToDragLayer = true)
+-        dismissLength =
+-            ceil(
+-                    recentsView.pagedOrientationHandler.getTaskDismissLength(
+-                        secondaryLayerDimension,
+-                        tempTaskThumbnailBounds,
+-                    ) / RECENTS_SCALE_ON_DISMISS_SUCCESS
+-                )
+-                .toInt()
++        if (bidirectional) {
++            dismissLengthRight =
++                ceil(
++                        (secondaryLayerDimension - tempTaskThumbnailBounds.left) /
++                            RECENTS_SCALE_ON_DISMISS_SUCCESS
++                    )
++                    .toInt()
++            dismissLengthLeft =
++                ceil(tempTaskThumbnailBounds.right / RECENTS_SCALE_ON_DISMISS_SUCCESS).toInt()
++            dismissLength = dismissLengthRight
++        } else {
++            dismissLength =
++                ceil(
++                        recentsView.pagedOrientationHandler.getTaskDismissLength(
++                            secondaryLayerDimension,
++                            tempTaskThumbnailBounds,
++                        ) / RECENTS_SCALE_ON_DISMISS_SUCCESS
++                    )
++                    .toInt()
++        }
+         verticalFactor = recentsView.pagedOrientationHandler.getTaskDismissVerticalDirection()
+         taskBeingDragged.isBeingDraggedForDismissal = true
+         allowDetach = recentsView.canRemoveTaskView(taskBeingDragged)
+-        detector.setDetectableScrollConditions(upDirection, /* ignoreSlop= */ false)
++        detector.setDetectableScrollConditions(
++            if (bidirectional) SingleAxisSwipeDetector.DIRECTION_BOTH else upDirection,
++            /* ignoreSlop= */ false,
++        )
+         return true
+     }
+ 
+@@ -228,6 +247,17 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+ 
+         initialDisplacement =
+             taskBeingDragged.secondaryDismissTranslationProperty.get(taskBeingDragged)
++        if (bidirectional) {
++            val physicalStart = startDisplacement * rtlSign
++            verticalFactor =
++                when {
++                    physicalStart < 0f -> -1
++                    physicalStart > 0f -> 1
++                    initialDisplacement < 0f -> -1
++                    else -> 1
++                }
++            dismissLength = if (verticalFactor > 0) dismissLengthRight else dismissLengthLeft
++        }
+         taskDragDisplacementValue =
+             generateMotionValue(
+                 initialDisplacement,
+@@ -265,12 +295,17 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+ 
+     override fun onDrag(displacement: Float): Boolean {
+         taskBeingDragged ?: return false
+-        val currentDisplacement = displacement + initialDisplacement
++        val effectiveDisplacement = if (bidirectional) displacement * rtlSign else displacement
++        val currentDisplacement = effectiveDisplacement + initialDisplacement
+         val boundedDisplacement =
+             boundToRange(abs(currentDisplacement), 0f, dismissLength.toFloat())
+         // When swiping below origin, allow slight undershoot to simulate resisting the movement.
+         val isAboveOrigin =
+-            recentsView.pagedOrientationHandler.isGoingUp(currentDisplacement, isRtl)
++            if (bidirectional) {
++                currentDisplacement * verticalFactor > 0f
++            } else {
++                recentsView.pagedOrientationHandler.isGoingUp(currentDisplacement, isRtl)
++            }
+         val totalDisplacement =
+             when {
+                 !isAboveOrigin -> getBoundedDisplacement(boundedDisplacement, maxUndershoot) * -1
+@@ -279,10 +314,10 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+ 
+                 else -> boundedDisplacement
+             } * verticalFactor
+-        val dismissFraction = displacement / (dismissLength * verticalFactor).toFloat()
++        val dismissFraction = effectiveDisplacement / (dismissLength * verticalFactor).toFloat()
+         taskDragDisplacementValue?.input = totalDisplacement
+         RECENTS_SCALE_PROPERTY.setValue(recentsView, getRecentsScale(dismissFraction))
+-        playDismissThresholdHaptic(displacement)
++        playDismissThresholdHaptic(effectiveDisplacement)
+         return true
+     }
+ 
+@@ -313,13 +348,23 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+         taskDragDisplacementValue?.dispose()
+         taskBeingDragged.isBeingDraggedForDismissal = false
+ 
++        val effectiveVelocity = if (bidirectional) velocity * rtlSign else velocity
+         val currentDisplacement =
+             taskBeingDragged.secondaryDismissTranslationProperty.get(taskBeingDragged)
+         val isBeyondDismissThreshold =
+-            abs(currentDisplacement) > abs(DISMISS_THRESHOLD_FRACTION * dismissLength)
+-        val velocityIsGoingUp = recentsView.pagedOrientationHandler.isGoingUp(velocity, isRtl)
+-        val isFlingingTowardsDismiss = detector.isFling(velocity) && velocityIsGoingUp
+-        val isFlingingTowardsRestState = detector.isFling(velocity) && !velocityIsGoingUp
++            if (bidirectional) {
++                currentDisplacement * verticalFactor > DISMISS_THRESHOLD_FRACTION * dismissLength
++            } else {
++                abs(currentDisplacement) > abs(DISMISS_THRESHOLD_FRACTION * dismissLength)
++            }
++        val velocityIsGoingUp =
++            if (bidirectional) {
++                effectiveVelocity * verticalFactor > 0f
++            } else {
++                recentsView.pagedOrientationHandler.isGoingUp(velocity, isRtl)
++            }
++        val isFlingingTowardsDismiss = detector.isFling(effectiveVelocity) && velocityIsGoingUp
++        val isFlingingTowardsRestState = detector.isFling(effectiveVelocity) && !velocityIsGoingUp
+         isDismissing =
+             allowDetach && isFlingingTowardsDismiss ||
+                 (isBeyondDismissThreshold && !isFlingingTowardsRestState)
+@@ -330,7 +375,7 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+                 taskBeingDragged,
+                 isDismissing,
+                 RecentsDismissUtils.DismissedTaskData(
+-                    startVelocity = velocity,
++                    startVelocity = effectiveVelocity,
+                     dismissLength = dismissLength,
+                     finalPosition = finalPosition,
+                     dismissThreshold = dismissThreshold,
+@@ -424,10 +469,20 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
+ 
+         breakpoints.add(minLimit)
+         if (allowDetach) {
+-            mappings.add(Mapping.Identity)
+-            breakpoints.add(Breakpoint(detachKey, detachThreshold, spring, Guarantee.None))
++            if (detachThreshold > 0f) {
++                // Positive dismiss direction (e.g. swipe right): magnetic pull near 0, 1:1 beyond
++                // detachThreshold.
++                mappings.add(Mapping.Linear(MAGNETIC_DETACH_INTERPOLATION_FRACTION))
++                breakpoints.add(Breakpoint(detachKey, detachThreshold, spring, Guarantee.None))
++                mappings.add(Mapping.Identity)
++            } else {
++                mappings.add(Mapping.Identity)
++                breakpoints.add(Breakpoint(detachKey, detachThreshold, spring, Guarantee.None))
++                mappings.add(Mapping.Linear(MAGNETIC_DETACH_INTERPOLATION_FRACTION))
++            }
++        } else {
++            mappings.add(Mapping.Linear(MAGNETIC_DETACH_INTERPOLATION_FRACTION))
+         }
+-        mappings.add(Mapping.Linear(MAGNETIC_DETACH_INTERPOLATION_FRACTION))
+         breakpoints.add(maxLimit)
+ 
+         return MotionSpec(DirectionalMotionSpec(breakpoints, mappings))
+diff --git a/quickstep/src/com/android/quickstep/BaseContainerInterface.java b/quickstep/src/com/android/quickstep/BaseContainerInterface.java
+index 37eac47136..6676b21418 100644
+--- a/quickstep/src/com/android/quickstep/BaseContainerInterface.java
++++ b/quickstep/src/com/android/quickstep/BaseContainerInterface.java
+@@ -387,6 +387,25 @@ public abstract class BaseContainerInterface<STATE_TYPE extends BaseState<STATE_
+             RecentsPagedOrientationHandler orientationHandler) {
+         if (dp.getDeviceProperties().isLargeScreen()) {
+             calculateLargeTileSize(context, dp, outRect);
++        } else if (orientationHandler.isVerticalList()) {
++            // OxygenRR: keep the portrait screen aspect ratio so TaskViewSimulator morphs cleanly,
++            // reserve bottom space for the Overview telemetry card, and scale down to show ~2
++            // cards at once in the vertical list.
++            Resources res = context.getResources();
++            float maxScale = res.getFloat(R.dimen.oxygenrr_vertical_task_scale);
++            int taskMargin = dp.getOverviewProfile().getTaskMarginPx();
++            int cardClaimedSpace =
++                    res.getDimensionPixelSize(R.dimen.oxygenrr_overview_card_space);
++            calculateTaskSizeInternal(
++                    context,
++                    dp,
++                    /* claimedSpaceAbove= */ 0,
++                    cardClaimedSpace,
++                    taskMargin,
++                    maxScale,
++                    Gravity.CENTER,
++                    outRect,
++                    orientationHandler);
+         } else {
+             Resources res = context.getResources();
+             float maxScale = res.getFloat(R.dimen.overview_max_scale);
+diff --git a/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt b/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt
+index b9296ee98f..fcbb8f4faa 100644
+--- a/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt
++++ b/quickstep/src/com/android/quickstep/orientation/PortraitPagedViewHandler.kt
+@@ -52,7 +52,8 @@ import com.android.wm.shell.shared.split.SplitBounds
+ import kotlin.math.max
+ import kotlin.math.min
+ 
+-class PortraitPagedViewHandler : DefaultPagedViewHandler(), RecentsPagedOrientationHandler {
++// OxygenRR: open so VerticalListPagedViewHandler can transpose the scroll axis only.
++open class PortraitPagedViewHandler : DefaultPagedViewHandler(), RecentsPagedOrientationHandler {
+     private val tmpMatrix = Matrix()
+     private val tmpRectF = RectF()
+ 
+diff --git a/quickstep/src/com/android/quickstep/orientation/RecentsPagedOrientationHandler.kt b/quickstep/src/com/android/quickstep/orientation/RecentsPagedOrientationHandler.kt
+index 59233b4512..8a8090d421 100644
+--- a/quickstep/src/com/android/quickstep/orientation/RecentsPagedOrientationHandler.kt
++++ b/quickstep/src/com/android/quickstep/orientation/RecentsPagedOrientationHandler.kt
+@@ -404,8 +404,17 @@ interface RecentsPagedOrientationHandler : PagedOrientationHandler {
+ 
+     fun getHandlerTypeForLogging(): LauncherAtom.TaskSwitcherContainer.OrientationHandler
+ 
++    /**
++     * OxygenRR: true when Recents is a top-to-bottom list in natural portrait, where tasks are
++     * dismissed by swiping left or right (see [VerticalListPagedViewHandler]).
++     */
++    val isVerticalList: Boolean
++        get() = false
++
+     companion object {
+         @JvmField val PORTRAIT: RecentsPagedOrientationHandler = PortraitPagedViewHandler()
++        @JvmField
++        val VERTICAL_LIST: RecentsPagedOrientationHandler = VerticalListPagedViewHandler()
+         @JvmField val LANDSCAPE: RecentsPagedOrientationHandler = LandscapePagedViewHandler()
+         @JvmField val SEASCAPE: RecentsPagedOrientationHandler = SeascapePagedViewHandler()
+     }
+diff --git a/quickstep/src/com/android/quickstep/orientation/VerticalListPagedViewHandler.kt b/quickstep/src/com/android/quickstep/orientation/VerticalListPagedViewHandler.kt
+new file mode 100644
+index 0000000000..4b2b7150e2
+--- /dev/null
++++ b/quickstep/src/com/android/quickstep/orientation/VerticalListPagedViewHandler.kt
+@@ -0,0 +1,193 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.quickstep.orientation
++
++import android.content.res.Resources
++import android.graphics.Rect
++import android.graphics.RectF
++import android.util.FloatProperty
++import android.util.Pair
++import android.view.MotionEvent
++import android.view.VelocityTracker
++import android.view.View
++import android.view.accessibility.AccessibilityEvent
++import com.android.launcher3.DeviceProfile
++import com.android.launcher3.LauncherAnimUtils
++import com.android.launcher3.touch.PagedOrientationHandler.ChildBounds
++import com.android.launcher3.touch.PagedOrientationHandler.Float2DAction
++import com.android.launcher3.touch.PagedOrientationHandler.Int2DAction
++import com.android.launcher3.touch.SingleAxisSwipeDetector
++
++/**
++ * OxygenRR Recents in natural portrait: a top-to-bottom list.
++ *
++ * Only the scroll axis is transposed (primary = Y, secondary = X). Everything that describes task
++ * *content* (icon chip, task menu, digital wellbeing banner, split placeholders, insets) is
++ * inherited unchanged from [PortraitPagedViewHandler], so nothing is rotated. The axis mapping is
++ * the same one [LandscapePagedViewHandler] uses for fake landscape, which is how AOSP already
++ * scrolls Recents vertically.
++ *
++ * Swipe-to-dismiss runs along X. [isVerticalList] lets TaskViewDismissTouchController accept both
++ * directions (left and right); the single-direction values below describe "right" and are used by
++ * programmatic dismissals.
++ */
++class VerticalListPagedViewHandler : PortraitPagedViewHandler() {
++
++    override val isVerticalList: Boolean = true
++
++    // ---------- Axis mapping ----------
++
++    override fun <T> getPrimaryValue(x: T, y: T): T = y
++
++    override fun <T> getSecondaryValue(x: T, y: T): T = x
++
++    override fun getPrimaryValue(x: Int, y: Int): Int = y
++
++    override fun getSecondaryValue(x: Int, y: Int): Int = x
++
++    override fun getPrimaryValue(x: Float, y: Float): Float = y
++
++    override fun getSecondaryValue(x: Float, y: Float): Float = x
++
++    override fun <T> setPrimary(target: T, action: Int2DAction<T>, param: Int) =
++        action.call(target, 0, param)
++
++    override fun <T> setPrimary(target: T, action: Float2DAction<T>, param: Float) =
++        action.call(target, 0f, param)
++
++    override fun <T> setSecondary(target: T, action: Float2DAction<T>, param: Float) =
++        action.call(target, param, 0f)
++
++    override fun <T> set(
++        target: T,
++        action: Int2DAction<T>,
++        primaryParam: Int,
++        secondaryParam: Int,
++    ) = action.call(target, secondaryParam, primaryParam)
++
++    override fun getPrimaryDirection(event: MotionEvent, pointerIndex: Int): Float =
++        event.getY(pointerIndex)
++
++    override fun getPrimaryVelocity(velocityTracker: VelocityTracker, pointerId: Int): Float =
++        velocityTracker.getYVelocity(pointerId)
++
++    override fun getMeasuredSize(view: View): Int = view.measuredHeight
++
++    override fun getPrimarySize(view: View): Int = view.height
++
++    override fun getPrimarySize(rect: RectF): Float = rect.height()
++
++    override fun getSecondarySize(rect: RectF): Float = rect.width()
++
++    override fun getStart(rect: RectF): Float = rect.top
++
++    override fun getEnd(rect: RectF): Float = rect.bottom
++
++    override fun getClearAllSidePadding(view: View, isRtl: Boolean): Int =
++        if (isRtl) view.paddingBottom / 2 else -view.paddingTop / 2
++
++    override fun getSecondaryDimension(view: View): Int = view.width
++
++    override val primaryViewTranslate: FloatProperty<View> = LauncherAnimUtils.VIEW_TRANSLATE_Y
++
++    override val secondaryViewTranslate: FloatProperty<View> = LauncherAnimUtils.VIEW_TRANSLATE_X
++
++    override fun getPrimaryScroll(view: View): Int = view.scrollY
++
++    override fun getPrimaryScale(view: View): Float = view.scaleY
++
++    override fun setPrimaryScale(view: View, scale: Float) {
++        view.scaleY = scale
++    }
++
++    override fun setSecondaryScale(view: View, scale: Float) {
++        view.scaleX = scale
++    }
++
++    override fun setMaxScroll(event: AccessibilityEvent, maxScroll: Int) {
++        event.maxScrollY = maxScroll
++    }
++
++    /** Newest task on top, older tasks below, independent of the UI language direction. */
++    override fun getRecentsRtlSetting(resources: Resources): Boolean = false
++
++    override fun getChildStart(view: View): Int = view.top
++
++    override fun getCenterForPage(view: View, insets: Rect): Int =
++        (view.paddingLeft + view.measuredWidth + insets.left - insets.right - view.paddingRight) / 2
++
++    override fun getScrollOffsetStart(view: View, insets: Rect): Int = insets.top + view.paddingTop
++
++    override fun getScrollOffsetEnd(view: View, insets: Rect): Int =
++        view.height - view.paddingBottom - insets.bottom
++
++    override fun getChildBounds(
++        child: View,
++        childStart: Int,
++        pageCenter: Int,
++        layoutChild: Boolean,
++    ): ChildBounds {
++        val childHeight = child.measuredHeight
++        val childWidth = child.measuredWidth
++        val childBottom = childStart + childHeight
++        val childLeft = pageCenter - childWidth / 2
++        if (layoutChild) {
++            child.layout(childLeft, childStart, childLeft + childWidth, childBottom)
++        }
++        return ChildBounds(childHeight, childWidth, childBottom, childLeft)
++    }
++
++    // ---------- Split select: push the remaining list down, along the scroll axis ----------
++
++    override fun <T> getSplitSelectTaskOffset(
++        primary: FloatProperty<T>,
++        secondary: FloatProperty<T>,
++        deviceProfile: DeviceProfile,
++    ): Pair<FloatProperty<T>, FloatProperty<T>> = Pair(primary, secondary)
++
++    // ---------- Task drag (TaskViewDismissTouchController / TaskViewLaunchTouchController) ------
++    // "Up" (dismiss) is to the right; "down" is to the left. In the vertical list the dismiss
++    // controller accepts both sides and the swipe-to-launch controller is disabled.
++
++    override val upDownSwipeDirection: SingleAxisSwipeDetector.Direction =
++        SingleAxisSwipeDetector.HORIZONTAL
++
++    override fun getUpDirection(isRtl: Boolean): Int =
++        if (isRtl) SingleAxisSwipeDetector.DIRECTION_NEGATIVE
++        else SingleAxisSwipeDetector.DIRECTION_POSITIVE
++
++    override fun getDownDirection(isRtl: Boolean): Int =
++        if (isRtl) SingleAxisSwipeDetector.DIRECTION_POSITIVE
++        else SingleAxisSwipeDetector.DIRECTION_NEGATIVE
++
++    override fun isGoingUp(displacement: Float, isRtl: Boolean): Boolean =
++        if (isRtl) displacement < 0 else displacement > 0
++
++    override fun getTaskDragDisplacementFactor(isRtl: Boolean): Int = if (isRtl) 1 else -1
++
++    override fun getTaskDismissVerticalDirection(): Int = 1
++
++    override fun getTaskDismissLength(secondaryDimension: Int, taskThumbnailBounds: Rect): Int =
++        secondaryDimension - taskThumbnailBounds.left
++
++    override fun getTaskLaunchLength(secondaryDimension: Int, taskThumbnailBounds: Rect): Int =
++        taskThumbnailBounds.left
++
++    override fun extendRectForPrimaryTranslation(rect: Rect, translation: Int) {
++        if (translation < 0) {
++            rect.top += translation
++        } else {
++            rect.bottom += translation
++        }
++    }
++
++    override fun extendRectForSecondaryTranslation(rect: Rect, translation: Int) {
++        if (translation < 0) {
++            rect.left += translation
++        } else {
++            rect.right += translation
++        }
++    }
++}
+diff --git a/quickstep/src/com/android/quickstep/util/AnimatorControllerWithResistance.java b/quickstep/src/com/android/quickstep/util/AnimatorControllerWithResistance.java
+index 8b0f497325..5d15bdd1a6 100644
+--- a/quickstep/src/com/android/quickstep/util/AnimatorControllerWithResistance.java
++++ b/quickstep/src/com/android/quickstep/util/AnimatorControllerWithResistance.java
+@@ -224,7 +224,9 @@ public class AnimatorControllerWithResistance {
+                 params.resistanceParams.scaleMaxResist, pivot.x, pivot.y);
+         temp.mapRect(endRectF);
+         // Translate such that the task view touches the top of the screen when drag does.
+-        float endTranslation = endRectF.top
++        // OxygenRR: in the vertical list the secondary axis is X, so this "towards the top"
++        // translation would push Recents sideways. Resist with scale only there.
++        float endTranslation = orientationHandler.isVerticalList() ? 0f : endRectF.top
+                 * orientationHandler.getSecondaryTranslationDirectionFactor()
+                 * params.resistanceParams.translationFactor;
+         resistAnim.addFloat(params.translationTarget, params.translationProperty,
+diff --git a/quickstep/src/com/android/quickstep/util/OxygenTelemetrySampler.kt b/quickstep/src/com/android/quickstep/util/OxygenTelemetrySampler.kt
+new file mode 100644
+index 0000000000..4f558a50d7
+--- /dev/null
++++ b/quickstep/src/com/android/quickstep/util/OxygenTelemetrySampler.kt
+@@ -0,0 +1,117 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.quickstep.util
++
++import android.app.ActivityManager
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import android.os.BatteryManager
++import com.android.launcher3.util.Executors
++import java.io.BufferedReader
++import java.io.FileReader
++import java.io.IOException
++
++/**
++ * Reads RAM usage from `/proc/meminfo` (`MemTotal` / `MemAvailable`, with `ActivityManager`
++ * fallback) and sticky battery percentage + temperature on [Executors.UI_HELPER_EXECUTOR],
++ * delivering results back to [Executors.MAIN_EXECUTOR].
++ *
++ * No broadcast receiver is registered, and no work runs unless explicitly requested.
++ */
++object OxygenTelemetrySampler {
++
++    private const val PROC_MEMINFO = "/proc/meminfo"
++
++    data class Snapshot(
++        val usedRamBytes: Long,
++        val totalRamBytes: Long,
++        val freeRamBytes: Long,
++        /** Battery charge fraction in `[0f, 1f]`, or `-1f` if unavailable. */
++        val batteryFraction: Float,
++        /** Battery temperature in °C, or [Float.NaN] if unavailable. */
++        val batteryTempC: Float,
++    )
++
++    fun sampleAsync(context: Context, onResult: (Snapshot) -> Unit) {
++        val appContext = context.applicationContext
++        Executors.UI_HELPER_EXECUTOR.execute {
++            val snapshot = sampleBlocking(appContext)
++            Executors.MAIN_EXECUTOR.execute { onResult(snapshot) }
++        }
++    }
++
++    fun sampleBlocking(context: Context): Snapshot {
++        var totalKb = -1L
++        var availKb = -1L
++        try {
++            BufferedReader(FileReader(PROC_MEMINFO)).use { reader ->
++                while (totalKb < 0L || availKb < 0L) {
++                    val line = reader.readLine() ?: break
++                    when {
++                        line.startsWith("MemTotal:") -> totalKb = parseMeminfoKb(line)
++                        line.startsWith("MemAvailable:") -> availKb = parseMeminfoKb(line)
++                    }
++                }
++            }
++        } catch (_: IOException) {
++            // Fall through to ActivityManager.MemoryInfo fallback.
++        }
++
++        val totalBytes: Long
++        val availBytes: Long
++        if (totalKb > 0L && availKb >= 0L) {
++            totalBytes = totalKb * 1024L
++            availBytes = availKb * 1024L
++        } else {
++            val info = ActivityManager.MemoryInfo()
++            context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(info)
++            totalBytes = info.totalMem
++            availBytes = info.availMem
++        }
++        val freeBytes = availBytes.coerceIn(0L, totalBytes)
++        val usedBytes = (totalBytes - freeBytes).coerceAtLeast(0L)
++
++        // Sticky broadcast read: no receiver is registered.
++        val batteryIntent =
++            context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
++        val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
++        val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
++        val batteryFraction =
++            if (level >= 0 && scale > 0) (level.toFloat() / scale).coerceIn(0f, 1f) else -1f
++
++        val tempTenths =
++            batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
++                ?: Int.MIN_VALUE
++        val batteryTempC =
++            if (tempTenths != Int.MIN_VALUE && tempTenths > -500 && tempTenths < 1500) {
++                tempTenths / 10f
++            } else {
++                Float.NaN
++            }
++
++        return Snapshot(
++            usedRamBytes = usedBytes,
++            totalRamBytes = totalBytes,
++            freeRamBytes = freeBytes,
++            batteryFraction = batteryFraction,
++            batteryTempC = batteryTempC,
++        )
++    }
++
++    private fun parseMeminfoKb(line: String): Long {
++        var i = line.indexOf(':') + 1
++        val len = line.length
++        while (i < len && !line[i].isDigit()) i++
++        var value = 0L
++        var found = false
++        while (i < len && line[i].isDigit()) {
++            value = value * 10L + (line[i] - '0')
++            found = true
++            i++
++        }
++        return if (found) value else -1L
++    }
++}
+diff --git a/quickstep/src/com/android/quickstep/util/RecentsOrientedState.java b/quickstep/src/com/android/quickstep/util/RecentsOrientedState.java
+index ab1e1b0896..c82f10f674 100644
+--- a/quickstep/src/com/android/quickstep/util/RecentsOrientedState.java
++++ b/quickstep/src/com/android/quickstep/util/RecentsOrientedState.java
+@@ -83,8 +83,9 @@ public class RecentsOrientedState implements LauncherPrefChangeListener {
+     @IntDef({ROTATION_0, ROTATION_90, ROTATION_180, ROTATION_270})
+     public @interface SurfaceRotation {}
+ 
++    // OxygenRR: matches updateHandler() for the default ROTATION_0 state.
+     private RecentsPagedOrientationHandler mOrientationHandler =
+-            RecentsPagedOrientationHandler.PORTRAIT;
++            RecentsPagedOrientationHandler.VERTICAL_LIST;
+ 
+     private @SurfaceRotation int mTouchRotation = ROTATION_0;
+     private @SurfaceRotation int mDisplayRotation = ROTATION_0;
+@@ -250,7 +251,11 @@ public class RecentsOrientedState implements LauncherPrefChangeListener {
+     private boolean updateHandler() {
+         mRecentsActivityRotation = inferRecentsActivityRotation(mDisplayRotation);
+         if (mRecentsActivityRotation == mTouchRotation || shouldUseRealOrientation()) {
+-            mOrientationHandler = RecentsPagedOrientationHandler.PORTRAIT;
++            // OxygenRR: natural portrait Recents is a top-to-bottom list. Real landscape (rotation
++            // allowed / fixed landscape launcher) keeps the horizontal carousel.
++            mOrientationHandler = mRecentsActivityRotation == ROTATION_0
++                    ? RecentsPagedOrientationHandler.VERTICAL_LIST
++                    : RecentsPagedOrientationHandler.PORTRAIT;
+         } else if (mTouchRotation == ROTATION_90) {
+             mOrientationHandler = RecentsPagedOrientationHandler.LANDSCAPE;
+         } else if (mTouchRotation == ROTATION_270) {
+diff --git a/quickstep/src/com/android/quickstep/views/ClearAllButton.kt b/quickstep/src/com/android/quickstep/views/ClearAllButton.kt
+index 8051467c99..548078b784 100644
+--- a/quickstep/src/com/android/quickstep/views/ClearAllButton.kt
++++ b/quickstep/src/com/android/quickstep/views/ClearAllButton.kt
+@@ -52,6 +52,8 @@ constructor(
+     var visibilityAlpha by MultiPropertyDelegate(clearAllButtonAlpha, Alpha.VISIBILITY)
+     var dismissAlpha by MultiPropertyDelegate(clearAllButtonAlpha, Alpha.DISMISS)
+     private var splitAlpha by MultiPropertyDelegate(clearAllButtonAlpha, Alpha.SPLIT)
++    // OxygenRR: hidden in vertical list mode where Clear All lives on the Overview telemetry card.
++    var orientationAlpha by MultiPropertyDelegate(clearAllButtonAlpha, Alpha.ORIENTATION)
+ 
+     fun setSplitSelectionActive(isActive: Boolean) {
+         splitAlpha = if (isActive) 0f else 1f
+@@ -247,6 +249,7 @@ constructor(
+             VISIBILITY,
+             DISMISS,
+             SPLIT,
++            ORIENTATION,
+         }
+ 
+         @JvmField
+diff --git a/quickstep/src/com/android/quickstep/views/OverviewActionsView.java b/quickstep/src/com/android/quickstep/views/OverviewActionsView.java
+index 2b068297a0..fd05a9d8c6 100644
+--- a/quickstep/src/com/android/quickstep/views/OverviewActionsView.java
++++ b/quickstep/src/com/android/quickstep/views/OverviewActionsView.java
+@@ -46,7 +46,6 @@ import com.android.wm.shell.shared.TypefaceUtils.FontFamily;
+ 
+ import java.lang.annotation.Retention;
+ import java.lang.annotation.RetentionPolicy;
+-import java.util.Arrays;
+ 
+ /**
+  * View for showing action buttons in Overview
+@@ -124,7 +123,11 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+     private static final int INDEX_SCROLL_ALPHA = 5;
+     private static final int INDEX_GROUPED_ALPHA = 6;
+     private static final int INDEX_3P_LAUNCHER = 7;
+-    private static final int NUM_ALPHAS = 8;
++    private static final int NUM_SHARED_ALPHAS = 8;
++    // OxygenRR: per-mode visibility channel so vertical list mode hides action buttons and shows
++    // the telemetry card without fighting MultiValueAlpha visibility updates.
++    private static final int INDEX_VERTICAL_MODE_ALPHA = 8;
++    private static final int NUM_ALPHAS = 9;
+ 
+     public @interface SplitButtonHiddenFlags { }
+     public static final int FLAG_SMALL_SCREEN_HIDE_SPLIT = 1 << 0;
+@@ -133,14 +136,16 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+      * Holds an AnimatedFloat for each alpha property, used to set or animate alpha values in
+      * {@link #mMultiValueAlphas}.
+      */
+-    private final AnimatedFloat[] mAlphaProperties = new AnimatedFloat[NUM_ALPHAS];
++    private final AnimatedFloat[] mAlphaProperties = new AnimatedFloat[NUM_SHARED_ALPHAS];
+ 
+-    /** Holds MultiValueAlpha values for all actions bars */
+-    private final MultiValueAlpha[] mMultiValueAlphas = new MultiValueAlpha[2];
++    /** Holds MultiValueAlpha values for all actions bars and the OxygenRR telemetry card. */
++    private final MultiValueAlpha[] mMultiValueAlphas = new MultiValueAlpha[3];
+     /** Index used for single-task actions in the mMultiValueAlphas array */
+     private static final int ACTIONS_ALPHAS = 0;
+     /** Index used for grouped-task actions in the mMultiValueAlphas array */
+     private static final int GROUP_ACTIONS_ALPHAS = 1;
++    /** Index used for the OxygenRR overview telemetry card in the mMultiValueAlphas array */
++    private static final int CARD_ALPHAS = 2;
+ 
+     /** Container for the action buttons below a focused, non-split Overview tile. */
+     protected LinearLayout mActionButtons;
+@@ -150,6 +155,9 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+      * mActionButtons, since it is the sole button that appears for a grouped task.
+      */
+     private Button mSaveAppPairButton;
++    @Nullable
++    private OxygenOverviewTelemetryCard mTelemetryCard;
++    private boolean mVerticalListMode = false;
+ 
+     @ActionsHiddenFlags
+     private int mHiddenFlags;
+@@ -189,19 +197,38 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+         // Currently, the only grouped task action is "save app pairs".
+         mActionButtons = findViewById(R.id.action_buttons);
+         mSaveAppPairButton = findViewById(R.id.action_save_app_pair);
++        mTelemetryCard = findViewById(R.id.oxygenrr_overview_telemetry_card);
+         TypefaceUtils.setTypeface(mSaveAppPairButton, FontFamily.GSF_LABEL_LARGE);
+-        // Initialize a list to hold alphas for mActionButtons and any group action buttons.
++        // Initialize a list to hold alphas for mActionButtons, group action buttons, and the
++        // OxygenRR overview telemetry card.
+         mMultiValueAlphas[ACTIONS_ALPHAS] = new MultiValueAlpha(mActionButtons, NUM_ALPHAS);
+         mMultiValueAlphas[GROUP_ACTIONS_ALPHAS] =
+                 new MultiValueAlpha(mSaveAppPairButton, NUM_ALPHAS);
+-        Arrays.stream(mMultiValueAlphas).forEach(a -> a.setUpdateVisibility(true));
++        if (mTelemetryCard != null) {
++            mMultiValueAlphas[CARD_ALPHAS] =
++                    new MultiValueAlpha(mTelemetryCard, NUM_ALPHAS, View.GONE);
++        }
++        for (MultiValueAlpha multiValueAlpha : mMultiValueAlphas) {
++            if (multiValueAlpha != null) {
++                multiValueAlpha.setUpdateVisibility(true);
++            }
++        }
++        if (mMultiValueAlphas[CARD_ALPHAS] != null) {
++            mMultiValueAlphas[CARD_ALPHAS].get(INDEX_VERTICAL_MODE_ALPHA).setValue(0f);
++        }
+         // To control alpha simultaneously on mActionButtons and any group action buttons, we set up
+         // an AnimatedFloat for each alpha property.
+-        for (int i = 0; i < NUM_ALPHAS; i++) {
++        for (int i = 0; i < NUM_SHARED_ALPHAS; i++) {
+             final int index = i;
+             mAlphaProperties[index] = new AnimatedFloat(() -> {
+-                for (MultiValueAlpha multiValueAlpha : mMultiValueAlphas) {
+-                    multiValueAlpha.get(index).setValue(mAlphaProperties[index].value);
++                float value = mAlphaProperties[index].value;
++                mMultiValueAlphas[ACTIONS_ALPHAS].get(index).setValue(value);
++                mMultiValueAlphas[GROUP_ACTIONS_ALPHAS].get(index).setValue(value);
++                // OxygenRR: telemetry card only follows content, visibility, fullscreen, and
++                // hidden flags — never scroll/share/grouped/3p-launcher fades.
++                if (mMultiValueAlphas[CARD_ALPHAS] != null
++                        && index <= INDEX_HIDDEN_FLAGS_ALPHA) {
++                    mMultiValueAlphas[CARD_ALPHAS].get(index).setValue(value);
+                 }
+             }, 1f /* initialValue */);
+         }
+@@ -378,12 +405,39 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+         return mAlphaProperties[INDEX_SCROLL_ALPHA];
+     }
+ 
++    /**
++     * OxygenRR: switches between the vertical-list Overview telemetry card and the stock action
++     * buttons row.
++     */
++    public void setVerticalListMode(boolean verticalListMode) {
++        boolean showCard = verticalListMode && mTelemetryCard != null;
++        mVerticalListMode = showCard;
++        mMultiValueAlphas[ACTIONS_ALPHAS].get(INDEX_VERTICAL_MODE_ALPHA)
++                .setValue(showCard ? 0f : 1f);
++        mMultiValueAlphas[GROUP_ACTIONS_ALPHAS].get(INDEX_VERTICAL_MODE_ALPHA)
++                .setValue(showCard ? 0f : 1f);
++        if (mMultiValueAlphas[CARD_ALPHAS] != null) {
++            mMultiValueAlphas[CARD_ALPHAS].get(INDEX_VERTICAL_MODE_ALPHA)
++                    .setValue(showCard ? 1f : 0f);
++        }
++        updateVerticalMargin(DisplayController.getNavigationMode(getContext()));
++        requestLayout();
++    }
++
++    /** OxygenRR: attaches the Clear All action to the Overview telemetry card button. */
++    public void setClearAllListener(@Nullable OnClickListener listener) {
++        if (mTelemetryCard != null) {
++            mTelemetryCard.setClearAllListener(listener);
++        }
++    }
++
+     /**
+      * Returns the visibility of the overview actions buttons.
+      */
+     public boolean areActionsButtonsVisible() {
+         return mActionButtons.getVisibility() == View.VISIBLE
+-                || mSaveAppPairButton.getVisibility() == View.VISIBLE;
++                || mSaveAppPairButton.getVisibility() == View.VISIBLE
++                || (mTelemetryCard != null && mTelemetryCard.getVisibility() == View.VISIBLE);
+     }
+ 
+     /**
+@@ -398,6 +452,9 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+     public void updateVerticalMargin(NavigationMode mode) {
+         updateActionBarPosition(mActionButtons);
+         updateActionBarPosition(mSaveAppPairButton);
++        if (mTelemetryCard != null) {
++            updateActionBarPosition(mTelemetryCard);
++        }
+     }
+ 
+     /** Positions actions buttons according to device settings and insets. */
+@@ -407,9 +464,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+         }
+ 
+         LayoutParams actionParams = (LayoutParams) actionBar.getLayoutParams();
+-        actionParams.setMargins(
+-                actionParams.leftMargin, mDp.getOverviewProfile().getActionsTopMarginPx(),
+-                actionParams.rightMargin, getBottomMargin());
++        actionParams.topMargin = mDp.getOverviewProfile().getActionsTopMarginPx();
++        actionParams.bottomMargin = getBottomMargin();
+     }
+ 
+     private int getBottomMargin() {
+@@ -417,6 +473,12 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+             return 0;
+         }
+ 
++        if (mVerticalListMode) {
++            // OxygenRR: anchor the telemetry card just above the nav bar instead of tracking the
++            // task rect.
++            return mInsets.bottom + mDp.getOverviewProfile().getActionsTopMarginPx();
++        }
++
+         if (mDp.getDeviceProperties().isLargeScreen()) {
+             int modalTaskbarHeight = mDp.getTaskbarProfile().isTransientTaskbar()
+                     ? mDp.getTaskbarProfile().getStashedTaskbarHeight()
+diff --git a/quickstep/src/com/android/quickstep/views/OxygenOverviewTelemetryCard.kt b/quickstep/src/com/android/quickstep/views/OxygenOverviewTelemetryCard.kt
+new file mode 100644
+index 0000000000..b1de86db84
+--- /dev/null
++++ b/quickstep/src/com/android/quickstep/views/OxygenOverviewTelemetryCard.kt
+@@ -0,0 +1,289 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.quickstep.views
++
++import android.content.Context
++import android.content.res.ColorStateList
++import android.graphics.Canvas
++import android.graphics.Paint
++import android.graphics.RectF
++import android.graphics.Typeface
++import android.graphics.drawable.GradientDrawable
++import android.graphics.drawable.RippleDrawable
++import android.text.TextUtils
++import android.util.AttributeSet
++import android.util.TypedValue
++import android.view.Gravity
++import android.view.View
++import android.widget.Button
++import android.widget.LinearLayout
++import android.widget.TextView
++import com.android.launcher3.R
++import com.android.launcher3.oxygenrr.OxygenPalette
++import com.android.quickstep.util.OxygenTelemetrySampler
++import java.text.NumberFormat
++import java.util.Locale
++
++/**
++ * Overview-only telemetry card anchored above the navigation bar in vertical Recents mode.
++ *
++ * Displays live `/proc/meminfo` RAM usage (used/total + red bar), battery percentage and
++ * temperature, free RAM, and the Clear All action.
++ *
++ * 120 Hz & power discipline:
++ * - Polls every 2 s strictly while [onVisibilityAggregated] is `true`; zero work and zero wakeups
++ *   when Overview is hidden or the screen is off.
++ * - Dynamic value [TextView]s have fixed width (`0dp` + weight or `MATCH_PARENT`), so `setText`
++ *   only invalidates and never triggers a relayout pass.
++ * - [BarView] skips invalidation unless the fill fraction changes and allocates nothing in
++ *   [View.onDraw].
++ */
++class OxygenOverviewTelemetryCard
++@JvmOverloads
++constructor(
++    context: Context,
++    attrs: AttributeSet? = null,
++    defStyleAttr: Int = 0,
++) : LinearLayout(context, attrs, defStyleAttr) {
++
++    private val density = resources.displayMetrics.density
++    private fun dp(v: Int): Int = (v * density).toInt()
++
++    private val ramValue: TextView
++    private val ramBar: BarView
++    private val batteryTempValue: TextView
++    private val freeRamValue: TextView
++    private val clearAllButton: Button
++
++    private var refreshing = false
++    private val refresher =
++        object : Runnable {
++            override fun run() {
++                if (!refreshing) return
++                OxygenTelemetrySampler.sampleAsync(context) { snapshot ->
++                    if (!refreshing) return@sampleAsync
++                    bind(snapshot)
++                }
++                postDelayed(this, REFRESH_MS)
++            }
++        }
++
++    init {
++        orientation = VERTICAL
++        isClickable = true
++        setPadding(dp(16), dp(12), dp(16), dp(12))
++        background =
++            GradientDrawable().apply {
++                setColor(CARD_BG)
++                cornerRadius = dp(16).toFloat()
++                setStroke(maxOf(1, dp(1)), CARD_STROKE)
++            }
++
++        val ramRow =
++            LinearLayout(context).apply {
++                orientation = HORIZONTAL
++                gravity = Gravity.CENTER_VERTICAL
++            }
++        ramRow.addView(
++            TextView(context).apply {
++                setText(R.string.oxygenrr_telemetry_ram)
++                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
++                setTextColor(OxygenPalette.TEXT_SECONDARY)
++                maxLines = 1
++            },
++            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT),
++        )
++        ramValue =
++            TextView(context).apply {
++                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
++                setTextColor(OxygenPalette.TEXT_PRIMARY)
++                typeface = Typeface.create(Typeface.DEFAULT, 500, false)
++                gravity = Gravity.END
++                maxLines = 1
++                ellipsize = TextUtils.TruncateAt.END
++            }
++        ramRow.addView(ramValue, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
++        addView(ramRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
++
++        ramBar = BarView(context)
++        addView(
++            ramBar,
++            LayoutParams(LayoutParams.MATCH_PARENT, dp(4)).apply { topMargin = dp(6) },
++        )
++
++        batteryTempValue =
++            TextView(context).apply {
++                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
++                setTextColor(OxygenPalette.TEXT_SECONDARY)
++                maxLines = 1
++                ellipsize = TextUtils.TruncateAt.END
++            }
++        addView(
++            batteryTempValue,
++            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
++                topMargin = dp(8)
++            },
++        )
++
++        val footerRow =
++            LinearLayout(context).apply {
++                orientation = HORIZONTAL
++                gravity = Gravity.CENTER_VERTICAL
++            }
++        freeRamValue =
++            TextView(context).apply {
++                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
++                setTextColor(OxygenPalette.TEXT_PRIMARY)
++                typeface = Typeface.create(Typeface.DEFAULT, 500, false)
++                maxLines = 1
++                ellipsize = TextUtils.TruncateAt.END
++            }
++        footerRow.addView(freeRamValue, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
++
++        clearAllButton =
++            Button(context).apply {
++                setText(R.string.oxygenrr_overview_clear_all)
++                isAllCaps = false
++                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
++                setTextColor(OxygenPalette.TEXT_PRIMARY)
++                typeface = Typeface.create(Typeface.DEFAULT, 600, false)
++                minWidth = dp(84)
++                minHeight = dp(36)
++                minimumWidth = dp(84)
++                minimumHeight = dp(36)
++                setPadding(dp(16), dp(6), dp(16), dp(6))
++                stateListAnimator = null
++                val buttonShape =
++                    GradientDrawable().apply {
++                        setColor(OxygenPalette.RED)
++                        cornerRadius = dp(18).toFloat()
++                    }
++                background = RippleDrawable(ColorStateList.valueOf(RIPPLE_COLOR), buttonShape, null)
++            }
++        footerRow.addView(
++            clearAllButton,
++            LayoutParams(LayoutParams.WRAP_CONTENT, dp(36)).apply { marginStart = dp(12) },
++        )
++        addView(
++            footerRow,
++            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
++                topMargin = dp(8)
++            },
++        )
++    }
++
++    fun setClearAllListener(listener: OnClickListener?) {
++        clearAllButton.setOnClickListener(listener)
++    }
++
++    override fun hasOverlappingRendering(): Boolean = false
++
++    override fun onVisibilityAggregated(isVisible: Boolean) {
++        super.onVisibilityAggregated(isVisible)
++        if (isVisible) startRefreshing() else stopRefreshing()
++    }
++
++    override fun onDetachedFromWindow() {
++        stopRefreshing()
++        super.onDetachedFromWindow()
++    }
++
++    private fun startRefreshing() {
++        if (refreshing) return
++        refreshing = true
++        refresher.run()
++    }
++
++    private fun stopRefreshing() {
++        refreshing = false
++        removeCallbacks(refresher)
++    }
++
++    private fun bind(snapshot: OxygenTelemetrySampler.Snapshot) {
++        val res = resources
++        val locale = res.configuration.locales[0] ?: Locale.getDefault()
++
++        if (snapshot.totalRamBytes > 0L) {
++            val usedGb = snapshot.usedRamBytes / BYTES_PER_GB
++            val totalGb = snapshot.totalRamBytes / BYTES_PER_GB
++            val freeGb = snapshot.freeRamBytes / BYTES_PER_GB
++            setTextIfChanged(
++                ramValue,
++                res.getString(R.string.oxygenrr_telemetry_ram_usage, usedGb, totalGb),
++            )
++            ramBar.fraction = snapshot.usedRamBytes.toFloat() / snapshot.totalRamBytes
++            val freeGbText = res.getString(R.string.oxygenrr_telemetry_gb, freeGb)
++            setTextIfChanged(
++                freeRamValue,
++                res.getString(R.string.oxygenrr_telemetry_free, freeGbText),
++            )
++        }
++
++        val batteryLabel = res.getString(R.string.oxygenrr_telemetry_battery)
++        val hasBattery = snapshot.batteryFraction >= 0f
++        val hasTemp = !snapshot.batteryTempC.isNaN()
++        val statusText =
++            when {
++                hasBattery && hasTemp -> {
++                    val pct =
++                        NumberFormat.getPercentInstance(locale)
++                            .format(snapshot.batteryFraction.toDouble())
++                    val temp = res.getString(R.string.oxygenrr_telemetry_temp, snapshot.batteryTempC)
++                    "$batteryLabel $pct · $temp"
++                }
++                hasBattery -> {
++                    val pct =
++                        NumberFormat.getPercentInstance(locale)
++                            .format(snapshot.batteryFraction.toDouble())
++                    "$batteryLabel $pct"
++                }
++                hasTemp -> res.getString(R.string.oxygenrr_telemetry_temp, snapshot.batteryTempC)
++                else -> ""
++            }
++        setTextIfChanged(batteryTempValue, statusText)
++    }
++
++    private fun setTextIfChanged(view: TextView, text: String) {
++        if (!TextUtils.equals(view.text, text)) {
++            view.text = text
++        }
++    }
++
++    /** Thin rounded progress bar: #282828 track, OxygenRR #EB0028 fill. Zero draw allocations. */
++    private class BarView(context: Context) : View(context) {
++        private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CARD_STROKE }
++        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = OxygenPalette.RED }
++        private val rect = RectF()
++
++        var fraction: Float = 0f
++            set(value) {
++                val clamped = value.coerceIn(0f, 1f)
++                if (clamped != field) {
++                    field = clamped
++                    invalidate()
++                }
++            }
++
++        override fun hasOverlappingRendering(): Boolean = false
++
++        override fun onDraw(canvas: Canvas) {
++            val r = height / 2f
++            rect.set(0f, 0f, width.toFloat(), height.toFloat())
++            canvas.drawRoundRect(rect, r, r, track)
++            rect.right = width * fraction
++            if (rect.right > 0f) {
++                canvas.drawRoundRect(rect, r, r, fill)
++            }
++        }
++    }
++
++    private companion object {
++        const val CARD_BG = 0xFF121212.toInt()
++        const val CARD_STROKE = 0xFF282828.toInt()
++        const val RIPPLE_COLOR = 0x40FFFFFF
++        const val BYTES_PER_GB = 1024f * 1024f * 1024f
++        const val REFRESH_MS = 2000L
++    }
++}
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsDismissUtils.kt b/quickstep/src/com/android/quickstep/views/RecentsDismissUtils.kt
+index 266cdcc656..896bf1099e 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsDismissUtils.kt
++++ b/quickstep/src/com/android/quickstep/views/RecentsDismissUtils.kt
+@@ -195,9 +195,12 @@ constructor(
+                 // Recents scale should only matter when dismissing the home task in 3p launchers,
+                 // as recents scales during swipe up while the home task is dismissed. Otherwise,
+                 // when dismissing we should be at the default recents scale.
++                // OxygenRR: use the actual dismiss direction so left-swipes trigger reflow too.
++                val dismissDirection =
++                    dismissedTaskData.finalPosition.sign.takeIf { it != 0f } ?: verticalFactor
+                 val driverThreshold =
+                     dismissedTaskSecondaryDimension *
+-                        verticalFactor *
++                        dismissDirection *
+                         RECENTS_SCALE_PROPERTY.get(recentsView)
+                 springSet.playAfterThreshold(
+                     driverThreshold = driverThreshold,
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
+index 4ca0a119f5..b8b84ab940 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsView.java
++++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
+@@ -1044,6 +1044,8 @@ public abstract class RecentsView<
+         mActionsView.updateHiddenFlags(HIDDEN_NO_TASKS, !hasTaskViews());
+         // Update flags for 1p/3p launchers
+         mActionsView.updateFor3pLauncher(mIs3PLauncher);
++        // OxygenRR: wire the Overview telemetry card's Clear All button to the standard path.
++        mActionsView.setClearAllListener(this::dismissAllTasks);
+ 
+         // RecentsViewContainer provided dependencies.
+         mSplitSelectStateController = splitController;
+@@ -2171,6 +2173,8 @@ public abstract class RecentsView<
+                 ? View.LAYOUT_DIRECTION_LTR
+                 : View.LAYOUT_DIRECTION_RTL);
+         mClearAllButton.setRotation(getPagedOrientationHandler().getDegreesRotated());
++        boolean isVerticalList = getPagedOrientationHandler().isVerticalList();
++        mClearAllButton.setOrientationAlpha(isVerticalList ? 0f : 1f);
+ 
+         boolean isOrientationHandlerChanged =
+                 !getPagedOrientationHandler().equals(oldOrientationHandler);
+@@ -2189,6 +2193,7 @@ public abstract class RecentsView<
+                 HIDDEN_NON_ZERO_ROTATION,
+                 mOrientationState.shouldHideActionButtons()
+         );
++        mActionsView.setVerticalListMode(isVerticalList);
+ 
+         // Recalculate DeviceProfile dependent layout.
+         updateSizeAndPadding();
+@@ -5156,7 +5161,7 @@ public abstract class RecentsView<
+ 
+     private int getLastViewIndex() {
+         final View lastView;
+-        if (!mDisallowScrollToClearAll) {
++        if (!mDisallowScrollToClearAll && !getPagedOrientationHandler().isVerticalList()) {
+             // When ClearAllButton is present, it always end with ClearAllButton.
+             lastView = mClearAllButton;
+         } else if (mShowAsGridLastOnLayout) {
+@@ -5414,6 +5419,16 @@ public abstract class RecentsView<
+     }
+ 
+     public Consumer<MotionEvent> getEventDispatcher(float navbarRotation) {
++        if (navbarRotation == 0 && getPagedOrientationHandler().isVerticalList()) {
++            // OxygenRR: map horizontal nav-bar swipes (X) onto the vertical list scroll axis (Y)
++            // so quick-switch stays horizontal and swiping up out of an app does not scroll the
++            // list. setRotate(-90) maps y' = -x, so swiping right reveals the next (older) task.
++            return e -> {
++                mOrientationState.transformEvent(-90f, e, false);
++                super.onTouchEvent(e);
++                mOrientationState.transformEvent(-90f, e, true);
++            };
++        }
+         float degreesRotated;
+         if (navbarRotation == 0) {
+             degreesRotated = getPagedOrientationHandler().getDegreesRotated();
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsViewUtils.kt b/quickstep/src/com/android/quickstep/views/RecentsViewUtils.kt
+index a9ade6a827..63f687a832 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsViewUtils.kt
++++ b/quickstep/src/com/android/quickstep/views/RecentsViewUtils.kt
+@@ -1001,6 +1001,10 @@ constructor(
+     fun shouldSwipeDownLaunchTaskView(taskView: TaskView?) =
+         with(recentsView) {
+             when {
++                // OxygenRR: in vertical list mode both horizontal directions dismiss the task;
++                // tapping opens it.
++                pagedOrientationHandler.isVerticalList -> false
++
+                 // Floating views that a TouchController should not try to intercept touches from.
+                 abstractFloatingViewHelper.getTopOpenViewWithType(
+                     container,
+diff --git a/quickstep/tests/multivalentTests/src/com/android/quickstep/orientation/VerticalListPagedViewHandlerTest.kt b/quickstep/tests/multivalentTests/src/com/android/quickstep/orientation/VerticalListPagedViewHandlerTest.kt
+new file mode 100644
+index 0000000000..ac4b67edcb
+--- /dev/null
++++ b/quickstep/tests/multivalentTests/src/com/android/quickstep/orientation/VerticalListPagedViewHandlerTest.kt
+@@ -0,0 +1,68 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.quickstep.orientation
++
++import android.graphics.Rect
++import android.graphics.RectF
++import android.view.Surface
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import com.android.launcher3.LauncherAnimUtils
++import com.android.launcher3.touch.SingleAxisSwipeDetector
++import com.google.common.truth.Truth.assertThat
++import org.junit.Test
++import org.junit.runner.RunWith
++
++@RunWith(AndroidJUnit4::class)
++class VerticalListPagedViewHandlerTest {
++
++    private val sut = VerticalListPagedViewHandler()
++
++    @Test
++    fun portraitContentPropertiesArePreserved() {
++        assertThat(sut.isVerticalList).isTrue()
++        assertThat(sut.isLayoutNaturalToLauncher).isTrue()
++        assertThat(sut.degreesRotated).isEqualTo(0f)
++        assertThat(sut.rotation).isEqualTo(Surface.ROTATION_0)
++
++        val insets = Rect(10, 20, 30, 40)
++        val out = Rect()
++        sut.rotateInsets(insets, out)
++        assertThat(out).isEqualTo(insets)
++    }
++
++    @Test
++    fun axisMappingTransposesPrimaryToYAndSecondaryToX() {
++        assertThat(sut.getPrimaryValue(10, 20)).isEqualTo(20)
++        assertThat(sut.getSecondaryValue(10, 20)).isEqualTo(10)
++        assertThat(sut.getPrimaryValue(1.5f, 2.5f)).isEqualTo(2.5f)
++        assertThat(sut.getSecondaryValue(1.5f, 2.5f)).isEqualTo(1.5f)
++
++        val rect = RectF(10f, 20f, 110f, 320f)
++        assertThat(sut.getPrimarySize(rect)).isEqualTo(300f)
++        assertThat(sut.getSecondarySize(rect)).isEqualTo(100f)
++        assertThat(sut.getStart(rect)).isEqualTo(20f)
++        assertThat(sut.getEnd(rect)).isEqualTo(320f)
++
++        assertThat(sut.primaryViewTranslate).isEqualTo(LauncherAnimUtils.VIEW_TRANSLATE_Y)
++        assertThat(sut.secondaryViewTranslate).isEqualTo(LauncherAnimUtils.VIEW_TRANSLATE_X)
++    }
++
++    @Test
++    fun dismissDirectionAndLengthsUseHorizontalAxis() {
++        assertThat(sut.upDownSwipeDirection).isEqualTo(SingleAxisSwipeDetector.HORIZONTAL)
++        assertThat(sut.getTaskDismissVerticalDirection()).isEqualTo(1)
++        assertThat(sut.getUpDirection(isRtl = false))
++            .isEqualTo(SingleAxisSwipeDetector.DIRECTION_POSITIVE)
++        assertThat(sut.getUpDirection(isRtl = true))
++            .isEqualTo(SingleAxisSwipeDetector.DIRECTION_NEGATIVE)
++        assertThat(sut.isGoingUp(50f, isRtl = false)).isTrue()
++        assertThat(sut.isGoingUp(-50f, isRtl = false)).isFalse()
++        assertThat(sut.isGoingUp(-50f, isRtl = true)).isTrue()
++
++        val bounds = Rect(200, 400, 880, 1200)
++        assertThat(sut.getTaskDismissLength(secondaryDimension = 1080, bounds)).isEqualTo(880)
++        assertThat(sut.getTaskLaunchLength(secondaryDimension = 1080, bounds)).isEqualTo(200)
++    }
++}
 diff --git a/res/values-tr/oxygenrr_strings.xml b/res/values-tr/oxygenrr_strings.xml
 new file mode 100644
-index 0000000000..d389cd8f32
+index 0000000000..58e33b3fa4
 --- /dev/null
 +++ b/res/values-tr/oxygenrr_strings.xml
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,9 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -159,6 +1438,7 @@ index 0000000000..d389cd8f32
 +-->
 +<resources>
 +    <string name="oxygenrr_telemetry_battery">Pil</string>
++    <string name="oxygenrr_dummy_all_apps">Tüm uygulamalar</string>
 +</resources>
 diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
 index f223b4c384..de2f5f4a3b 100644
@@ -192,12 +1472,27 @@ index 0000000000..6733cdef93
 +    <color name="oxygenrr_text_secondary">#FFD0D0D0</color>
 +    <color name="oxygenrr_red">#FFEB0028</color>
 +</resources>
+diff --git a/res/values/oxygenrr_dimens.xml b/res/values/oxygenrr_dimens.xml
+new file mode 100644
+index 0000000000..3bc9740cc2
+--- /dev/null
++++ b/res/values/oxygenrr_dimens.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Gap between the bottom-docked app drawer search bar and the nav bar / IME. -->
++    <dimen name="oxygenrr_search_dock_gap">12dp</dimen>
++</resources>
 diff --git a/res/values/oxygenrr_strings.xml b/res/values/oxygenrr_strings.xml
 new file mode 100644
-index 0000000000..413ed099e4
+index 0000000000..1a3de0215c
 --- /dev/null
 +++ b/res/values/oxygenrr_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,11 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -207,6 +1502,7 @@ index 0000000000..413ed099e4
 +    <string name="oxygenrr_clock_widget_label" translatable="false">OxygenRR Clock</string>
 +    <string name="oxygenrr_telemetry_ram">RAM</string>
 +    <string name="oxygenrr_telemetry_battery">Battery</string>
++    <string name="oxygenrr_dummy_all_apps">All apps</string>
 +</resources>
 diff --git a/res/values/styles.xml b/res/values/styles.xml
 index aaea321e1f..64f902ddf9 100644
@@ -410,6 +1706,68 @@ index f7f7420ccf..efa5a49073 100644
          parsers.put(TAG_SHORTCUT, new ShortcutParser());
          parsers.put(TAG_RESOLVE, new ResolveParser());
          parsers.put(TAG_FOLDER, new MyFolderParser());
+diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
+index 9d3341aa30..bda58822e7 100644
+--- a/src/com/android/launcher3/Launcher.java
++++ b/src/com/android/launcher3/Launcher.java
+@@ -193,6 +193,7 @@ import com.android.launcher3.model.data.ItemInfoWithIcon;
+ import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+ import com.android.launcher3.model.data.PredictedContainerInfo;
+ import com.android.launcher3.model.data.WorkspaceItemInfo;
++import com.android.launcher3.oxygenrr.OxygenDummyPhone;
+ import com.android.launcher3.pm.PinRequestHelper;
+ import com.android.launcher3.popup.PopupContainer;
+ import com.android.launcher3.popup.PopupController;
+@@ -338,6 +339,9 @@ public class Launcher extends StatefulActivity<LauncherState>
+     @Thunk
+     ScrimView mScrimView;
+ 
++    // OxygenRR: Dummy Phone / Ultra Stamina overlay controlled by Power Saver.
++    private OxygenDummyPhone mDummyPhone;
++
+     // UI and state for the overview panel
+     private View mOverviewPanel;
+ 
+@@ -936,6 +940,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+     protected void onStop() {
+         super.onStop();
+         hideKeyboard();
++        mDummyPhone.onStop();
+         logStopAndResume(false /* isResume */);
+         mAppWidgetHolder.setActivityStarted(false);
+         FloatingIconView.resetIconLoadResult();
+@@ -948,6 +953,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+         TraceHelper.INSTANCE.beginSection(ON_START_EVT);
+         super.onStart();
+         mAppWidgetHolder.setActivityStarted(true);
++        mDummyPhone.onStart();
+         TraceHelper.INSTANCE.endSection();
+     }
+ 
+@@ -1053,6 +1059,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+                         .log(getAllAppsEntryEvent().get());
+             }
+         }
++        mDummyPhone.onStateSetStart(state);
+         updateDisallowBack();
+     }
+ 
+@@ -1201,6 +1208,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+ 
+         // Setup Scrim
+         mScrimView = findViewById(R.id.scrim_view);
++        mDummyPhone = new OxygenDummyPhone(this);
+ 
+         // Setup the drag controller (drop targets have to be added in reverse order in priority)
+         mDropTargetBar.setup(mDragController);
+@@ -1600,6 +1608,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+         LauncherAppState.getIDP(this).removeOnChangeListener(this);
+         mOverlayManager.onActivityDestroyed();
+         PillColorProvider.getInstance(mWorkspace.getContext()).unregisterObserver();
++        mDummyPhone.onDestroy();
+     }
+ 
+     public LauncherAccessibilityDelegate getAccessibilityDelegate() {
 diff --git a/src/com/android/launcher3/LauncherPrefs.kt b/src/com/android/launcher3/LauncherPrefs.kt
 index c624c3530d..d084354fe9 100644
 --- a/src/com/android/launcher3/LauncherPrefs.kt
@@ -424,10 +1782,43 @@ index c624c3530d..d084354fe9 100644
          @JvmField val SHOW_DESKTOP_LABELS = backedUpItem("pref_desktop_show_labels", true)
          @JvmField val SHOW_DRAWER_LABELS = backedUpItem("pref_drawer_show_labels", true)
 diff --git a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java b/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
-index b5d4b5de84..75ba0ac9c5 100644
+index b5d4b5de84..f2119c10e9 100644
 --- a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
 +++ b/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
-@@ -314,12 +314,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+@@ -175,6 +175,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+     private boolean mIsSearching;
+     private boolean mRebindAdaptersAfterSearchAnimation;
+     private int mNavBarScrimHeight = 0;
++    // OxygenRR: end-state IME height reported by the bottom-docked search bar.
++    private int mSearchBarImeInset = 0;
+     private SearchRecyclerView mSearchRecyclerView;
+     protected SearchAdapterProvider<?> mMainAdapterProvider;
+     private View mBottomSheetHandleArea;
+@@ -287,6 +289,23 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+             // focused by default. It's added to end of the children list, so it needs to be
+             // explicitly marked as focused by default.
+             mSearchContainer.setFocusedByDefault(true);
++            if (isSearchBarBottomDocked()) {
++                // OxygenRR: thumb-reach search bar, docked at the bottom above the nav bar.
++                LayoutParams lp = (LayoutParams) mSearchContainer.getLayoutParams();
++                lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
++                lp.topMargin = 0;
++                lp.bottomMargin = getResources().getDimensionPixelSize(
++                        R.dimen.oxygenrr_search_dock_gap);
++                mSearchContainer.setLayoutParams(lp);
++                // Height changes (first layout, font scale) must refresh list/scroller insets.
++                mSearchContainer.addOnLayoutChangeListener(
++                        (v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
++                            if (b - t != oldB - oldT) {
++                                mAH.forEach(AdapterHolder::applyPadding);
++                                updateDockedScrollerMargin();
++                            }
++                        });
++            }
+         }
+         mSearchUiManager = (SearchUiManager) mSearchContainer;
+     }
+@@ -314,12 +333,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                  0 // Bottom left
          };
  
@@ -443,6 +1834,222 @@ index b5d4b5de84..75ba0ac9c5 100644
  
          mSearchUiManager.initializeSearch(this);
          if (useModelRepositoryBinding()) {
+@@ -662,6 +678,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+             scrollerLayoutParams.bottomMargin = mSearchContainer.getHeight()
+                     + getResources().getDimensionPixelSize(
+                             R.dimen.fastscroll_bottom_margin_floating_search);
++        } else if (isSearchBarBottomDocked()) {
++            updateDockedScrollerMargin();
+         }
+ 
+         mAllAppsStore.registerIconContainer(mAH.get(AdapterHolder.MAIN).mRecyclerView);
+@@ -730,7 +748,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+ 
+         removeCustomRules(rvContainer);
+         removeCustomRules(getSearchRecyclerView());
+-        if (isSearchBarFloating()) {
++        if (isSearchBarFloating() || isSearchBarBottomDocked()) {
+             alignParentTop(rvContainer, showTabs);
+             alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
+         } else {
+@@ -773,7 +791,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+         mAdditionalHeaderRows.forEach(row -> mHeader.onPluginConnected(row, mActivityContext));
+ 
+         removeCustomRules(mHeader);
+-        if (isSearchBarFloating()) {
++        if (isSearchBarFloating() || isSearchBarBottomDocked()) {
+             alignParentTop(mHeader, false /* includeTabsMargin */);
+         } else {
+             layoutBelowSearchContainer(mHeader, false /* includeTabsMargin */);
+@@ -791,7 +809,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+     @Override
+     public void addChildrenForAccessibility(ArrayList<View> arrayList) {
+         super.addChildrenForAccessibility(arrayList);
+-        if (!Flags.floatingSearchBar()) {
++        if (!Flags.floatingSearchBar() && !isSearchBarBottomDocked()) {
+             // Searchbox container is visually at the top of the all apps UI but it's present in
+             // end of the children list.
+             // We need to move the searchbox to the top in a11y tree for a11y services to read the
+@@ -853,6 +871,40 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+         return mSearchUiDelegate.isSearchBarFloating();
+     }
+ 
++    /**
++     * OxygenRR: whether the search bar is a child of this container docked at its bottom, above
++     * the nav bar and the IME, for one-handed reach. Mutually exclusive with the floating bar.
++     */
++    public boolean isSearchBarBottomDocked() {
++        return false;
++    }
++
++    /** Space the docked search bar takes from the bottom edge (bar + gap), excluding insets. */
++    int getDockedSearchBarSpace() {
++        MarginLayoutParams lp = (MarginLayoutParams) mSearchContainer.getLayoutParams();
++        return mSearchContainer.getHeight() + lp.bottomMargin;
++    }
++
++    /** Called by the docked search bar when the end-state IME inset changes. */
++    public void setSearchBarImeInset(int imeBottom) {
++        if (mSearchBarImeInset == imeBottom) {
++            return;
++        }
++        mSearchBarImeInset = imeBottom;
++        mAH.forEach(AdapterHolder::applyPadding);
++    }
++
++    private void updateDockedScrollerMargin() {
++        if (mFastScroller == null) {
++            return;
++        }
++        LayoutParams lp = (LayoutParams) mFastScroller.getLayoutParams();
++        lp.bottomMargin = mInsets.bottom + getDockedSearchBarSpace()
++                + getResources().getDimensionPixelSize(
++                        R.dimen.fastscroll_bottom_margin_floating_search);
++        mFastScroller.setLayoutParams(lp);
++    }
++
+     /**
+      * Whether the <em>floating</em> search bar should appear as a small pill when not focused.
+      * <p>
+@@ -1209,6 +1261,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+                     grid.getAllAppsProfile().getLeftRightMargin(), 0);
+         }
+         InsettableFrameLayout.dispatchInsets(this, insets);
++        if (isSearchBarBottomDocked()) {
++            updateDockedScrollerMargin();
++        }
+     }
+ 
+     /**
+@@ -1655,6 +1710,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
+                 }
+                 if (isSearchBarFloating()) {
+                     bottomOffset += mSearchContainer.getHeight();
++                } else if (isSearchBarBottomDocked()) {
++                    // mPadding.bottom already holds the nav bar inset; add the bar and any IME
++                    // height above it so the last row/result stays reachable.
++                    bottomOffset += getDockedSearchBarSpace()
++                            + Math.max(0, mSearchBarImeInset - mInsets.bottom);
+                 }
+                 mRecyclerView.setPadding(mPadding.left, mPadding.top, mPadding.right,
+                         mPadding.bottom + bottomOffset);
+diff --git a/src/com/android/launcher3/allapps/LauncherAllAppsContainerView.java b/src/com/android/launcher3/allapps/LauncherAllAppsContainerView.java
+index 6daba68102..f5144d278b 100644
+--- a/src/com/android/launcher3/allapps/LauncherAllAppsContainerView.java
++++ b/src/com/android/launcher3/allapps/LauncherAllAppsContainerView.java
+@@ -45,6 +45,14 @@ public class LauncherAllAppsContainerView extends ActivityAllAppsContainerView<L
+         return insets.getTappableElementInsets().bottom;
+     }
+ 
++    @Override
++    public boolean isSearchBarBottomDocked() {
++        // OxygenRR: thumb-reach search on phones. Called from the super constructor, so only use
++        // fields assigned before it (mActivityContext).
++        return !isSearchBarFloating()
++                && mActivityContext.getDeviceProfile().getDeviceProperties().isPhone();
++    }
++
+     @Override
+     public boolean isInAllApps() {
+         return mActivityContext.getStateManager().isInStableState(LauncherState.ALL_APPS);
+diff --git a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+index 404943d13f..578bc6a98a 100644
+--- a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
++++ b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+@@ -32,6 +32,7 @@ import android.util.AttributeSet;
+ import android.view.KeyEvent;
+ import android.view.View;
+ import android.view.ViewGroup.MarginLayoutParams;
++import android.view.WindowInsets;
+ 
+ import com.android.launcher3.DeviceProfile;
+ import com.android.launcher3.ExtendedEditText;
+@@ -43,6 +44,7 @@ import com.android.launcher3.allapps.AllAppsStore;
+ import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
+ import com.android.launcher3.allapps.PrivateProfileManager;
+ import com.android.launcher3.allapps.SearchUiManager;
++import com.android.launcher3.anim.KeyboardInsetAnimationCallback;
+ import com.android.launcher3.search.SearchCallback;
+ import com.android.launcher3.util.ApiWrapper;
+ import com.android.launcher3.views.ActivityContext;
+@@ -65,6 +67,11 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+     // The amount of pixels to shift down and overlap with the rest of the content.
+     private final int mContentOverlap;
+ 
++    // OxygenRR: bottom-docked mode (see ActivityAllAppsContainerView#isSearchBarBottomDocked).
++    private boolean mBottomDocked;
++    private final Rect mInsets = new Rect();
++    private int mImeBottom;
++
+     public AppsSearchContainerLayout(Context context) {
+         this(context, null);
+     }
+@@ -129,7 +136,9 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+         int shift = expectedLeft - left;
+         setTranslationX(shift);
+ 
+-        offsetTopAndBottom(mContentOverlap);
++        if (!mBottomDocked) {
++            offsetTopAndBottom(mContentOverlap);
++        }
+     }
+ 
+     @Override
+@@ -138,6 +147,13 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+         mSearchBarController.initialize(
+                 new DefaultAppSearchAlgorithm(getContext(), mLauncher.getUiExecutor(), true),
+                 this, mLauncher, this);
++
++        mBottomDocked = appsView.isSearchBarBottomDocked();
++        if (mBottomDocked) {
++            // Follow the IME frame by frame; onApplyWindowInsets provides the end state.
++            setWindowInsetsAnimationCallback(new KeyboardInsetAnimationCallback(this));
++            updateDockTranslation();
++        }
+     }
+ 
+     @Override
+@@ -202,6 +218,8 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+ 
+     @Override
+     public void setInsets(Rect insets) {
++        mInsets.set(insets);
++        updateDockTranslation();
+         MarginLayoutParams mlp = (MarginLayoutParams) getLayoutParams();
+         if (mAppsView.getSearchUiDelegate().isSearchBarFloating()
+                 || mLauncher.getDeviceProfile().getDeviceProperties().isLargeScreen()) {
+@@ -210,6 +228,31 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+         requestLayout();
+     }
+ 
++    @Override
++    public WindowInsets onApplyWindowInsets(WindowInsets insets) {
++        if (mBottomDocked) {
++            mImeBottom = insets.isVisible(WindowInsets.Type.ime())
++                    ? insets.getInsets(WindowInsets.Type.ime()).bottom : 0;
++            // End state; KeyboardInsetAnimationCallback animates from the old translation to it.
++            updateDockTranslation();
++            mAppsView.setSearchBarImeInset(mImeBottom);
++        }
++        return super.onApplyWindowInsets(insets);
++    }
++
++    private void updateDockTranslation() {
++        if (mBottomDocked) {
++            setTranslationY(-mImeBottom);
++        }
++    }
++
++    @Override
++    public void setTranslationY(float translationY) {
++        // Docked: always rest at least above the nav bar (same rule as WorkUtilityView).
++        super.setTranslationY(mBottomDocked ? Math.min(translationY, -mInsets.bottom)
++                : translationY);
++    }
++
+     @Override
+     public ExtendedEditText getEditText() {
+         return this;
 diff --git a/src/com/android/launcher3/dagger/LauncherModelModule.kt b/src/com/android/launcher3/dagger/LauncherModelModule.kt
 index 65216246ca..385e7f5bac 100644
 --- a/src/com/android/launcher3/dagger/LauncherModelModule.kt
@@ -484,7 +2091,7 @@ index 3f8f102fda..3cd4f914f8 100644
  
 diff --git a/src/com/android/launcher3/oxygenrr/OxygenClockView.kt b/src/com/android/launcher3/oxygenrr/OxygenClockView.kt
 new file mode 100644
-index 0000000000..2198de5141
+index 0000000000..dc85ce1a02
 --- /dev/null
 +++ b/src/com/android/launcher3/oxygenrr/OxygenClockView.kt
 @@ -0,0 +1,172 @@
@@ -522,7 +2129,7 @@ index 0000000000..2198de5141
 + * Broadcast receivers are registered only while the launcher window is visible, so the clock costs
 + * nothing while an app is in front or the screen is off.
 + */
-+class OxygenClockView(context: Context) : LinearLayout(context) {
++class OxygenClockView(context: Context, timeSizeSp: Float = 64f) : LinearLayout(context) {
 +
 +    private val timeView = TextView(context)
 +    private val infoView = TextView(context)
@@ -545,7 +2152,7 @@ index 0000000000..2198de5141
 +        gravity = Gravity.CENTER
 +
 +        timeView.apply {
-+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 64f)
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, timeSizeSp)
 +            typeface = Typeface.create(Typeface.DEFAULT, 300, false)
 +            letterSpacing = -0.02f
 +            includeFontPadding = false
@@ -734,6 +2341,302 @@ index 0000000000..91bd0b203b
 +        override fun getErrorView(): View = clockView()
 +    }
 +}
+diff --git a/src/com/android/launcher3/oxygenrr/OxygenDummyPhone.kt b/src/com/android/launcher3/oxygenrr/OxygenDummyPhone.kt
+new file mode 100644
+index 0000000000..ca3ec6d928
+--- /dev/null
++++ b/src/com/android/launcher3/oxygenrr/OxygenDummyPhone.kt
+@@ -0,0 +1,290 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.launcher3.oxygenrr
++
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import android.content.pm.PackageManager
++import android.graphics.Rect
++import android.graphics.Typeface
++import android.net.Uri
++import android.os.PowerManager
++import android.os.Process
++import android.provider.MediaStore
++import android.text.TextUtils
++import android.util.TypedValue
++import android.view.Gravity
++import android.view.View
++import android.view.ViewGroup.LayoutParams.MATCH_PARENT
++import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
++import android.widget.FrameLayout
++import android.widget.LinearLayout
++import android.widget.TextView
++import com.android.launcher3.AbstractFloatingView
++import com.android.launcher3.Insettable
++import com.android.launcher3.InsettableFrameLayout
++import com.android.launcher3.Launcher
++import com.android.launcher3.LauncherState
++import com.android.launcher3.R
++import com.android.launcher3.allapps.AllAppsStore
++import com.android.launcher3.model.data.AppInfo
++
++/**
++ * OxygenRR Dummy Phone / Ultra Stamina overlay.
++ *
++ * When Android Power Saver is active, inserts a pitch-black minimal layer into DragLayer just
++ * beneath scrim_view so workspace, hotseat and page indicators are covered while the app drawer
++ * and recents remain above it. When Power Saver is off, the view is removed and costs zero RAM.
++ */
++class OxygenDummyPhone(private val launcher: Launcher) : AllAppsStore.OnUpdateListener {
++
++    private val pm = launcher.getSystemService(PowerManager::class.java)!!
++    private var view: DummyView? = null
++    private var registered = false
++    private var hiddenForState = false
++    private var defaults: List<List<String>>? = null // resolved once per show
++
++    private val receiver =
++        object : BroadcastReceiver() {
++            override fun onReceive(context: Context, intent: Intent) = sync(animate = true)
++        }
++
++    // Registered only while Launcher is started: zero wakeups with screen off / app in front.
++    fun onStart() {
++        if (!registered) {
++            launcher.registerReceiver(
++                receiver,
++                IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
++                Context.RECEIVER_NOT_EXPORTED,
++            )
++            registered = true
++        }
++        sync(animate = false) // catches toggles that happened while stopped
++    }
++
++    fun onStop() {
++        if (registered) {
++            launcher.unregisterReceiver(receiver)
++            registered = false
++        }
++    }
++
++    fun onDestroy() {
++        onStop()
++        hide(animate = false)
++    }
++
++    /** Dragging an app from the drawer to home needs the real workspace. */
++    fun onStateSetStart(state: LauncherState) {
++        hiddenForState = state == LauncherState.SPRING_LOADED || state == LauncherState.EDIT_MODE
++        view?.visibility = if (hiddenForState) View.GONE else View.VISIBLE
++    }
++
++    private fun sync(animate: Boolean) = if (pm.isPowerSaveMode) show(animate) else hide(animate)
++
++    private fun show(animate: Boolean) {
++        if (view != null) return
++        AbstractFloatingView.closeAllOpenViews(launcher, false) // folders/popups sit above us
++        val dl = launcher.dragLayer
++        val v = DummyView(launcher, ::openAllApps)
++        val scrimIndex = dl.indexOfChild(dl.findViewById<View>(R.id.scrim_view))
++        val insertIndex = if (scrimIndex >= 0) scrimIndex else dl.childCount
++        dl.addView(
++            v,
++            insertIndex,
++            InsettableFrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
++        )
++        view = v
++        if (hiddenForState) v.visibility = View.GONE
++        launcher.appsView.appsStore.addUpdateListener(this)
++        onAppsUpdated()
++        if (animate) {
++            v.alpha = 0f
++            v.animate().alpha(1f).setDuration(FADE_DURATION_MS).start()
++        }
++    }
++
++    private fun hide(animate: Boolean) {
++        val v = view ?: return
++        view = null
++        defaults = null
++        launcher.appsView.appsStore.removeUpdateListener(this)
++        if (animate) {
++            v.animate()
++                .alpha(0f)
++                .setDuration(FADE_DURATION_MS)
++                .withEndAction { launcher.dragLayer.removeView(v) }
++                .start()
++        } else {
++            launcher.dragLayer.removeView(v)
++        }
++    }
++
++    override fun onAppsUpdated() {
++        val v = view ?: return
++        val me = Process.myUserHandle()
++        val byPkg =
++            launcher.appsView.appsStore.apps
++                .filter { it.user == me && it.componentName != null }
++                .groupBy { it.componentName!!.packageName }
++        val slots = defaults ?: resolveDefaults().also { defaults = it }
++        val chosen = LinkedHashMap<String, AppInfo>()
++        for (slot in slots) {
++            slot.firstOrNull { it in byPkg && it !in chosen }?.let {
++                chosen[it] = byPkg[it]!!.first()
++            }
++        }
++        for (pkg in FILLERS) {
++            if (chosen.size < MAX_APPS && pkg in byPkg && pkg !in chosen) {
++                chosen[pkg] = byPkg[pkg]!!.first()
++            }
++        }
++        v.bindApps(chosen.values.take(MAX_APPS)) { tv, app ->
++            app.intent?.let { launcher.startActivitySafely(tv, it, app) }
++        }
++    }
++
++    // Default role holders (dialer/SMS/camera/browser) + Build #6 fallbacks.
++    private fun resolveDefaults(): List<List<String>> {
++        fun def(intent: Intent): String? =
++            launcher.packageManager
++                .resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
++                ?.activityInfo
++                ?.packageName
++                ?.takeIf { it != "android" }
++
++        return listOf(
++            listOfNotNull(def(Intent(Intent.ACTION_DIAL)), "com.android.dialer"),
++            listOfNotNull(def(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))), "com.android.messaging"),
++            listOf("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger"),
++            listOfNotNull(def(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)), "org.lineageos.aperture"),
++            listOfNotNull(def(Intent(Intent.ACTION_VIEW, Uri.parse("https://"))), "org.lineageos.jelly"),
++            listOf("com.android.settings"),
++        )
++    }
++
++    private fun openAllApps() {
++        launcher.stateManager.goToState(LauncherState.ALL_APPS)
++    }
++
++    private class DummyView(context: Context, onAllApps: () -> Unit) :
++        FrameLayout(context), Insettable {
++
++        private val baseHorizPad = dp(32)
++        private val baseTopPad = dp(48)
++        private val baseBottomPad = dp(28)
++        private val rowVertPad = dp(10)
++        private val selectableBgResId =
++            TypedValue()
++                .also {
++                    context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
++                }
++                .resourceId
++
++        private val appsContainer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
++        private val appRows = mutableListOf<TextView>()
++
++        init {
++            setBackgroundColor(OxygenPalette.BLACK)
++            // Absorb taps and long presses so the workspace behind this layer never receives them;
++            // swipe-up (All Apps) and swipe-down (notifications) still work via DragLayer touch
++            // interception.
++            isClickable = true
++            isFocusable = true
++            setPadding(baseHorizPad, baseTopPad, baseHorizPad, baseBottomPad)
++
++            val content =
++                LinearLayout(context).apply {
++                    orientation = LinearLayout.VERTICAL
++                    gravity = Gravity.START
++                }
++
++            val clock = OxygenClockView(context, timeSizeSp = 96f)
++            content.addView(clock, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++
++            val spacer = View(context)
++            content.addView(spacer, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
++
++            content.addView(appsContainer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++
++            val allApps =
++                TextView(context).apply {
++                    setText(R.string.oxygenrr_dummy_all_apps)
++                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
++                    typeface = Typeface.create(Typeface.DEFAULT, 400, false)
++                    setTextColor(OxygenPalette.TEXT_SECONDARY)
++                    setPadding(0, dp(12), 0, dp(4))
++                    isAllCaps = false
++                    if (selectableBgResId != 0) setBackgroundResource(selectableBgResId)
++                    setOnClickListener { onAllApps() }
++                }
++            content.addView(
++                allApps,
++                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(20) },
++            )
++
++            addView(content, LayoutParams(MATCH_PARENT, MATCH_PARENT))
++        }
++
++        override fun setInsets(insets: Rect) {
++            setPadding(
++                baseHorizPad + insets.left,
++                baseTopPad + insets.top,
++                baseHorizPad + insets.right,
++                baseBottomPad + insets.bottom,
++            )
++        }
++
++        fun bindApps(apps: List<AppInfo>, onClick: (View, AppInfo) -> Unit) {
++            for (i in apps.indices) {
++                val tv =
++                    if (i < appRows.size) {
++                        appRows[i]
++                    } else {
++                        createAppRow().also {
++                            appRows.add(it)
++                            appsContainer.addView(
++                                it,
++                                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
++                            )
++                        }
++                    }
++                val app = apps[i]
++                tv.visibility = View.VISIBLE
++                tv.text = app.title ?: app.componentName?.className ?: ""
++                tv.setOnClickListener { onClick(tv, app) }
++            }
++            for (i in apps.size until appRows.size) {
++                appRows[i].visibility = View.GONE
++                appRows[i].setOnClickListener(null)
++            }
++        }
++
++        private fun createAppRow(): TextView =
++            TextView(context).apply {
++                setTextSize(TypedValue.COMPLEX_UNIT_SP, 30f)
++                typeface = Typeface.create(Typeface.DEFAULT, 300, false)
++                setTextColor(OxygenPalette.TEXT_PRIMARY)
++                setPadding(0, rowVertPad, 0, rowVertPad)
++                isAllCaps = false
++                maxLines = 1
++                ellipsize = TextUtils.TruncateAt.END
++                gravity = Gravity.START or Gravity.CENTER_VERTICAL
++                if (selectableBgResId != 0) setBackgroundResource(selectableBgResId)
++            }
++
++        private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
++    }
++
++    companion object {
++        private const val FADE_DURATION_MS = 200L
++        private const val MAX_APPS = 6
++        private val FILLERS =
++            listOf("com.android.deskclock", "com.android.contacts", "com.android.calculator2")
++    }
++}
 diff --git a/src/com/android/launcher3/oxygenrr/OxygenPalette.kt b/src/com/android/launcher3/oxygenrr/OxygenPalette.kt
 new file mode 100644
 index 0000000000..ecd192a5b1
@@ -755,223 +2658,3 @@ index 0000000000..ecd192a5b1
 +    const val TEXT_SECONDARY = 0xFFD0D0D0.toInt()
 +    const val RED = 0xFFEB0028.toInt()
 +}
-diff --git a/src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt b/src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt
-new file mode 100644
-index 0000000000..52cb84ce13
---- /dev/null
-+++ b/src/com/android/launcher3/oxygenrr/OxygenTelemetryRow.kt
-@@ -0,0 +1,211 @@
-+/*
-+ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
-+ * SPDX-License-Identifier: Apache-2.0
-+ */
-+
-+package com.android.launcher3.oxygenrr
-+
-+import android.app.ActivityManager
-+import android.content.Context
-+import android.content.Intent
-+import android.content.IntentFilter
-+import android.graphics.Canvas
-+import android.graphics.Paint
-+import android.graphics.RectF
-+import android.graphics.Typeface
-+import android.graphics.drawable.GradientDrawable
-+import android.os.BatteryManager
-+import android.util.AttributeSet
-+import android.util.TypedValue
-+import android.view.Gravity
-+import android.view.View
-+import android.widget.FrameLayout
-+import android.widget.LinearLayout
-+import android.widget.TextView
-+import com.android.launcher3.R
-+import com.android.launcher3.allapps.FloatingHeaderRow
-+import com.android.launcher3.allapps.FloatingHeaderView
-+import com.android.launcher3.anim.AlphaUpdateListener
-+import java.text.NumberFormat
-+import java.util.Locale
-+
-+/**
-+ * App drawer header card with RAM and battery bars. Refreshes every 2 s only while the drawer is
-+ * actually visible; otherwise it does no work.
-+ */
-+class OxygenTelemetryRow
-+@JvmOverloads
-+constructor(context: Context, attrs: AttributeSet? = null) :
-+    FrameLayout(context, attrs), FloatingHeaderRow {
-+
-+    private val density = resources.displayMetrics.density
-+    private fun dp(v: Int) = (v * density).toInt()
-+
-+    private val cardHeight = dp(92)
-+    private val bottomGap = dp(12)
-+
-+    private val ramValue = valueText()
-+    private val ramBar = BarView(context)
-+    private val batteryValue = valueText()
-+    private val batteryBar = BarView(context)
-+
-+    private var refreshing = false
-+    private val refresher =
-+        object : Runnable {
-+            override fun run() {
-+                refresh()
-+                postDelayed(this, REFRESH_MS)
-+            }
-+        }
-+
-+    init {
-+        val card =
-+            LinearLayout(context).apply {
-+                orientation = LinearLayout.VERTICAL
-+                gravity = Gravity.CENTER_VERTICAL
-+                setPadding(dp(16), dp(12), dp(16), dp(12))
-+                background =
-+                    GradientDrawable().apply {
-+                        setColor(OxygenPalette.OBSIDIAN)
-+                        cornerRadius = dp(10).toFloat()
-+                        setStroke(maxOf(1, dp(1) / 2), 0xFF262626.toInt())
-+                    }
-+            }
-+        card.addView(labelRow(R.string.oxygenrr_telemetry_ram, ramValue))
-+        card.addView(ramBar, barParams())
-+        card.addView(
-+            labelRow(R.string.oxygenrr_telemetry_battery, batteryValue),
-+            LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-+                topMargin = dp(10)
-+            },
-+        )
-+        card.addView(batteryBar, barParams())
-+        addView(card, LayoutParams(LayoutParams.MATCH_PARENT, cardHeight))
-+    }
-+
-+    private fun valueText() =
-+        TextView(context).apply {
-+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-+            setTextColor(OxygenPalette.TEXT_PRIMARY)
-+            typeface = Typeface.create(Typeface.DEFAULT, 500, false)
-+            maxLines = 1
-+        }
-+
-+    private fun labelRow(labelRes: Int, value: TextView) =
-+        LinearLayout(context).apply {
-+            orientation = LinearLayout.HORIZONTAL
-+            addView(
-+                TextView(context).apply {
-+                    setText(labelRes)
-+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-+                    setTextColor(OxygenPalette.TEXT_SECONDARY)
-+                },
-+                LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f),
-+            )
-+            addView(value)
-+        }
-+
-+    private fun barParams() =
-+        LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(4)).apply { topMargin = dp(6) }
-+
-+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-+        super.onMeasure(
-+            widthMeasureSpec,
-+            MeasureSpec.makeMeasureSpec(cardHeight + bottomGap, MeasureSpec.EXACTLY),
-+        )
-+    }
-+
-+    override fun onVisibilityAggregated(isVisible: Boolean) {
-+        super.onVisibilityAggregated(isVisible)
-+        if (isVisible) startRefreshing() else stopRefreshing()
-+    }
-+
-+    override fun onDetachedFromWindow() {
-+        stopRefreshing()
-+        super.onDetachedFromWindow()
-+    }
-+
-+    private fun startRefreshing() {
-+        if (refreshing) return
-+        refreshing = true
-+        refresher.run()
-+    }
-+
-+    private fun stopRefreshing() {
-+        refreshing = false
-+        removeCallbacks(refresher)
-+    }
-+
-+    private fun refresh() {
-+        val locale = resources.configuration.locales[0] ?: Locale.getDefault()
-+
-+        val mem = ActivityManager.MemoryInfo()
-+        context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mem)
-+        if (mem.totalMem > 0) {
-+            val gb = 1024f * 1024f * 1024f
-+            val used = (mem.totalMem - mem.availMem).coerceAtLeast(0L)
-+            ramValue.text = String.format(locale, "%.1f GB / %.1f GB", used / gb, mem.totalMem / gb)
-+            ramBar.fraction = used.toFloat() / mem.totalMem
-+        }
-+
-+        // Sticky broadcast read: no receiver is registered.
-+        val batt = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-+        val level = batt?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-+        val scale = batt?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-+        if (level >= 0 && scale > 0) {
-+            val frac = level.toFloat() / scale
-+            batteryValue.text = NumberFormat.getPercentInstance(locale).format(frac.toDouble())
-+            batteryBar.fraction = frac
-+        }
-+    }
-+
-+    // FloatingHeaderRow
-+
-+    override fun setup(parent: FloatingHeaderView, allRows: Array<FloatingHeaderRow>, tabsHidden: Boolean) {}
-+
-+    override fun getExpectedHeight() = cardHeight + bottomGap
-+
-+    override fun shouldDraw() = visibility != GONE
-+
-+    override fun hasVisibleContent() = true
-+
-+    override fun isVisible() = visibility == VISIBLE
-+
-+    override fun setVerticalScroll(scroll: Int, isScrolledOut: Boolean) {
-+        if (!isScrolledOut) translationY = scroll.toFloat()
-+        alpha = if (isScrolledOut) 0f else 1f
-+        if (visibility != GONE) AlphaUpdateListener.updateVisibility(this)
-+    }
-+
-+    override fun getTypeClass(): Class<out FloatingHeaderRow> = OxygenTelemetryRow::class.java
-+
-+    // getFocusedChild() comes from ViewGroup; the card has no focusable children.
-+
-+    /** Thin rounded progress bar: dark track, OxygenRR red fill. */
-+    private class BarView(context: Context) : View(context) {
-+        private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF262626.toInt() }
-+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = OxygenPalette.RED }
-+        private val rect = RectF()
-+
-+        var fraction = 0f
-+            set(value) {
-+                val v = value.coerceIn(0f, 1f)
-+                if (v != field) {
-+                    field = v
-+                    invalidate()
-+                }
-+            }
-+
-+        override fun onDraw(canvas: Canvas) {
-+            val r = height / 2f
-+            rect.set(0f, 0f, width.toFloat(), height.toFloat())
-+            canvas.drawRoundRect(rect, r, r, track)
-+            rect.right = width * fraction
-+            if (rect.right > 0f) canvas.drawRoundRect(rect, r, r, fill)
-+        }
-+    }
-+
-+    private companion object {
-+        const val REFRESH_MS = 2000L
-+    }
-+}
--- 
-2.56.1
-

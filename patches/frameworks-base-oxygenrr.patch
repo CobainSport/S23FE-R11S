@@ -46,8 +46,195 @@ index 5ee4b9536446..4c6b49726814 100644
          }
      }
  
+diff --git a/packages/SystemUI/res/drawable/notification_material_bg.xml b/packages/SystemUI/res/drawable/notification_material_bg.xml
+index eb8d70c23267..1d7993f3ae0c 100644
+--- a/packages/SystemUI/res/drawable/notification_material_bg.xml
++++ b/packages/SystemUI/res/drawable/notification_material_bg.xml
+@@ -34,4 +34,9 @@
+                 android:color="@color/notification_focus_overlay_color"/>
+         </shape>
+     </item>
++    <item>
++        <shape>
++            <stroke android:width="1dp" android:color="#FF262626" />
++        </shape>
++    </item>
+ </layer-list>
+\ No newline at end of file
+diff --git a/packages/SystemUI/res/values-night/colors.xml b/packages/SystemUI/res/values-night/colors.xml
+index acfe5edf74cc..8fc2676f2e17 100644
+--- a/packages/SystemUI/res/values-night/colors.xml
++++ b/packages/SystemUI/res/values-night/colors.xml
+@@ -129,9 +129,9 @@
+      programmatically to match the spec -->
+     <color name="notification_scrim_base">@android:color/system_accent1_800</color>
+ 
+-    <!-- Dark theme fallback colors for notification shade/scrim -->
+-    <color name="shade_panel_fallback">@android:color/system_accent2_800</color>
+-    <color name="notification_scrim_fallback">@android:color/system_surface_dim_dark</color>
++    <!-- Dark theme fallback colors for notification shade/scrim (OxygenRR Pitch Black) -->
++    <color name="shade_panel_fallback">@android:color/black</color>
++    <color name="notification_scrim_fallback">@android:color/black</color>
+ 
+     <!-- Keyboard shortcut helper dialog -->
+     <color name="ksh_key_item_color">@*android:color/system_on_surface_variant_dark</color>
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index 140bb805af52..4f2c7fc0d665 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -88,15 +88,8 @@
+         wifi,bt,cell,cast,dnd,wallet,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
+     </string>
+ 
+-    <!-- The default large tiles in Quick Settings after the internet tile split -->
+-    <string-array name="quick_settings_large_tiles_default_split" translatable="false">
+-        <item>wifi</item>
+-        <item>bt</item>
+-        <item>cell</item>
+-        <item>cast</item>
+-        <item>dnd</item>
+-        <item>wallet</item>
+-    </string-array>
++    <!-- The default large tiles in Quick Settings after the internet tile split (OxygenRR: all compact 1x1 in 4-col grid) -->
++    <string-array name="quick_settings_large_tiles_default_split" translatable="false" />
+     <!-- The class path of the Safety Quick Settings Tile -->
+     <string name="safety_quick_settings_tile_class" translatable="false">
+         com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService
+diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
+index 937b1a03c4d0..d90d3843cd9a 100644
+--- a/packages/SystemUI/res/values/dimens.xml
++++ b/packages/SystemUI/res/values/dimens.xml
+@@ -351,8 +351,8 @@
+     <!-- Minimum height of a notification to be interactable -->
+     <dimen name="notification_min_interaction_height">40dp</dimen>
+ 
+-    <!-- Radius for notifications corners without adjacent notifications -->
+-    <dimen name="notification_corner_radius">28dp</dimen>
++    <!-- Radius for notifications corners without adjacent notifications (OxygenRR 8dp) -->
++    <dimen name="notification_corner_radius">8dp</dimen>
+ 
+     <!-- Stroke width for notifications focus state overlay, see id/notification_focus_outline -->
+     <dimen name="notification_focus_stroke_width">3dp</dimen>
+diff --git a/packages/SystemUI/res/values/shade_dimens.xml b/packages/SystemUI/res/values/shade_dimens.xml
+index 01ba1d035c2a..866bdf0ab7f1 100644
+--- a/packages/SystemUI/res/values/shade_dimens.xml
++++ b/packages/SystemUI/res/values/shade_dimens.xml
+@@ -27,12 +27,12 @@
+ 
+     <dimen name="overlay_shade_panel_shape_radius">46dp</dimen>
+ 
+-    <!-- QS shade overlay common tiles -->
+-    <dimen name="common_tile_default_active_icon_corner_radius">16dp</dimen>
+-    <dimen name="common_tile_default_active_tile_corner_radius">24dp</dimen>
++    <!-- QS shade overlay common tiles (OxygenRR sharp square corners) -->
++    <dimen name="common_tile_default_active_icon_corner_radius">10dp</dimen>
++    <dimen name="common_tile_default_active_tile_corner_radius">10dp</dimen>
+     <dimen name="common_tile_default_dual_target_end_padding">8dp</dimen>
+     <dimen name="common_tile_default_icon_size">32dp</dimen>
+-    <dimen name="common_tile_default_inactive_icon_corner_radius">50dp</dimen>
++    <dimen name="common_tile_default_inactive_icon_corner_radius">10dp</dimen>
+     <dimen name="common_tile_default_inactive_tile_corner_radius">@dimen/common_tile_default_inactive_icon_corner_radius</dimen>
+     <dimen name="common_tile_default_large_tile_icon_size">28dp</dimen>
+     <dimen name="common_tile_default_start_padding">8dp</dimen>
+diff --git a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
+index 9f143740c78a..a8b65582029b 100644
+--- a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
++++ b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
+@@ -162,7 +162,12 @@ fun BrightnessSlider(
+                 SeekableSliderTrackerConfig(),
+             )
+         }
+-    val colors = SystemUISliderColors.Defaults
++    val colors =
++        SystemUISliderColors.Defaults.copy(
++            thumbColor = OxygenRed,
++            activeTrackColor = OxygenRed,
++            inactiveTrackColor = Color(0xFF262626),
++        )
+ 
+     // The value state is recreated every time gammaValue changes, so we recreate this derivedState
+     // We have to use value as that's the value that changes when the user is dragging (gammaValue
+@@ -325,44 +330,9 @@ fun BrightnessSlider(
+                             iconInactiveAlphaAnimatable.value exportAs
+                                 BrightnessSliderMotionTestKeys.InactiveIconAlpha
+                         }
+-                        .height(dimensions.trackHeight)
+-                        .drawWithContent {
+-                            drawContent()
+-
+-                            val yOffset = size.height / 2 - iconSize.toSize().height / 2
+-                            val activeTrackStart = 0f
+-                            val activeTrackEnd =
+-                                size.width * sliderState.coercedValueAsFraction -
+-                                    ThumbTrackGapSize.toPx()
+-                            val inactiveTrackStart = activeTrackEnd + ThumbTrackGapSize.toPx() * 2
+-                            val inactiveTrackEnd = size.width
+-
+-                            val activeTrackWidth = activeTrackEnd - activeTrackStart
+-                            val inactiveTrackWidth = inactiveTrackEnd - inactiveTrackStart
+-
+-                            if (
+-                                iconSize.toSize().width <
+-                                    inactiveTrackWidth - IconPadding.toPx() * 2
+-                            ) {
+-                                showIconActive = false
+-                                trackIcon(
+-                                    Offset(inactiveTrackEnd, yOffset),
+-                                    inactiveIconColor,
+-                                    iconInactiveAlphaAnimatable.value,
+-                                )
+-                            } else if (
+-                                iconSize.toSize().width < activeTrackWidth - IconPadding.toPx() * 2
+-                            ) {
+-                                showIconActive = true
+-                                trackIcon(
+-                                    Offset(activeTrackEnd, yOffset),
+-                                    activeIconColor,
+-                                    iconActiveAlphaAnimatable.value,
+-                                )
+-                            }
+-                        },
++                        .height(dimensions.trackHeight),
+                 trackCornerSize = SliderTrackRoundedCorner,
+-                trackInsideCornerSize = 2.dp,
++                trackInsideCornerSize = 3.dp,
+                 drawStopIndicator = null,
+                 thumbTrackGapSize = ThumbTrackGapSize,
+                 colors = colors,
+@@ -581,11 +551,11 @@ data class BrightnessSliderDimensions(
+         val Default =
+             BrightnessSliderDimensions(
+                 iconSize = DpSize(28.dp, 28.dp),
+-                thumbHeight = 52.dp,
+-                thumbWidth = 4.dp,
+-                trackHeight = 40.dp,
++                thumbHeight = 18.dp,
++                thumbWidth = 18.dp,
++                trackHeight = 6.dp,
+                 verticalPadding = 6.dp,
+-                backgroundRoundedCorner = 24.dp,
++                backgroundRoundedCorner = 12.dp,
+                 backgroundFrameWidth = 10.dp,
+                 backgroundFrameHeight = 6.dp,
+             )
+@@ -593,11 +563,13 @@ data class BrightnessSliderDimensions(
+ }
+ 
+ private object InternalDimensions {
+-    val SliderTrackRoundedCorner = 12.dp
++    val SliderTrackRoundedCorner = 3.dp
+     val IconPadding = 6.dp
+-    val ThumbTrackGapSize = 6.dp
++    val ThumbTrackGapSize = 0.dp
+ }
+ 
++private val OxygenRed = Color(0xFFEB0028)
++
+ private object AnimationSpecs {
+     val IconAppearSpec = tween<Float>(durationMillis = 100, delayMillis = 33)
+     val IconDisappearSpec = tween<Float>(durationMillis = 50)
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
-index 2d6145d17d76..6c2deb152c8f 100644
+index 2d6145d17d76..46706b6286ca 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
 @@ -28,6 +28,7 @@ import androidx.compose.animation.animateColorAsState
@@ -71,7 +258,7 @@ index 2d6145d17d76..6c2deb152c8f 100644
                      modifier
                          .then(surfaceRevealModifier)
 +                        .then(
-+                            if (uiState.visualState != STATE_ACTIVE) {
++                            if (colors.background != TileDefaults.OxygenActive) {
 +                                Modifier.border(1.dp, Color(0xFF262626), tileShape)
 +                            } else {
 +                                Modifier
@@ -80,6 +267,63 @@ index 2d6145d17d76..6c2deb152c8f 100644
                          .borderOnFocus(
                              color = MaterialTheme.colorScheme.secondary,
                              tileShape.topEnd,
+@@ -523,16 +532,19 @@ object TileMotionTestKeys {
+ }
+ 
+ private object TileDefaults {
++    val OxygenActive = Color(0xFFEB0028)
++    val OxygenInactive = Color(0xFF141414)
++
+     /** An active tile uses the active color as background */
+     @Composable
+     @ReadOnlyComposable
+     fun activeTileColors(): TileColors =
+         TileColors(
+-            background = MaterialTheme.colorScheme.primary,
+-            iconBackground = MaterialTheme.colorScheme.primary,
+-            label = MaterialTheme.colorScheme.onPrimary,
+-            secondaryLabel = MaterialTheme.colorScheme.onPrimary,
+-            icon = MaterialTheme.colorScheme.onPrimary,
++            background = OxygenActive,
++            iconBackground = OxygenActive,
++            label = Color.White,
++            secondaryLabel = Color.White,
++            icon = Color.White,
+         )
+ 
+     /** An active tile with dual target only show the active color on the icon */
+@@ -540,18 +552,18 @@ private object TileDefaults {
+     @ReadOnlyComposable
+     fun activeDualTargetTileColors(): TileColors =
+         TileColors(
+-            background = LocalAndroidColorScheme.current.surfaceEffect1,
+-            iconBackground = MaterialTheme.colorScheme.primary,
++            background = OxygenInactive,
++            iconBackground = OxygenActive,
+             label = MaterialTheme.colorScheme.onSurface,
+             secondaryLabel = MaterialTheme.colorScheme.onSurface,
+-            icon = MaterialTheme.colorScheme.onPrimary,
++            icon = Color.White,
+         )
+ 
+     @Composable
+     @ReadOnlyComposable
+     fun inactiveDualTargetTileColors(): TileColors =
+         TileColors(
+-            background = LocalAndroidColorScheme.current.surfaceEffect1,
++            background = OxygenInactive,
+             iconBackground = LocalAndroidColorScheme.current.surfaceEffect2,
+             label = MaterialTheme.colorScheme.onSurface,
+             secondaryLabel = MaterialTheme.colorScheme.onSurface,
+@@ -562,7 +574,7 @@ private object TileDefaults {
+     @ReadOnlyComposable
+     fun inactiveTileColors(): TileColors =
+         TileColors(
+-            background = LocalAndroidColorScheme.current.surfaceEffect1,
++            background = OxygenInactive,
+             iconBackground = Color.Transparent,
+             label = MaterialTheme.colorScheme.onSurface,
+             secondaryLabel = MaterialTheme.colorScheme.onSurface,
 diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
 index ea7a1925d5ef..5c1b22fe43ee 100644
 --- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java

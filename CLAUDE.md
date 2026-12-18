@@ -20,11 +20,8 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
 ## Cihaz
 
 - Galaxy S23 FE, SM-S711B, kod adı `r11s`, Exynos 2200 (`s5e9925`), 8 GB RAM, 4500 mAh, Wi-Fi çipi QCA6490 (PCIe).
-- **Şu anki ROM: OxygenRR OS v1.0** (LineageOS 24.0, `CP2A.260605.016`, userdebug). Magisk yok, `su` çalışmaz;
-  `adb root` çalışıyor (18 Ara doğrulandı; `ro.debuggable=0` görünmesine rağmen). adb seri no.: `adb devices` ile görülür.
-- Launcher3 (`com.android.launcher3`, `/system_ext/priv-app/Launcher3QuickStep`) SİLİNMEMELİ: hareketli gezinme
-  (TouchInteractionService) ve son uygulamalar (`RecentsActivity`) onun içinde. Build #6'da ana ekran ayrı bir Compose
-  uygulamasıydı (OxygenLauncher, ~76 MB) ve Launcher3 arkada ~112 MB ile yalnızca gezinme için çalışıyordu.
+- **Şu anki ROM: OxygenRR OS v2.0 (Build #8)** (LineageOS 24.0, `CP2A.260605.016`, userdebug, kernel `5.10.260` + **KernelSU v3.3.2 (`32767`)** dahili, SELinux `Enforcing`).
+- **Tek katmanlı başlatıcı (`Launcher3QuickStep` v2.0):** İkinci Compose başlatıcı (`packages/OxygenLauncher`) derlemeden ve repodan kaldırıldı. Hareketli gezinme, dikey son uygulamalar, canlı RAM/pil/sıcaklık telemetrisi, alt arama çubuğu, Obsidyen `1dp` simgeler ve Pil Tasarrufu Dummy Phone modu tek süreçte (`~130 MB`) çalışır.
 - Önceki ROM (başlangıç ölçümü bunda): UN1CA 3.1.0, S22 (S901B) One UI 8 portu, stok r11s vendor `S711BXXSFFZD2`,
   kernel 5.10.237. Bootloader `S711BXXS9EYG1`. Pil sağlığı (ASOC) %91.
 - **r11s, UN1CA'nın resmi hedefi değil** (`sixteen` dalında yok). Kullanıcının r11s UN1CA derleme ağacının nerede olduğu
@@ -82,19 +79,16 @@ Kullanıcının isteği (18 Ara): minimum kaynak, 2026 tasarımı, sonradan yama
 - Varsayılanlar doğru gelir: ilk açılışta ayar yapmaya gerek kalmaz.
 - Son hal: `user` + release-keys derleme, debug yok.
 
-## OxygenRR Launcher (18 Aralık 2026'da başlandı)
+## OxygenRR Launcher v2.0 (18 Aralık 2026 — Tamamlandı, Build #8)
 
-Karar: tek launcher. Kullanıcı ek arayüz katmanı istemiyor. Launcher3 (Trebuchet) OxygenRR Launcher'a dönüştürülüyor;
-Compose OxygenLauncher derlemeden çıkarıldı (kaynağı `packages/OxygenLauncher`, taşıma için referans).
+Karar: tek launcher. İkinci `packages/OxygenLauncher` tamamen kaldırıldı; tüm OxygenRR arayüzü `Launcher3QuickStep` içinde tek katman olarak derlendi.
 Tasarım: Gemini'nin panosu `~/.gemini/antigravity/brain/95f1c537-.../oxygenrr_design_board.md` (+ jpg).
-Kaynak: `~/android/lineage/packages/apps/Launcher3`, yerel `oxygenrr` dalı; repoda `patches/packages-apps-Launcher3-oxygenrr.patch`.
-Kod `src/com/android/launcher3/oxygenrr/` altında.
+Kaynak: `~/android/lineage/packages/apps/Launcher3` (yerel `oxygenrr` dalı) + `frameworks/libs/systemui/iconloaderlib`; repoda `patches/packages-apps-Launcher3-oxygenrr.patch` ve `patches/frameworks-libs-systemui-iconloaderlib.patch`.
+Doğrulama: `docs/oxygenrr-v2-build8-verification-2026-12-18.md`.
 
-1. Kilometre taşı 1: siyah tema, tek renkli ikonlar varsayılan (#F2F2F2 / #141414), kırmızı "1" saat (Launcher3
-   `CustomWidget`, `<oxygenclock>` düzen etiketi), çekmece RAM/pil kartı (`FloatingHeaderRow`), ad "OxygenRR Launcher".
-2. Kilometre taşı 2: Dummy Phone modu (Pil Tasarrufu açıkken), A–Z şeridi, 28 özel ikon.
-3. Kilometre taşı 3: dikey son uygulamalar. Önce prototip; akıcı değilse yatay kalır.
-   Yol: `PagedOrientationHandler`'ın Y ekseni sürümü, küçük ve üst üste binen kartlar.
+1. **Tamamlandı:** Saf siyah AMOLED tema, Obsidyen `#141414` + `1dp #282828` çerçeveli tek renkli simgeler (ana ekran + çekmece), kırmızı `1` saat (`OxygenClockView`), alt kısımda başparmak hizasında çekmece arama çubuğu.
+2. **Tamamlandı:** Pil Tasarrufu (`LOW_POWER=1`) tetiklemeli yerleşik Dummy Phone modu (`OxygenDummyPhone.kt`) + Exynos 2200 `powerhint.json` frekans sınırları.
+3. **Tamamlandı:** Dikey Son Uygulamalar (`VerticalListPagedViewHandler.kt`, sola/sağa kaydırarak kapatma) + canlı `/proc/meminfo` RAM/pil/sıcaklık + Temizle kartı (`OxygenOverviewTelemetryCard.kt`).
 
 ## İstenen ROM özellikleri
 
@@ -102,4 +96,12 @@ Kod `src/com/android/launcher3/oxygenrr/` altında.
   arkadaşlara gönderebilmek. Tasarım: yalnızca kullanıcının kendi başlattığı ekran görüntüsü (güç+ses kısma, SystemUI
   screenshot) FLAG_SECURE katmanlarını yakalar; ekran kaydı, MediaProjection, yayınlama ve diğer uygulamalar için
   FLAG_SECURE aynen korunur. Ayarlar'da aç/kapa. Bankacılık uygulamaları: Garanti BBVA (`com.garanti.cepsubesi`).
+
+## Bankacılık bulgusu (18 Ara 2026)
+
+- Garanti BBVA 18.5, OxygenRR v1.0 (GMS'li): açılıyor, girişte "Your transaction could not be completed" (güvenlik ret).
+  Geliştirici seçenekleri kapalı + yeniden başlatma sonrası da aynı. Girişte donanım anahtar doğrulaması (KeyMint attest)
+  yapılıyor; Play Integrity çağrısı görülmedi. En olası neden: attestation'da bootloader açık (`orange`).
+- UN1CA'da çalışmasının nedeni büyük olasılıkla keybox tabanlı keystore sahteciliği ("güncellenebilir integrity fix").
+  **Karar: sızdırılmış/çalıntı keybox kullanan sahtecilik ROM'a konmaz.** Meşru seçenekler kullanıcıya sunuldu.
 
