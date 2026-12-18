@@ -622,10 +622,10 @@ index 8b0f497325..5d15bdd1a6 100644
          resistAnim.addFloat(params.translationTarget, params.translationProperty,
 diff --git a/quickstep/src/com/android/quickstep/util/OxygenTelemetrySampler.kt b/quickstep/src/com/android/quickstep/util/OxygenTelemetrySampler.kt
 new file mode 100644
-index 0000000000..4f558a50d7
+index 0000000000..9092ebdb34
 --- /dev/null
 +++ b/quickstep/src/com/android/quickstep/util/OxygenTelemetrySampler.kt
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,126 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 + * SPDX-License-Identifier: Apache-2.0
@@ -672,32 +672,41 @@ index 0000000000..4f558a50d7
 +    }
 +
 +    fun sampleBlocking(context: Context): Snapshot {
-+        var totalKb = -1L
-+        var availKb = -1L
-+        try {
-+            BufferedReader(FileReader(PROC_MEMINFO)).use { reader ->
-+                while (totalKb < 0L || availKb < 0L) {
-+                    val line = reader.readLine() ?: break
-+                    when {
-+                        line.startsWith("MemTotal:") -> totalKb = parseMeminfoKb(line)
-+                        line.startsWith("MemAvailable:") -> availKb = parseMeminfoKb(line)
++        // Prefer ActivityManager.MemoryInfo first: Android includes cached-app reclaimable memory
++        // in availMem, matching `dumpsys meminfo` Used/Free RAM instead of over-reporting Linux
++        // page/app caches (and Exynos RbinFree) as used RAM.
++        val info = ActivityManager.MemoryInfo()
++        context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(info)
++
++        var totalBytes = info.totalMem
++        var availBytes = info.availMem
++
++        if (totalBytes <= 0L || availBytes < 0L) {
++            var totalKb = -1L
++            var availKb = -1L
++            var rbinFreeKb = 0L
++            try {
++                BufferedReader(FileReader(PROC_MEMINFO)).use { reader ->
++                    var line = reader.readLine()
++                    while (line != null) {
++                        when {
++                            line.startsWith("MemTotal:") -> totalKb = parseMeminfoKb(line)
++                            line.startsWith("MemAvailable:") -> availKb = parseMeminfoKb(line)
++                            line.startsWith("RbinFree:") -> {
++                                val v = parseMeminfoKb(line)
++                                if (v > 0L) rbinFreeKb = v
++                            }
++                        }
++                        line = reader.readLine()
 +                    }
 +                }
++            } catch (_: IOException) {
++                // Keep defaults.
 +            }
-+        } catch (_: IOException) {
-+            // Fall through to ActivityManager.MemoryInfo fallback.
-+        }
-+
-+        val totalBytes: Long
-+        val availBytes: Long
-+        if (totalKb > 0L && availKb >= 0L) {
-+            totalBytes = totalKb * 1024L
-+            availBytes = availKb * 1024L
-+        } else {
-+            val info = ActivityManager.MemoryInfo()
-+            context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(info)
-+            totalBytes = info.totalMem
-+            availBytes = info.availMem
++            if (totalKb > 0L && availKb >= 0L) {
++                totalBytes = totalKb * 1024L
++                availBytes = (availKb + rbinFreeKb) * 1024L
++            }
 +        }
 +        val freeBytes = availBytes.coerceIn(0L, totalBytes)
 +        val usedBytes = (totalBytes - freeBytes).coerceAtLeast(0L)
