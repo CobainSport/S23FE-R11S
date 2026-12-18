@@ -1,0 +1,273 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index b311f1e..931f840 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -69,7 +69,7 @@ android {
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+         ndk {
+             //noinspection ChromeOsAbiSupport
+-            abiFilters "arm64-v8a", "armeabi-v7a"
++            abiFilters "arm64-v8a"
+         }
+         versionName '0.98'
+         versionProps['VERSION_NAME'] = versionName
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraManager2.java b/app/src/main/java/com/particlesdevs/photoncamera/api/CameraManager2.java
+index 91f345a..871508a 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/api/CameraManager2.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/api/CameraManager2.java
+@@ -117,28 +117,74 @@ public final class CameraManager2 {
+         //Retrieve the saved Set of CameraLensData JSON strings from SharedPreferences
+         mCameraLensDataJSONSet = mSettingsManager.getStringSet(_CAMERAS, ALL_CAMERA_LENS_KEY, null);
+         //Deserialize JSON and store CameraLensData objects into mCameraLensDataMap
++        final boolean[] healed = {false};
+         mCameraLensDataJSONSet.forEach(jsonString -> {
+             CameraLensData cameraLensData = GSON.fromJson(jsonString, CameraLensData.class);
+-            mCameraLensDataMap.put(cameraLensData.getCameraId(), cameraLensData);
++            // OxygenRR r11s fix: heal legacy broken "0-<frontId>" mappings on upgrade.
++            String cid = cameraLensData.getCameraId();
++            if (cid != null && cid.startsWith("0-")
++                    && cameraLensData.getFacing() == CameraCharacteristics.LENS_FACING_FRONT) {
++                String fixedId = cid.substring(2);
++                try {
++                    CameraLensData fixed = createNewCameraLensData(
++                            fixedId, cameraManager.getCameraCharacteristics(fixedId));
++                    mAllCameraIDsSet.remove(cid);
++                    mAllCameraIDsSet.add(fixedId);
++                    mCameraLensDataMap.put(fixedId, fixed);
++                    healed[0] = true;
++                } catch (Exception ignored) {
++                    mCameraLensDataMap.put(cid, cameraLensData);
++                }
++            } else {
++                mCameraLensDataMap.put(cid, cameraLensData);
++            }
+         });
++        if (healed[0]) {
++            findLensZoomFactor(mCameraLensDataMap);
++            save();
++        }
+         if(ids != null && mCameraLensDataJSONSet.size() < ids.length){
+             initExt(cameraManager,ids);
+             save();
+         }
+     }
+ 
++    private static boolean supportsRaw(CameraCharacteristics characteristics) {
++        int[] caps = characteristics.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES);
++        if (caps == null) return false;
++        for (int cap : caps) {
++            if (cap == CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     private void scanAllCameras(CameraManager cameraManager) {
+         boolean isSamsung = Build.BRAND.equalsIgnoreCase("samsung") || Build.BRAND.equalsIgnoreCase("google");
++        Set<String> logical0PhysicalIds = new LinkedHashSet<>();
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
++            try {
++                CameraCharacteristics c0 = cameraManager.getCameraCharacteristics("0");
++                Set<String> phys = c0.getPhysicalCameraIds();
++                if (phys != null) {
++                    logical0PhysicalIds.addAll(phys);
++                }
++            } catch (Exception ignored) {
++            }
++        }
+             CameraLensData mainLensData = null;
+             try {
+                 mainLensData = createNewCameraLensData("0", cameraManager.getCameraCharacteristics("0"));
+                 for (int num = 0; num < 121; num++) {
+                     try {
+-                        String formatID = String.valueOf(num);
+-                        if(isSamsung){
+-                            formatID = "0-" + formatID;
+-                        }
+-                        CameraCharacteristics cameraCharacteristics = cameraManager.getCameraCharacteristics(String.valueOf(num));
++                        String rawId = String.valueOf(num);
++                        CameraCharacteristics cameraCharacteristics = cameraManager.getCameraCharacteristics(rawId);
++                        Integer facing = cameraCharacteristics.get(CameraCharacteristics.LENS_FACING);
++                        boolean isBackMemberOfLogical0 = isSamsung
++                                && facing != null && facing == CameraCharacteristics.LENS_FACING_BACK
++                                && logical0PhysicalIds.contains(rawId);
++                        String formatID = isBackMemberOfLogical0 ? ("0-" + rawId) : rawId;
+                         log("BitAnalyser:" + num + ":" + intToReverseBinary(num));
+                         CameraLensData cameraLensData = createNewCameraLensData(formatID, cameraCharacteristics);
+                         if (mainLensData.getCameraFocalLength() == cameraLensData.getCameraFocalLength()) {
+@@ -165,11 +211,17 @@ public final class CameraManager2 {
+             }
+             for (int num = 0; num < 121; num++) {
+                 try {
+-                    String formatID = String.valueOf(num);
+-                    if(isSamsung){
+-                        formatID = "0-" + formatID;
++                    String rawId = String.valueOf(num);
++                    CameraCharacteristics cameraCharacteristics = cameraManager.getCameraCharacteristics(rawId);
++                    // Skip cropped / secure cameras that do not expose RAW_SENSOR (e.g. r11s ID 3 & 4).
++                    if (!supportsRaw(cameraCharacteristics)) {
++                        continue;
+                     }
+-                    CameraCharacteristics cameraCharacteristics = cameraManager.getCameraCharacteristics(String.valueOf(num));
++                    Integer facing = cameraCharacteristics.get(CameraCharacteristics.LENS_FACING);
++                    boolean isBackMemberOfLogical0 = isSamsung
++                            && facing != null && facing == CameraCharacteristics.LENS_FACING_BACK
++                            && logical0PhysicalIds.contains(rawId);
++                    String formatID = isBackMemberOfLogical0 ? ("0-" + rawId) : rawId;
+                     log("BitAnalyser:" + num + ":" + intToReverseBinary(num));
+                     CameraLensData cameraLensData = createNewCameraLensData(formatID, cameraCharacteristics);
+                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+@@ -190,11 +242,13 @@ public final class CameraManager2 {
+             if(mAllCameraIDsSet.size() == 0) {
+                 for(int i = 0; i<2;i++){
+                     try {
+-                        String formatID = String.valueOf(i);
+-                        if(isSamsung){
+-                            formatID = "0-" + formatID;
+-                        }
+-                        CameraCharacteristics cameraCharacteristics = cameraManager.getCameraCharacteristics(String.valueOf(i));
++                        String rawId = String.valueOf(i);
++                        CameraCharacteristics cameraCharacteristics = cameraManager.getCameraCharacteristics(rawId);
++                        Integer facing = cameraCharacteristics.get(CameraCharacteristics.LENS_FACING);
++                        boolean isBackMemberOfLogical0 = isSamsung
++                                && facing != null && facing == CameraCharacteristics.LENS_FACING_BACK
++                                && logical0PhysicalIds.contains(rawId);
++                        String formatID = isBackMemberOfLogical0 ? ("0-" + rawId) : rawId;
+                         CameraLensData cameraLensData = createNewCameraLensData(formatID, cameraCharacteristics);
+                         mAllCameraIDsSet.add(formatID);
+                         mCameraLensDataMap.put(formatID, cameraLensData);
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
+index 9aaa7ea..208eceb 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
+@@ -372,7 +372,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+     /** Give up on starting a switch if the camera stays busy this long. */
+     private static final long CYCLE_WAIT_TIMEOUT_MS = 2000L;
+     /** Base backoff for retrying a failed open (300/600/1200 ms). */
+-    private static final long OPEN_RETRY_BASE_MS = 300L;
++    private static final long OPEN_RETRY_BASE_MS = 400L;
+     /** Base backoff for reopening after an unexpected device disconnect. */
+     private static final long DISCONNECT_RETRY_BASE_MS = 500L;
+     /** Automatic recoveries after unexpected disconnects before giving up. */
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/LensSwitchScheduler.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/LensSwitchScheduler.java
+index 6ef9f1e..683ac48 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/capture/LensSwitchScheduler.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/capture/LensSwitchScheduler.java
+@@ -17,7 +17,7 @@ package com.particlesdevs.photoncamera.capture;
+  */
+ public class LensSwitchScheduler {
+     /** Number of open retries after a failed attempt before giving up. */
+-    public static final int MAX_RETRIES = 3;
++    public static final int MAX_RETRIES = 6;
+ 
+     /** One lens-switch request. {@code attempt} is 0 for a fresh cycle, &gt;0 for a retry. */
+     public static final class Request {
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigInjector.java b/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigInjector.java
+index 6efeded..afa81d5 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigInjector.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigInjector.java
+@@ -46,7 +46,7 @@ public class SensorConfigInjector {
+             if (annotation == null) continue;
+ 
+             field.setAccessible(true);
+-            String prefKey = "pref_sensorconfig_" + sensorId + "_" + field.getName().toLowerCase();
++            String prefKey = "pref_sensorconfig_" + sensorId + "_" + field.getName().toLowerCase(java.util.Locale.ROOT);
+             String sensorKey = className + "." + field.getName() + " [" + sensorId + "]";
+ 
+             try {
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigPreferenceGenerator.java b/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigPreferenceGenerator.java
+index 45f3dab..9d8bc93 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigPreferenceGenerator.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/settings/SensorConfigPreferenceGenerator.java
+@@ -366,7 +366,7 @@ public class SensorConfigPreferenceGenerator {
+         // advertised characteristics (vendor HALs often hide them), so hiding
+         // the entry would make the setting unreachable on capable hardware.
+         SensorConfig annotation = info.annotation;
+-        String prefKey = "pref_sensorconfig_" + sensorId + "_" + info.fieldName.toLowerCase();
++        String prefKey = "pref_sensorconfig_" + sensorId + "_" + info.fieldName.toLowerCase(java.util.Locale.ROOT);
+ 
+         if (annotation.entries().length > 0 && annotation.entryValues().length > 0) {
+             // Heal preference type in background if corrupted by config import
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/settings/TunableInjector.java b/app/src/main/java/com/particlesdevs/photoncamera/settings/TunableInjector.java
+index 6a78d2f..9cb2976 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/settings/TunableInjector.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/settings/TunableInjector.java
+@@ -44,8 +44,9 @@ public class TunableInjector {
+                 
+                 field.setAccessible(true);
+                 
+-                // Generate preference key
+-                String prefKey = "pref_tunable_" + className.toLowerCase() + "_" + field.getName().toLowerCase();
++                // Generate preference key (Locale.ROOT avoids Turkish dotless 'ı' mismatch)
++                String prefKey = "pref_tunable_" + className.toLowerCase(java.util.Locale.ROOT)
++                        + "_" + field.getName().toLowerCase(java.util.Locale.ROOT);
+                 
+                 try {
+                     Class<?> fieldType = field.getType();
+diff --git a/app/src/main/java/com/particlesdevs/photoncamera/util/SimpleStorageHelper.java b/app/src/main/java/com/particlesdevs/photoncamera/util/SimpleStorageHelper.java
+index 82bb2cb..d1e7322 100644
+--- a/app/src/main/java/com/particlesdevs/photoncamera/util/SimpleStorageHelper.java
++++ b/app/src/main/java/com/particlesdevs/photoncamera/util/SimpleStorageHelper.java
+@@ -254,7 +254,7 @@ public final class SimpleStorageHelper {
+     }
+ 
+     private static String guessMime(String fileName) {
+-        String lower = fileName.toLowerCase();
++        String lower = fileName.toLowerCase(java.util.Locale.ROOT);
+         if (lower.endsWith(".flac"))             return "audio/flac";
+         if (lower.endsWith(".png"))              return "image/png";
+         if (lower.endsWith(".jpg")
+diff --git a/app/src/main/res/values/default_prefs.xml b/app/src/main/res/values/default_prefs.xml
+index a32a1d4..664b178 100644
+--- a/app/src/main/res/values/default_prefs.xml
++++ b/app/src/main/res/values/default_prefs.xml
+@@ -2,7 +2,7 @@
+ <resources xmlns:tools="http://schemas.android.com/tools"
+            tools:ignore="MissingTranslation">
+     <bool name="pref_enhanced_processing_default">false</bool>
+-    <bool name="pref_camera_sounds_default">true</bool>
++    <bool name="pref_camera_sounds_default">false</bool>
+     <bool name="pref_haptics_default">true</bool>
+     <bool name="pref_energy_safe_default">false</bool>
+     <string name="pref_show_grid_default" translatable="false">0</string>
+@@ -10,7 +10,7 @@
+     <bool name="pref_always_show_zoom_bar_default">false</bool>
+     <bool name="pref_wide169_default">false</bool>
+     <bool name="pref_binning_default">false</bool>
+-    <bool name="pref_show_watermark_default">true</bool>
++    <bool name="pref_show_watermark_default">false</bool>
+     <bool name="pref_show_afdata_default">false</bool>
+     <bool name="pref_show_roundedge_default">true</bool>
+     <bool name="pref_system_nr_default">false</bool>
+@@ -30,7 +30,7 @@
+     <bool name="pref_fps_preview_default">false</bool>
+     <bool name="pref_hdrx_mode_default">true</bool>
+     <string name="pref_ae_mode_default" translatable="false">1</string>
+-    <string name="pref_camera_mode_default" translatable="false">2</string>
++    <string name="pref_camera_mode_default" translatable="false">3</string>
+ 
+     <string name="camera_id_default" translatable="false">0</string>
+     <string name="tonemap_default" translatable="false">[0f, 0.0036874f, 0.00740041f, 0.0111387f, 0.0149021f, 0.0186902f, 0.0225028f,
+@@ -65,10 +65,10 @@
+     </string>
+     <string name="gamma_default" translatable="false">[0f, 0.99981f]
+     </string>
+-    <string name="pref_framecount_default" translatable="false">15</string>
++    <string name="pref_framecount_default" translatable="false">20</string>
+     <string name="pref_chroma_seekbar_default" translatable="false">12</string>
+     <string name="pref_luma_seekbar_default" translatable="false">12</string>
+-    <string name="pref_sharpness_seekbar_default" translatable="false">0.20</string>
++    <string name="pref_sharpness_seekbar_default" translatable="false">0.30</string>
+     <string name="pref_saturation_seekbar_default" translatable="false">1.0</string>
+     <string name="pref_contrast_seekbar_default" translatable="false">0.0</string>
+     <string name="pref_expocompensation_seekbar_default" translatable="false">0.0</string>
+@@ -82,7 +82,7 @@
+     <string name="pref_cfa_default_value" translatable="false">-1</string>
+     <string name="pref_theme_default_value" translatable="false">-1</string>
+     <string name="pref_theme_accent_default_value" translatable="false">default</string>
+-    <string name="pref_viewfinder_background_default_value" translatable="false">blur</string>
++    <string name="pref_viewfinder_background_default_value" translatable="false">none</string>
+     <string name="pref_af_mode_default_value" translatable="false">4</string>
+     <string name="pref_raw_mode_default_value" translatable="false">0</string>
+     <bool name="pref_hide_gallery_icon_default">false</bool>
