@@ -446,14 +446,17 @@ index 9df4e42d1898..b6acec67d59a 100644
  
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
 new file mode 100644
-index 000000000000..530aefcb9fd9
+index 000000000000..d3b58ccbd90f
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,134 @@
 +package com.android.systemui.qs.tiles.impl.battery.domain
 +
 +import android.content.Context
++import android.database.ContentObserver
++import android.os.Handler
 +import android.os.IPowerManager
++import android.os.Looper
 +import android.os.ServiceManager
 +import android.provider.Settings
 +import com.android.systemui.animation.Expandable
@@ -486,14 +489,41 @@ index 000000000000..530aefcb9fd9
 +    @JvmStatic
 +    fun ensureInitialized(context: Context, isPowerSaving: Boolean) {
 +        if (!initialized.compareAndSet(false, true)) return
++        val appContext = context.applicationContext ?: context
 +        val saved =
 +            runCatching {
-+                    Settings.Global.getInt(context.contentResolver, SETTING_PERF_MODE, 0) == 1
++                    Settings.Global.getInt(appContext.contentResolver, SETTING_PERF_MODE, 0) == 1
 +                }
 +                .getOrDefault(false)
 +        val effective = saved && !isPowerSaving
 +        _isPerformanceMode.value = effective
 +        applyFixedPerformance(effective)
++
++        // Observe external changes (e.g. OxygenRR Settings page) so the QS tile stays in sync.
++        runCatching {
++            val observer =
++                object : ContentObserver(Handler(Looper.getMainLooper())) {
++                    override fun onChange(selfChange: Boolean) {
++                        val updated =
++                            runCatching {
++                                    Settings.Global.getInt(
++                                        appContext.contentResolver,
++                                        SETTING_PERF_MODE,
++                                        0,
++                                    ) == 1
++                                }
++                                .getOrDefault(false)
++                        if (_isPerformanceMode.value != updated) {
++                            _isPerformanceMode.value = updated
++                        }
++                    }
++                }
++            appContext.contentResolver.registerContentObserver(
++                Settings.Global.getUriFor(SETTING_PERF_MODE),
++                false,
++                observer,
++            )
++        }
 +    }
 +
 +    @JvmStatic
@@ -746,21 +776,35 @@ index 7bc3d2bfc809..bb21299cdd38 100644
          }
  }
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
-index 78b0da52dfba..e877df894ad1 100644
+index 78b0da52dfba..f664918bd08b 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
-@@ -1254,6 +1254,10 @@ public class KeyguardIndicationController {
+@@ -73,6 +73,7 @@ import android.os.Message;
+ import android.os.RemoteException;
+ import android.os.UserHandle;
+ import android.os.UserManager;
++import android.provider.Settings;
+ import android.text.TextUtils;
+ import android.text.format.Formatter;
+ import android.util.Pair;
+@@ -1254,6 +1255,16 @@ public class KeyguardIndicationController {
          }
  
          final boolean hasChargingTime = mChargingTimeRemaining > 0;
-+        String oxygenInfo = buildOxygenChargingIndication(percentage, hasChargingTime);
-+        if (oxygenInfo != null) {
-+            return oxygenInfo;
++        if (Settings.Secure.getIntForUser(
++                mContext.getContentResolver(),
++                "oxygenrr_lockscreen_watt",
++                1,
++                UserHandle.USER_CURRENT) == 1) {
++            String oxygenInfo = buildOxygenChargingIndication(percentage, hasChargingTime);
++            if (oxygenInfo != null) {
++                return oxygenInfo;
++            }
 +        }
          int chargingId;
          if (mPowerPluggedInWired) {
              switch (mChargingSpeed) {
-@@ -1297,6 +1301,78 @@ public class KeyguardIndicationController {
+@@ -1297,6 +1308,78 @@ public class KeyguardIndicationController {
          }
      }
  

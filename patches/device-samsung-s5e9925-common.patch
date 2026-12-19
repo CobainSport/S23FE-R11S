@@ -188,7 +188,7 @@ index fea7fb9..2347bda 100644
      LineageSDKOverlayCommon \
      SettingsOverlayCommon \
 diff --git a/proprietary-files-device.txt b/proprietary-files-device.txt
-index 25e1bf9..211b7e7 100644
+index 25e1bf9..b6cfe03 100644
 --- a/proprietary-files-device.txt
 +++ b/proprietary-files-device.txt
 @@ -2,87 +2,87 @@
@@ -225,7 +225,7 @@ index 25e1bf9..211b7e7 100644
 -vendor/lib64/libvdis_core.so
 -vendor/lib64/libvdis_interface.so
 -vendor/lib64/libvpl.so
-+vendor/lib64/hw/camera.s5e9925.so|51236759ea0538644d07856e8908a4bf53df62a5|961d6a56d9e196f6251e15e060001af972c47daa
++vendor/lib64/hw/camera.s5e9925.so|51236759ea0538644d07856e8908a4bf53df62a5|4e3c8af9f4e4b637dabd7b2c7c812522b4d90828
 +vendor/lib64/libeis_core.so|993c4bce0f75704a00112cf0de4a132ea33565dd|9873dcb5822ea2cc5ea94e870958bfb8a0a27eeb
 +vendor/lib64/libeis_interface.so|a74f9d29328c7192ad5df780edb95ae9b32fbccd
 +vendor/lib64/libMERTA.so|5cfd2d7e8d7e8e9ec7ffce119976646003d35640
@@ -409,4 +409,31 @@ index 50d1fbd..99753a3 100644
 +allow hal_camera_default rild:unix_stream_socket connectto;
  get_prop(hal_camera_default, exported_camera_prop)
  set_prop(hal_camera_default, vendor_camera_prop)
+ 
+diff --git a/shims/libhypervintf/libhypervintf.cpp b/shims/libhypervintf/libhypervintf.cpp
+index 4736521..c4ba8c3 100644
+--- a/shims/libhypervintf/libhypervintf.cpp
++++ b/shims/libhypervintf/libhypervintf.cpp
+@@ -10,13 +10,19 @@ struct HyPerToken {};
+ 
+ void hyper_acquire(HyPerToken, int, std::vector<int, std::allocator<int>>) {}
+ 
+-void hyper_checkHintExist(int) {}
++bool hyper_checkHintExist(int) {
++    return false;
++}
+ 
+-void hyper_checkResourceExist(int) {}
++bool hyper_checkResourceExist(int) {
++    return false;
++}
+ 
+ void hyper_getNewHyPerToken() {}
+ 
+-void hyper_init() {}
++int hyper_init() {
++    return 0;
++}
+ 
+ void hyper_release(HyPerToken) {}
  

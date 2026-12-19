@@ -138,10 +138,25 @@ index 91f345a..871508a 100644
                          mAllCameraIDsSet.add(formatID);
                          mCameraLensDataMap.put(formatID, cameraLensData);
 diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
-index 9aaa7ea..208eceb 100644
+index 9aaa7ea..fa6d606 100644
 --- a/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
 +++ b/app/src/main/java/com/particlesdevs/photoncamera/capture/CaptureController.java
-@@ -372,7 +372,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+@@ -159,8 +159,12 @@ import static android.hardware.camera2.CaptureRequest.FLASH_MODE;
+ public class CaptureController implements MediaRecorder.OnInfoListener {
+     public static final int RAW_FORMAT = ImageFormat.RAW_SENSOR;
+     public static final int YUV_FORMAT = ImageFormat.YUV_420_888;
+-    // Depth of the RAW ImageReader in RAW video mode.
+-    private static final int RAW_VIDEO_MAX_IMAGES = 16;
++    // Depth of the RAW ImageReader in RAW video mode (capped for Exynos 2200 dmabuf_camera_heap).
++    private static final int RAW_VIDEO_MAX_IMAGES = 5;
++    // Exynos 2200 /dev/dma_heap/camera fits at most 6 x 25MB RAW_SENSOR slots (0..5);
++    // slot 6 fails GraphicBufferAllocator with NO_MEMORY. Keep ZSL ring <= 4 (+2 in-flight = 6).
++    private static final int MAX_ZSL_RAW_READER_IMAGES = 6;
++    private static final int MAX_ZSL_RING_FRAMES = 4;
+     private static final String TAG = CaptureController.class.getSimpleName();
+     public List<Future<?>> taskResults = new ArrayList<>();
+     private final ExecutorService processExecutor;
+@@ -372,7 +376,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
      /** Give up on starting a switch if the camera stays busy this long. */
      private static final long CYCLE_WAIT_TIMEOUT_MS = 2000L;
      /** Base backoff for retrying a failed open (300/600/1200 ms). */
@@ -150,6 +165,32 @@ index 9aaa7ea..208eceb 100644
      /** Base backoff for reopening after an unexpected device disconnect. */
      private static final long DISCONNECT_RETRY_BASE_MS = 500L;
      /** Automatic recoveries after unexpected disconnects before giving up. */
+@@ -529,7 +533,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+                 // preview rate after every shot).
+                 synchronized (mZslBufferLock) {
+                     mZslRingBuffer.addLast(img);
+-                    int maxFrames = Math.min(PhotonCamera.getSettings().getActiveFrameCount(), 37);
++                    int maxFrames = Math.min(PhotonCamera.getSettings().getActiveFrameCount(), MAX_ZSL_RING_FRAMES);
+                     while (mZslRingBuffer.size() > maxFrames) {
+                         Image old = mZslRingBuffer.pollFirst();
+                         if (old != null) old.close();
+@@ -2775,7 +2779,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         if (mTargetFormat == mPreviewTargetFormat && isDualSession)
+             maxjpg = PhotonCamera.getSettings().getActiveFrameCount() + 3;
+         if (isZslMode())
+-            maxjpg = Math.min(PhotonCamera.getSettings().getActiveFrameCount() + 3, 40);
++            maxjpg = Math.min(PhotonCamera.getSettings().getActiveFrameCount() + 3, MAX_ZSL_RAW_READER_IMAGES);
+         Size target = getCameraOutputSize(allTargets.toArray(new Size[0]), preview);
+         Size aspect = getAspect(PhotonCamera.getSettings().selectedMode);
+         if(preview.getWidth() > preview.getHeight())
+@@ -4065,6 +4069,7 @@ public class CaptureController implements MediaRecorder.OnInfoListener {
+         if (frameCount <= 0) {
+             frameCount = 1;
+         }
++        frameCount = Math.min(frameCount, MAX_ZSL_RING_FRAMES);
+         mZslOnDemandTarget = frameCount;
+         mZslOnDemandResultCount = 0;
+         mZslLastBurstResult = null;
 diff --git a/app/src/main/java/com/particlesdevs/photoncamera/capture/LensSwitchScheduler.java b/app/src/main/java/com/particlesdevs/photoncamera/capture/LensSwitchScheduler.java
 index 6ef9f1e..683ac48 100644
 --- a/app/src/main/java/com/particlesdevs/photoncamera/capture/LensSwitchScheduler.java
@@ -271,3 +312,13 @@ index a32a1d4..664b178 100644
      <string name="pref_af_mode_default_value" translatable="false">4</string>
      <string name="pref_raw_mode_default_value" translatable="false">0</string>
      <bool name="pref_hide_gallery_icon_default">false</bool>
+diff --git a/app/version.properties b/app/version.properties
+index f7fec5c..6223f14 100644
+--- a/app/version.properties
++++ b/app/version.properties
+@@ -1,3 +1,3 @@
+-#Mon Dec 14 18:26:13 KGT 2026
+-VERSION_BUILD=27674
++#Sat Dec 19 02:48:32 TRT 2026
++VERSION_BUILD=27678
+ VERSION_NAME=0.93

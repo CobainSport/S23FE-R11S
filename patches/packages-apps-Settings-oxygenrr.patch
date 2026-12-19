@@ -1,0 +1,794 @@
+diff --git a/res/drawable/ic_homepage_oxygenrr.xml b/res/drawable/ic_homepage_oxygenrr.xml
+new file mode 100644
+index 00000000000..86653b2f2c8
+--- /dev/null
++++ b/res/drawable/ic_homepage_oxygenrr.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++
++    <item>
++        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
++            android:width="@dimen/dashboard_tile_image_size"
++            android:height="@dimen/dashboard_tile_image_size"
++            android:color="@color/homepage_oxygenrr_background" />
++    </item>
++
++    <item
++        android:width="@dimen/dashboard_tile_foreground_image_size"
++        android:height="@dimen/dashboard_tile_foreground_image_size"
++        android:start="@dimen/dashboard_tile_foreground_image_inset"
++        android:top="@dimen/dashboard_tile_foreground_image_inset"
++        android:drawable="@drawable/ic_oxygenrr_bolt" />
++</layer-list>
+diff --git a/res/drawable/ic_oxygenrr_bolt.xml b/res/drawable/ic_oxygenrr_bolt.xml
+new file mode 100644
+index 00000000000..f52e8fca027
+--- /dev/null
++++ b/res/drawable/ic_oxygenrr_bolt.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@color/homepage_oxygenrr_foreground"
++        android:pathData="M11,21h-1l1,-7H7.5c-0.58,0 -0.57,-0.32 -0.38,-0.66c0.19,-0.34 0.05,-0.08 0.07,-0.12C8.48,10.94 10.42,7.54 13,3h1l-1,7h3.5c0.49,0 0.56,0.33 0.47,0.51l-0.07,0.15C12.96,17.55 11,21 11,21z" />
++</vector>
+diff --git a/res/values-tr/oxygenrr_strings.xml b/res/values-tr/oxygenrr_strings.xml
+new file mode 100644
+index 00000000000..7b13e62c69f
+--- /dev/null
++++ b/res/values-tr/oxygenrr_strings.xml
+@@ -0,0 +1,61 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++
++    <!-- Top-level & Screen -->
++    <string name="oxygenrr_settings_title">OxygenRR Ayarları</string>
++    <string name="oxygenrr_settings_summary">Güç modları, arayüz, pil ve KernelSU</string>
++
++    <!-- Categories -->
++    <string name="oxygenrr_category_power">Güç ve Performans</string>
++    <string name="oxygenrr_category_ui">Arayüz ve Hızlı Ayarlar</string>
++    <string name="oxygenrr_category_battery">Pil ve Arka Plan Tarama</string>
++    <string name="oxygenrr_category_system">Sistem ve Araçlar</string>
++
++    <!-- Power Mode -->
++    <string name="oxygenrr_power_mode_title">Güç Modu</string>
++    <string name="oxygenrr_power_mode_dialog_title">Güç Modunu Seç</string>
++    <string name="oxygenrr_power_mode_plugged_in_toast">Şarjdayken Ultra Tasarruf etkinleştirilemez</string>
++    <string-array name="oxygenrr_power_mode_entries">
++        <item>Normal (SD845+ Dengeli)</item>
++        <item>Performans (Tam Güç)</item>
++        <item>Ultra Tasarruf (Dummy Mode)</item>
++    </string-array>
++
++    <!-- UI & Quick Settings -->
++    <string name="oxygenrr_qs_brightness_pos_title">Parlaklık Çubuğu Konumu</string>
++    <string name="oxygenrr_qs_brightness_pos_dialog_title">Parlaklık Çubuğu Konumu</string>
++    <string-array name="oxygenrr_qs_brightness_pos_entries">
++        <item>Altta</item>
++        <item>Üstte</item>
++        <item>Gizli</item>
++    </string-array>
++
++    <string name="oxygenrr_lockscreen_watt_title">Kilit Ekranı PPS / Watt Göstergesi</string>
++    <string name="oxygenrr_lockscreen_watt_summary">Kilit ekranında canlı şarj gücünü ve protokolünü göster</string>
++
++    <string name="oxygenrr_recents_telemetry_title">Son Uygulamalar RAM / Sıcaklık Kartı</string>
++    <string name="oxygenrr_recents_telemetry_summary">Son uygulamalarda canlı RAM, pil sıcaklığı ve Tümünü Temizle kartını göster</string>
++
++    <!-- Battery & Background Scanning -->
++    <string name="oxygenrr_ble_scan_title">Arka Plan Bluetooth Taraması</string>
++    <string name="oxygenrr_ble_scan_summary">Bluetooth kapalıyken bile uygulamaların cihaz taramasına izin ver</string>
++
++    <string name="oxygenrr_wifi_scan_title">Arka Plan Wi-Fi Taraması</string>
++    <string name="oxygenrr_wifi_scan_summary">Wi-Fi kapalıyken bile uygulamaların ağ taramasına izin ver</string>
++
++    <!-- System & Tools -->
++    <string name="oxygenrr_kernelsu_title">Root Yönetimi (KernelSU)</string>
++    <string name="oxygenrr_kernelsu_summary_installed">Uygulama bazlı root anahtarı — dokunup aç</string>
++    <string name="oxygenrr_kernelsu_summary_not_installed">KernelSU çekirdekte aktif · Manager APK kurulu değil</string>
++
++    <string name="oxygenrr_camera_title">Kamera (OxygenRR PhotonCamera)</string>
++    <string name="oxygenrr_camera_summary_installed">PhotonCamera\'yı açmak için dokun</string>
++    <string name="oxygenrr_camera_summary_not_installed">PhotonCamera kurulu değil</string>
++
++    <string name="oxygenrr_version_title">OxygenRR OS Sürümü</string>
++
++</resources>
+diff --git a/res/values/colors.xml b/res/values/colors.xml
+index 4d076e2b82d..d0a9b9714c4 100644
+--- a/res/values/colors.xml
++++ b/res/values/colors.xml
+@@ -94,6 +94,8 @@
+     <color name="homepage_accessibility_background">@color/homepage_purple_bg</color>
+     <color name="homepage_support_foreground">@color/homepage_purple_fg</color>
+     <color name="homepage_support_background">@color/homepage_purple_bg</color>
++    <color name="homepage_oxygenrr_background">#EB0028</color>
++    <color name="homepage_oxygenrr_foreground">#FFFFFF</color>
+     <color name="homepage_generic_icon_background">#1A73E8</color>
+ 
+     <color name="homepage_blue_variant_fg">@color/m3_ref_palette_blue_variant30</color>
+diff --git a/res/values/menu_keys.xml b/res/values/menu_keys.xml
+index 0bec725f6c1..be033083504 100644
+--- a/res/values/menu_keys.xml
++++ b/res/values/menu_keys.xml
+@@ -16,6 +16,7 @@
+ 
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+ 
++    <string name="menu_key_oxygenrr" translatable="false">top_level_oxygenrr</string>
+     <string name="menu_key_network" translatable="false">top_level_network</string>
+     <string name="menu_key_communal" translatable="false">top_level_communal</string>
+     <string name="menu_key_connected_devices" translatable="false">top_level_connected_devices</string>
+diff --git a/res/values/oxygenrr_strings.xml b/res/values/oxygenrr_strings.xml
+new file mode 100644
+index 00000000000..afb704675d4
+--- /dev/null
++++ b/res/values/oxygenrr_strings.xml
+@@ -0,0 +1,72 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++
++    <!-- Top-level & Screen -->
++    <string name="oxygenrr_settings_title">OxygenRR Settings</string>
++    <string name="oxygenrr_settings_summary">Power modes, UI, battery &amp; KernelSU</string>
++
++    <!-- Categories -->
++    <string name="oxygenrr_category_power">Power &amp; Performance</string>
++    <string name="oxygenrr_category_ui">UI &amp; Quick Settings</string>
++    <string name="oxygenrr_category_battery">Battery &amp; Background Scanning</string>
++    <string name="oxygenrr_category_system">System &amp; Tools</string>
++
++    <!-- Power Mode -->
++    <string name="oxygenrr_power_mode_title">Power Mode</string>
++    <string name="oxygenrr_power_mode_dialog_title">Select Power Mode</string>
++    <string name="oxygenrr_power_mode_plugged_in_toast">Ultra Saver cannot be enabled while charging</string>
++    <string-array name="oxygenrr_power_mode_entries">
++        <item>Normal (Balanced SD845+)</item>
++        <item>Performance (Max Power)</item>
++        <item>Ultra Saver (Dummy Mode)</item>
++    </string-array>
++    <string-array name="oxygenrr_power_mode_values" translatable="false">
++        <item>normal</item>
++        <item>performance</item>
++        <item>ultra</item>
++    </string-array>
++
++    <!-- UI & Quick Settings -->
++    <string name="oxygenrr_qs_brightness_pos_title">Brightness Slider Position</string>
++    <string name="oxygenrr_qs_brightness_pos_dialog_title">Brightness Slider Position</string>
++    <string-array name="oxygenrr_qs_brightness_pos_entries">
++        <item>Bottom</item>
++        <item>Top</item>
++        <item>Hidden</item>
++    </string-array>
++    <string-array name="oxygenrr_qs_brightness_pos_values" translatable="false">
++        <item>1</item>
++        <item>0</item>
++        <item>2</item>
++    </string-array>
++
++    <string name="oxygenrr_lockscreen_watt_title">Lockscreen PPS &amp; Watt Info</string>
++    <string name="oxygenrr_lockscreen_watt_summary">Show live charging wattage and negotiated protocol on lockscreen</string>
++
++    <string name="oxygenrr_recents_telemetry_title">Recents RAM &amp; Temp Card</string>
++    <string name="oxygenrr_recents_telemetry_summary">Show live RAM usage, battery temperature, and Clear All card in Recents</string>
++
++    <!-- Battery & Background Scanning -->
++    <string name="oxygenrr_ble_scan_title">Background Bluetooth Scanning</string>
++    <string name="oxygenrr_ble_scan_summary">Allow apps to scan for Bluetooth devices even when Bluetooth is off</string>
++
++    <string name="oxygenrr_wifi_scan_title">Background Wi-Fi Scanning</string>
++    <string name="oxygenrr_wifi_scan_summary">Allow apps to scan for Wi-Fi networks even when Wi-Fi is off</string>
++
++    <!-- System & Tools -->
++    <string name="oxygenrr_kernelsu_title">Root Access (KernelSU)</string>
++    <string name="oxygenrr_kernelsu_summary_installed">Per-app root switch — tap to open</string>
++    <string name="oxygenrr_kernelsu_summary_not_installed">KernelSU active in kernel · Manager APK not installed</string>
++
++    <string name="oxygenrr_camera_title">Camera (OxygenRR PhotonCamera)</string>
++    <string name="oxygenrr_camera_summary_installed">Tap to launch PhotonCamera</string>
++    <string name="oxygenrr_camera_summary_not_installed">PhotonCamera not installed</string>
++
++    <string name="oxygenrr_version_title">OxygenRR OS Version</string>
++    <string name="oxygenrr_version_summary" translatable="false">OxygenRR OS v2.1 Final · Exynos 2200 (r11s) · KernelSU</string>
++
++</resources>
+diff --git a/res/xml/oxygenrr_settings.xml b/res/xml/oxygenrr_settings.xml
+new file mode 100644
+index 00000000000..5dc8e5f202c
+--- /dev/null
++++ b/res/xml/oxygenrr_settings.xml
+@@ -0,0 +1,99 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<PreferenceScreen
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:key="oxygenrr_settings_screen"
++    android:title="@string/oxygenrr_settings_title">
++
++    <PreferenceCategory
++        android:key="oxygenrr_category_power"
++        android:title="@string/oxygenrr_category_power">
++
++        <ListPreference
++            android:key="oxygenrr_power_mode"
++            android:title="@string/oxygenrr_power_mode_title"
++            android:dialogTitle="@string/oxygenrr_power_mode_dialog_title"
++            android:entries="@array/oxygenrr_power_mode_entries"
++            android:entryValues="@array/oxygenrr_power_mode_values"
++            android:defaultValue="normal"
++            android:persistent="false"
++            app:useSimpleSummaryProvider="true" />
++    </PreferenceCategory>
++
++    <PreferenceCategory
++        android:key="oxygenrr_category_ui"
++        android:title="@string/oxygenrr_category_ui">
++
++        <ListPreference
++            android:key="oxygenrr_qs_brightness_pos"
++            android:title="@string/oxygenrr_qs_brightness_pos_title"
++            android:dialogTitle="@string/oxygenrr_qs_brightness_pos_dialog_title"
++            android:entries="@array/oxygenrr_qs_brightness_pos_entries"
++            android:entryValues="@array/oxygenrr_qs_brightness_pos_values"
++            android:defaultValue="1"
++            android:persistent="false"
++            app:useSimpleSummaryProvider="true" />
++
++        <SwitchPreferenceCompat
++            android:key="oxygenrr_lockscreen_watt"
++            android:title="@string/oxygenrr_lockscreen_watt_title"
++            android:summary="@string/oxygenrr_lockscreen_watt_summary"
++            android:defaultValue="true"
++            android:persistent="false" />
++
++        <SwitchPreferenceCompat
++            android:key="oxygenrr_recents_telemetry"
++            android:title="@string/oxygenrr_recents_telemetry_title"
++            android:summary="@string/oxygenrr_recents_telemetry_summary"
++            android:defaultValue="true"
++            android:persistent="false" />
++    </PreferenceCategory>
++
++    <PreferenceCategory
++        android:key="oxygenrr_category_battery"
++        android:title="@string/oxygenrr_category_battery">
++
++        <SwitchPreferenceCompat
++            android:key="oxygenrr_ble_scan"
++            android:title="@string/oxygenrr_ble_scan_title"
++            android:summary="@string/oxygenrr_ble_scan_summary"
++            android:defaultValue="false"
++            android:persistent="false" />
++
++        <SwitchPreferenceCompat
++            android:key="oxygenrr_wifi_scan"
++            android:title="@string/oxygenrr_wifi_scan_title"
++            android:summary="@string/oxygenrr_wifi_scan_summary"
++            android:defaultValue="false"
++            android:persistent="false" />
++    </PreferenceCategory>
++
++    <PreferenceCategory
++        android:key="oxygenrr_category_system"
++        android:title="@string/oxygenrr_category_system">
++
++        <Preference
++            android:key="oxygenrr_kernelsu"
++            android:title="@string/oxygenrr_kernelsu_title"
++            android:summary="@string/oxygenrr_kernelsu_summary_not_installed"
++            android:persistent="false" />
++
++        <Preference
++            android:key="oxygenrr_camera"
++            android:title="@string/oxygenrr_camera_title"
++            android:summary="@string/oxygenrr_camera_summary_not_installed"
++            android:persistent="false" />
++
++        <Preference
++            android:key="oxygenrr_version"
++            android:title="@string/oxygenrr_version_title"
++            android:summary="@string/oxygenrr_version_summary"
++            android:selectable="false"
++            android:persistent="false" />
++    </PreferenceCategory>
++
++</PreferenceScreen>
+diff --git a/res/xml/top_level_settings.xml b/res/xml/top_level_settings.xml
+index 93f4c9fa963..f2de61331ec 100644
+--- a/res/xml/top_level_settings.xml
++++ b/res/xml/top_level_settings.xml
+@@ -26,6 +26,20 @@
+         android:layout="@layout/settingslib_untitled_preference_category">
+     </PreferenceCategory>
+ 
++    <PreferenceCategory
++        android:order="-135"
++        android:key="top_level_oxygenrr_category"
++        android:layout="@layout/settingslib_expressive_untitled_preference_category">
++        <com.android.settings.widget.HomepagePreference
++            android:fragment="com.android.settings.oxygenrr.OxygenRRSettingsFragment"
++            android:icon="@drawable/ic_homepage_oxygenrr"
++            android:key="top_level_oxygenrr"
++            android:order="-10"
++            android:title="@string/oxygenrr_settings_title"
++            android:summary="@string/oxygenrr_settings_summary"
++            settings:highlightableMenuKey="@string/menu_key_oxygenrr"/>
++    </PreferenceCategory>
++
+     <PreferenceCategory
+         android:order="-130"
+         android:key="top_level_connectivity_category"
+diff --git a/res/xml/top_level_settings_expressive.xml b/res/xml/top_level_settings_expressive.xml
+index 818c59b66f2..440e592b9aa 100644
+--- a/res/xml/top_level_settings_expressive.xml
++++ b/res/xml/top_level_settings_expressive.xml
+@@ -20,6 +20,19 @@
+     xmlns:settings="http://schemas.android.com/apk/res-auto"
+     android:key="top_level_settings">
+ 
++    <com.android.settingslib.widget.UntitledPreferenceCategory
++        android:order="-135"
++        android:key="top_level_oxygenrr_category">
++        <com.android.settings.widget.HomepagePreference
++            android:fragment="com.android.settings.oxygenrr.OxygenRRSettingsFragment"
++            android:icon="@drawable/ic_homepage_oxygenrr"
++            android:key="top_level_oxygenrr"
++            android:order="-10"
++            android:title="@string/oxygenrr_settings_title"
++            android:summary="@string/oxygenrr_settings_summary"
++            settings:highlightableMenuKey="@string/menu_key_oxygenrr"/>
++    </com.android.settingslib.widget.UntitledPreferenceCategory>
++
+     <com.android.settingslib.widget.UntitledPreferenceCategory
+         android:order="-130"
+         android:key="top_level_connectivity_category">
+diff --git a/res/xml/top_level_settings_expressive_desktop.xml b/res/xml/top_level_settings_expressive_desktop.xml
+index 16335e2de93..26311c3ce40 100644
+--- a/res/xml/top_level_settings_expressive_desktop.xml
++++ b/res/xml/top_level_settings_expressive_desktop.xml
+@@ -24,6 +24,19 @@
+         android:order="-140"
+         android:key="top_level_account_category"/>
+ 
++    <com.android.settingslib.widget.UntitledPreferenceCategory
++        android:order="-135"
++        android:key="top_level_oxygenrr_category">
++        <com.android.settings.widget.HomepagePreference
++            android:fragment="com.android.settings.oxygenrr.OxygenRRSettingsFragment"
++            android:icon="@drawable/ic_homepage_oxygenrr"
++            android:key="top_level_oxygenrr"
++            android:order="-10"
++            android:title="@string/oxygenrr_settings_title"
++            android:summary="@string/oxygenrr_settings_summary"
++            settings:highlightableMenuKey="@string/menu_key_oxygenrr"/>
++    </com.android.settingslib.widget.UntitledPreferenceCategory>
++
+     <com.android.settingslib.widget.UntitledPreferenceCategory
+         android:order="-130"
+         android:key="top_level_connectivity_category">
+diff --git a/src/com/android/settings/core/gateway/SettingsGateway.java b/src/com/android/settings/core/gateway/SettingsGateway.java
+index 2a05a30620c..061494964e7 100644
+--- a/src/com/android/settings/core/gateway/SettingsGateway.java
++++ b/src/com/android/settings/core/gateway/SettingsGateway.java
+@@ -177,6 +177,7 @@ import com.android.settings.notification.modes.ZenModeFragment;
+ import com.android.settings.notification.modes.ZenModePeopleFragment;
+ import com.android.settings.notification.modes.ZenModesListFragment;
+ import com.android.settings.notification.zen.ZenAccessSettings;
++import com.android.settings.oxygenrr.OxygenRRSettingsFragment;
+ import com.android.settings.password.ChooseLockPassword;
+ import com.android.settings.password.ChooseLockPattern;
+ import com.android.settings.print.PrintJobSettingsFragment;
+@@ -432,6 +433,7 @@ public class SettingsGateway {
+             SummarizationPreferenceFragment.class.getName(),
+             SafetyCenterFragment.class.getName(),
+             SafetyCenterQsFragment.class.getName(),
++            OxygenRRSettingsFragment.class.getName(),
+     };
+ 
+     public static final String[] SETTINGS_FOR_RESTRICTED = {
+diff --git a/src/com/android/settings/oxygenrr/OxygenRRSettingsFragment.kt b/src/com/android/settings/oxygenrr/OxygenRRSettingsFragment.kt
+new file mode 100644
+index 00000000000..6c7b34d9804
+--- /dev/null
++++ b/src/com/android/settings/oxygenrr/OxygenRRSettingsFragment.kt
+@@ -0,0 +1,373 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.settings.oxygenrr
++
++import android.app.settings.SettingsEnums
++import android.content.Context
++import android.content.Intent
++import android.net.wifi.WifiManager
++import android.os.Bundle
++import android.os.IPowerManager
++import android.os.PowerManager
++import android.os.ServiceManager
++import android.os.UserHandle
++import android.provider.Settings
++import android.util.Log
++import android.widget.Toast
++import androidx.preference.ListPreference
++import androidx.preference.Preference
++import androidx.preference.SwitchPreferenceCompat
++import com.android.settings.R
++import com.android.settings.SettingsPreferenceFragment
++import lineageos.providers.LineageSettings
++
++/**
++ * Native OxygenRR Settings page integrated directly into AOSP / LineageOS Settings.
++ * Zero extra APK, zero background service, zero idle RAM overhead.
++ */
++class OxygenRRSettingsFragment : SettingsPreferenceFragment() {
++
++    private var powerModePref: ListPreference? = null
++    private var brightnessPosPref: ListPreference? = null
++    private var lockscreenWattPref: SwitchPreferenceCompat? = null
++    private var recentsTelemetryPref: SwitchPreferenceCompat? = null
++    private var bleScanPref: SwitchPreferenceCompat? = null
++    private var wifiScanPref: SwitchPreferenceCompat? = null
++    private var kernelSuPref: Preference? = null
++    private var cameraPref: Preference? = null
++
++    override fun getPreferenceScreenResId(): Int = R.xml.oxygenrr_settings
++
++    override fun getMetricsCategory(): Int = SettingsEnums.PAGE_UNKNOWN
++
++    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
++        super.onCreatePreferences(savedInstanceState, rootKey)
++
++        powerModePref = findPreference<ListPreference>(KEY_POWER_MODE)?.apply {
++            setOnPreferenceChangeListener { _, newValue ->
++                val mode = newValue as? String ?: return@setOnPreferenceChangeListener false
++                applyPowerMode(mode)
++            }
++        }
++
++        brightnessPosPref = findPreference<ListPreference>(KEY_QS_BRIGHTNESS_POS)?.apply {
++            setOnPreferenceChangeListener { _, newValue ->
++                val choice = newValue as? String ?: return@setOnPreferenceChangeListener false
++                applyBrightnessSliderPosition(choice)
++            }
++        }
++
++        lockscreenWattPref = findPreference<SwitchPreferenceCompat>(KEY_LOCKSCREEN_WATT)?.apply {
++            setOnPreferenceChangeListener { _, newValue ->
++                val enabled = newValue as? Boolean ?: return@setOnPreferenceChangeListener false
++                val ctx = context ?: return@setOnPreferenceChangeListener false
++                Settings.Secure.putInt(
++                    ctx.contentResolver,
++                    SETTING_LOCKSCREEN_WATT,
++                    if (enabled) 1 else 0,
++                )
++                true
++            }
++        }
++
++        recentsTelemetryPref =
++            findPreference<SwitchPreferenceCompat>(KEY_RECENTS_TELEMETRY)?.apply {
++                setOnPreferenceChangeListener { _, newValue ->
++                    val enabled = newValue as? Boolean ?: return@setOnPreferenceChangeListener false
++                    val ctx = context ?: return@setOnPreferenceChangeListener false
++                    Settings.Secure.putInt(
++                        ctx.contentResolver,
++                        SETTING_RECENTS_TELEMETRY,
++                        if (enabled) 1 else 0,
++                    )
++                    true
++                }
++            }
++
++        bleScanPref = findPreference<SwitchPreferenceCompat>(KEY_BLE_SCAN)?.apply {
++            setOnPreferenceChangeListener { _, newValue ->
++                val enabled = newValue as? Boolean ?: return@setOnPreferenceChangeListener false
++                val ctx = context ?: return@setOnPreferenceChangeListener false
++                Settings.Global.putInt(
++                    ctx.contentResolver,
++                    Settings.Global.BLE_SCAN_ALWAYS_AVAILABLE,
++                    if (enabled) 1 else 0,
++                )
++                true
++            }
++        }
++
++        wifiScanPref = findPreference<SwitchPreferenceCompat>(KEY_WIFI_SCAN)?.apply {
++            setOnPreferenceChangeListener { _, newValue ->
++                val enabled = newValue as? Boolean ?: return@setOnPreferenceChangeListener false
++                val ctx = context ?: return@setOnPreferenceChangeListener false
++                @Suppress("DEPRECATION")
++                runCatching {
++                    ctx.getSystemService(WifiManager::class.java)?.setScanAlwaysAvailable(enabled)
++                }
++                Settings.Global.putInt(
++                    ctx.contentResolver,
++                    SETTING_WIFI_SCAN_ALWAYS_AVAILABLE,
++                    if (enabled) 1 else 0,
++                )
++                true
++            }
++        }
++
++        kernelSuPref = findPreference(KEY_KERNELSU)
++        cameraPref = findPreference(KEY_CAMERA)
++    }
++
++    override fun onResume() {
++        super.onResume()
++        activity?.setTitle(R.string.oxygenrr_settings_title)
++        refreshState()
++    }
++
++    private fun refreshState() {
++        val ctx = context ?: return
++        val cr = ctx.contentResolver
++
++        powerModePref?.value = readCurrentPowerMode(ctx)
++        brightnessPosPref?.value = readBrightnessSliderPosition(ctx)
++
++        lockscreenWattPref?.isChecked =
++            Settings.Secure.getInt(cr, SETTING_LOCKSCREEN_WATT, 1) == 1
++        recentsTelemetryPref?.isChecked =
++            Settings.Secure.getInt(cr, SETTING_RECENTS_TELEMETRY, 1) == 1
++
++        bleScanPref?.isChecked =
++            Settings.Global.getInt(cr, Settings.Global.BLE_SCAN_ALWAYS_AVAILABLE, 0) == 1
++        wifiScanPref?.isChecked =
++            Settings.Global.getInt(cr, SETTING_WIFI_SCAN_ALWAYS_AVAILABLE, 0) == 1
++
++        updateAppLauncherPreference(
++            pref = kernelSuPref,
++            packageName = PKG_KERNELSU,
++            installedSummaryRes = R.string.oxygenrr_kernelsu_summary_installed,
++            notInstalledSummaryRes = R.string.oxygenrr_kernelsu_summary_not_installed,
++        )
++
++        updateAppLauncherPreference(
++            pref = cameraPref,
++            packageName = PKG_PHOTONCAMERA,
++            installedSummaryRes = R.string.oxygenrr_camera_summary_installed,
++            notInstalledSummaryRes = R.string.oxygenrr_camera_summary_not_installed,
++        )
++    }
++
++    private fun readCurrentPowerMode(ctx: Context): String {
++        val pm = ctx.getSystemService(PowerManager::class.java)
++        if (pm?.isPowerSaveMode == true) {
++            return MODE_ULTRA
++        }
++        val perfEnabled =
++            runCatching {
++                Settings.Global.getInt(ctx.contentResolver, SETTING_PERF_MODE, 0) == 1
++            }.getOrDefault(false)
++        return if (perfEnabled) MODE_PERFORMANCE else MODE_NORMAL
++    }
++
++    /**
++     * Coordinates the 3-tier OxygenRR hardware power profiles identically to SystemUI's
++     * OxygenPowerModeController, strictly enforcing mutual exclusion between
++     * Mode.FIXED_PERFORMANCE (3) and PowerManager battery saver (LOW_POWER).
++     */
++    private fun applyPowerMode(mode: String): Boolean {
++        val ctx = context ?: return false
++        val cr = ctx.contentResolver
++        val pm = ctx.getSystemService(PowerManager::class.java)
++
++        return when (mode) {
++            MODE_NORMAL -> {
++                Settings.Global.putInt(cr, SETTING_PERF_MODE, 0)
++                setFixedPerformanceMode(false)
++                if (pm?.isPowerSaveMode == true) {
++                    pm.setPowerSaveModeEnabled(false)
++                }
++                true
++            }
++            MODE_PERFORMANCE -> {
++                if (pm?.isPowerSaveMode == true) {
++                    pm.setPowerSaveModeEnabled(false)
++                }
++                Settings.Global.putInt(cr, SETTING_PERF_MODE, 1)
++                setFixedPerformanceMode(true)
++                true
++            }
++            MODE_ULTRA -> {
++                Settings.Global.putInt(cr, SETTING_PERF_MODE, 0)
++                setFixedPerformanceMode(false)
++                val enabled = pm?.setPowerSaveModeEnabled(true) == true
++                if (!enabled) {
++                    Toast.makeText(
++                        ctx,
++                        R.string.oxygenrr_power_mode_plugged_in_toast,
++                        Toast.LENGTH_SHORT,
++                    ).show()
++                    powerModePref?.value = readCurrentPowerMode(ctx)
++                    return false
++                }
++                true
++            }
++            else -> false
++        }
++    }
++
++    private fun setFixedPerformanceMode(enabled: Boolean) {
++        runCatching {
++            val service = IPowerManager.Stub.asInterface(
++                ServiceManager.getService(Context.POWER_SERVICE)
++            )
++            service?.setPowerMode(MODE_FIXED_PERFORMANCE, enabled)
++        }.onFailure { e ->
++            Log.w(TAG, "Failed to set FIXED_PERFORMANCE=$enabled", e)
++        }
++    }
++
++    /**
++     * Maps the 3-option Brightness Slider Position list onto the exact LineageSettings.Secure
++     * keys observed by SystemUI's QSFragmentCompose.kt:
++     *  - "2" (Hidden): QS_SHOW_BRIGHTNESS_SLIDER = 0
++     *  - "0" (Top):    QS_BRIGHTNESS_SLIDER_POSITION = 0, QS_SHOW_BRIGHTNESS_SLIDER != 0
++     *  - "1" (Bottom): QS_BRIGHTNESS_SLIDER_POSITION = 1, QS_SHOW_BRIGHTNESS_SLIDER != 0
++     */
++    private fun readBrightnessSliderPosition(ctx: Context): String {
++        val cr = ctx.contentResolver
++        val showSlider =
++            runCatching {
++                LineageSettings.Secure.getIntForUser(
++                    cr,
++                    LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER,
++                    1,
++                    UserHandle.USER_CURRENT,
++                )
++            }.getOrDefault(1)
++
++        if (showSlider == 0) {
++            return BRIGHTNESS_HIDDEN
++        }
++
++        val position =
++            runCatching {
++                LineageSettings.Secure.getIntForUser(
++                    cr,
++                    LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION,
++                    1,
++                    UserHandle.USER_CURRENT,
++                )
++            }.getOrDefault(1)
++
++        return if (position == 0) BRIGHTNESS_TOP else BRIGHTNESS_BOTTOM
++    }
++
++    private fun applyBrightnessSliderPosition(choice: String): Boolean {
++        val ctx = context ?: return false
++        val cr = ctx.contentResolver
++        return runCatching {
++            when (choice) {
++                BRIGHTNESS_HIDDEN -> {
++                    LineageSettings.Secure.putIntForUser(
++                        cr,
++                        LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER,
++                        0,
++                        UserHandle.USER_CURRENT,
++                    )
++                }
++                BRIGHTNESS_TOP, BRIGHTNESS_BOTTOM -> {
++                    val posValue = if (choice == BRIGHTNESS_TOP) 0 else 1
++                    LineageSettings.Secure.putIntForUser(
++                        cr,
++                        LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION,
++                        posValue,
++                        UserHandle.USER_CURRENT,
++                    )
++                    val currentShow = LineageSettings.Secure.getIntForUser(
++                        cr,
++                        LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER,
++                        1,
++                        UserHandle.USER_CURRENT,
++                    )
++                    if (currentShow == 0) {
++                        LineageSettings.Secure.putIntForUser(
++                            cr,
++                            LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER,
++                            1,
++                            UserHandle.USER_CURRENT,
++                        )
++                    }
++                }
++            }
++            true
++        }.onFailure { e ->
++            Log.w(TAG, "Failed to update brightness slider position=$choice", e)
++        }.getOrDefault(false)
++    }
++
++    private fun updateAppLauncherPreference(
++        pref: Preference?,
++        packageName: String,
++        installedSummaryRes: Int,
++        notInstalledSummaryRes: Int,
++    ) {
++        val preference = pref ?: return
++        val ctx = context ?: return
++        val pm = ctx.packageManager
++        val launchIntent = pm.getLaunchIntentForPackage(packageName)
++
++        if (launchIntent != null) {
++            preference.setSummary(installedSummaryRes)
++            preference.isEnabled = true
++            preference.isSelectable = true
++            preference.setOnPreferenceClickListener {
++                runCatching {
++                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++                    startActivity(launchIntent)
++                }.onFailure { e ->
++                    Log.w(TAG, "Failed to launch $packageName", e)
++                }
++                true
++            }
++        } else {
++            preference.setSummary(notInstalledSummaryRes)
++            preference.isEnabled = false
++            preference.isSelectable = false
++            preference.onPreferenceClickListener = null
++        }
++    }
++
++    companion object {
++        private const val TAG = "OxygenRRSettings"
++
++        // Matches android.hardware.power.Mode.FIXED_PERFORMANCE and OxygenPowerModeController
++        private const val MODE_FIXED_PERFORMANCE = 3
++        private const val SETTING_PERF_MODE = "oxygen_perf_mode"
++
++        private const val MODE_NORMAL = "normal"
++        private const val MODE_PERFORMANCE = "performance"
++        private const val MODE_ULTRA = "ultra"
++
++        private const val BRIGHTNESS_BOTTOM = "1"
++        private const val BRIGHTNESS_TOP = "0"
++        private const val BRIGHTNESS_HIDDEN = "2"
++
++        private const val SETTING_LOCKSCREEN_WATT = "oxygenrr_lockscreen_watt"
++        private const val SETTING_RECENTS_TELEMETRY = "oxygenrr_recents_telemetry"
++        private const val SETTING_WIFI_SCAN_ALWAYS_AVAILABLE = "wifi_scan_always_enabled"
++
++        private const val KEY_POWER_MODE = "oxygenrr_power_mode"
++        private const val KEY_QS_BRIGHTNESS_POS = "oxygenrr_qs_brightness_pos"
++        private const val KEY_LOCKSCREEN_WATT = "oxygenrr_lockscreen_watt"
++        private const val KEY_RECENTS_TELEMETRY = "oxygenrr_recents_telemetry"
++        private const val KEY_BLE_SCAN = "oxygenrr_ble_scan"
++        private const val KEY_WIFI_SCAN = "oxygenrr_wifi_scan"
++        private const val KEY_KERNELSU = "oxygenrr_kernelsu"
++        private const val KEY_CAMERA = "oxygenrr_camera"
++
++        private const val PKG_KERNELSU = "me.weishu.kernelsu"
++        private const val PKG_PHOTONCAMERA = "com.particlesdevs.photoncamera.app"
++        private const val PKG_PHOTONCAMERA_ALT = "com.particlesdevs.photoncamera"
++    }
++}

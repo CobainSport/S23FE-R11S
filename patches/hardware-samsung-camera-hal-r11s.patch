@@ -1,0 +1,251 @@
+diff --git a/aidl/camera/device/CameraDevice.cpp b/aidl/camera/device/CameraDevice.cpp
+index b8764a6..24c08a1 100644
+--- a/aidl/camera/device/CameraDevice.cpp
++++ b/aidl/camera/device/CameraDevice.cpp
+@@ -66,8 +66,8 @@ ndk::ScopedAStatus CameraDevice::getCameraCharacteristics(CameraMetadata* _aidl_
+         struct camera_info info;
+         int ret = mModule->getCameraInfo(mCameraIdInt, &info);
+         if (ret == OK && info.static_camera_characteristics != NULL) {
+-            common::helper::CameraMetadata metadata =
+-                    (camera_metadata_t*)info.static_camera_characteristics;
++            common::helper::CameraMetadata metadata;
++            metadata = info.static_camera_characteristics;
+             camera_metadata_entry_t entry = metadata.find(ANDROID_FLASH_INFO_AVAILABLE);
+             if (entry.count > 0 && *entry.data.u8 != 0 &&
+                 mModule->isSetTorchModeStrengthSupported()) {
+@@ -79,7 +79,9 @@ ndk::ScopedAStatus CameraDevice::getCameraCharacteristics(CameraMetadata* _aidl_
+                 metadata.update(ANDROID_FLASH_INFO_STRENGTH_MAXIMUM_LEVEL, &torchStrengthLevels, 1);
+             }
+ 
+-            convertToAidl(metadata.release(), _aidl_return);
++            const camera_metadata_t* locked = metadata.getAndLock();
++            convertToAidl(locked, _aidl_return);
++            metadata.unlock(locked);
+         } else {
+             ALOGE("%s: get camera info failed!", __FUNCTION__);
+             status = Status::INTERNAL_ERROR;
+@@ -224,7 +226,7 @@ ndk::ScopedAStatus CameraDevice::isStreamCombinationSupported(const StreamConfig
+         camera_stream_combination_t streamComb{};
+         streamComb.operation_mode = static_cast<uint32_t>(in_streams.operationMode);
+         streamComb.num_streams = in_streams.streams.size();
+-        camera_stream_t* streamBuffer = new camera_stream_t[streamComb.num_streams];
++        camera_stream_t* streamBuffer = new camera_stream_t[streamComb.num_streams]();
+ 
+         size_t i = 0;
+         for (const auto& it : in_streams.streams) {
+diff --git a/aidl/camera/device/CameraDeviceSession.cpp b/aidl/camera/device/CameraDeviceSession.cpp
+index a2dfa45..964786b 100644
+--- a/aidl/camera/device/CameraDeviceSession.cpp
++++ b/aidl/camera/device/CameraDeviceSession.cpp
+@@ -332,14 +332,33 @@ Status CameraDeviceSession::importRequestImpl(const CaptureRequest& request,
+     allFences.resize(numBufs);
+     std::vector<int32_t> streamIds(numBufs);
+ 
++    std::vector<native_handle_t*> tempHandles;
++    tempHandles.reserve(numBufs * 2);
++    auto freeTempHandles = [&tempHandles]() {
++        for (native_handle_t* h : tempHandles) {
++            if (h != nullptr) {
++                native_handle_delete(h);
++            }
++        }
++        tempHandles.clear();
++    };
++
+     for (size_t i = 0; i < numOutputBufs; i++) {
+-        allBufs[i] = ::android::makeFromAidl(request.outputBuffers[i].buffer);
++        native_handle_t* h = ::android::isAidlNativeHandleEmpty(request.outputBuffers[i].buffer)
++                                     ? nullptr
++                                     : ::android::makeFromAidl(request.outputBuffers[i].buffer);
++        tempHandles.push_back(h);
++        allBufs[i] = h;
+         allBufIds[i] = request.outputBuffers[i].bufferId;
+         allBufPtrs[i] = &allBufs[i];
+         streamIds[i] = request.outputBuffers[i].streamId;
+     }
+     if (hasInputBuf) {
+-        allBufs[numOutputBufs] = ::android::makeFromAidl(request.inputBuffer.buffer);
++        native_handle_t* h = ::android::isAidlNativeHandleEmpty(request.inputBuffer.buffer)
++                                     ? nullptr
++                                     : ::android::makeFromAidl(request.inputBuffer.buffer);
++        tempHandles.push_back(h);
++        allBufs[numOutputBufs] = h;
+         allBufIds[numOutputBufs] = request.inputBuffer.bufferId;
+         allBufPtrs[numOutputBufs] = &allBufs[numOutputBufs];
+         streamIds[numOutputBufs] = request.inputBuffer.streamId;
+@@ -352,29 +371,41 @@ Status CameraDeviceSession::importRequestImpl(const CaptureRequest& request,
+                                  (hasInputBuf && i == numOutputBufs) ? false : allowEmptyBuf);
+         if (st != Status::OK) {
+             // Detailed error logs printed in importBuffer
++            freeTempHandles();
+             return st;
+         }
+     }
+ 
+     // All buffers are imported. Now validate output buffer acquire fences
+     for (size_t i = 0; i < numOutputBufs; i++) {
+-        if (!sHandleImporter.importFence(
+-                    ::android::makeFromAidl(request.outputBuffers[i].acquireFence), allFences[i])) {
++        native_handle_t* fenceHandle =
++                ::android::isAidlNativeHandleEmpty(request.outputBuffers[i].acquireFence)
++                        ? nullptr
++                        : ::android::makeFromAidl(request.outputBuffers[i].acquireFence);
++        tempHandles.push_back(fenceHandle);
++        if (!sHandleImporter.importFence(fenceHandle, allFences[i])) {
+             ALOGE("%s: output buffer %zu acquire fence is invalid", __FUNCTION__, i);
+             cleanupInflightFences(allFences, i);
++            freeTempHandles();
+             return Status::INTERNAL_ERROR;
+         }
+     }
+ 
+     // Validate input buffer acquire fences
+     if (hasInputBuf) {
+-        if (!sHandleImporter.importFence(::android::makeFromAidl(request.inputBuffer.acquireFence),
+-                                         allFences[numOutputBufs])) {
++        native_handle_t* fenceHandle =
++                ::android::isAidlNativeHandleEmpty(request.inputBuffer.acquireFence)
++                        ? nullptr
++                        : ::android::makeFromAidl(request.inputBuffer.acquireFence);
++        tempHandles.push_back(fenceHandle);
++        if (!sHandleImporter.importFence(fenceHandle, allFences[numOutputBufs])) {
+             ALOGE("%s: input buffer acquire fence is invalid", __FUNCTION__);
+             cleanupInflightFences(allFences, numOutputBufs);
++            freeTempHandles();
+             return Status::INTERNAL_ERROR;
+         }
+     }
++    freeTempHandles();
+     return Status::OK;
+ }
+ 
+@@ -489,45 +520,23 @@ void CameraDeviceSession::ResultBatcher::sendBatchShutterCbsLocked(
+ 
+ void CameraDeviceSession::ResultBatcher::freeReleaseFences(std::vector<CaptureResult>& results) {
+     for (auto& result : results) {
+-        if (::android::makeFromAidl(result.inputBuffer.releaseFence) != nullptr) {
+-            native_handle_t* handle = const_cast<native_handle_t*>(
+-                    ::android::makeFromAidl(result.inputBuffer.releaseFence));
+-            native_handle_close(handle);
+-            native_handle_delete(handle);
+-        }
++        result.inputBuffer.releaseFence.fds.clear();
++        result.inputBuffer.releaseFence.ints.clear();
+         for (auto& buf : result.outputBuffers) {
+-            if (::android::makeFromAidl(buf.releaseFence) != nullptr) {
+-                native_handle_t* handle =
+-                        const_cast<native_handle_t*>(::android::makeFromAidl(buf.releaseFence));
+-                native_handle_close(handle);
+-                native_handle_delete(handle);
+-            }
++            buf.releaseFence.fds.clear();
++            buf.releaseFence.ints.clear();
+         }
+     }
+     return;
+ }
+ 
+ void CameraDeviceSession::ResultBatcher::moveStreamBuffer(StreamBuffer&& src, StreamBuffer& dst) {
+-    // Only dealing with releaseFence here. Assume buffer/acquireFence are null
+-    const native_handle_t* handle = ::android::makeFromAidl(src.releaseFence);
+-    src.releaseFence = makeToAidlIfNotNull(nullptr);
+     dst = std::move(src);
+-    dst.releaseFence = makeToAidlIfNotNull(handle);
+-    if (handle != ::android::makeFromAidl(dst.releaseFence)) {
+-        ALOGE("%s: native handle cloned!", __FUNCTION__);
+-    }
+ }
+ 
+ void CameraDeviceSession::ResultBatcher::pushStreamBuffer(StreamBuffer&& src,
+                                                           std::vector<StreamBuffer>& dst) {
+-    // Only dealing with releaseFence here. Assume buffer/acquireFence are null
+-    const native_handle_t* handle = ::android::makeFromAidl(src.releaseFence);
+-    src.releaseFence = makeToAidlIfNotNull(nullptr);
+     dst.push_back(std::move(src));
+-    dst.back().releaseFence = makeToAidlIfNotNull(handle);
+-    if (handle != ::android::makeFromAidl(dst.back().releaseFence)) {
+-        ALOGE("%s: native handle cloned!", __FUNCTION__);
+-    }
+ }
+ 
+ void CameraDeviceSession::ResultBatcher::sendBatchBuffersLocked(
+@@ -964,11 +973,10 @@ bool CameraDeviceSession::preProcessConfigurationLocked(
+         int id = requestedConfiguration.streams[i].id;
+ 
+         if (mStreamMap.count(id) == 0) {
+-            Camera3Stream stream;
++            Camera3Stream stream{};
+             convertFromAidl(requestedConfiguration.streams[i], &stream);
+             mStreamMap[id] = stream;
+             mPhysicalCameraIdMap[id] = requestedConfiguration.streams[i].physicalCameraId;
+-            mStreamMap[id].data_space = mStreamMap[id].data_space;
+             mCirculatingBuffers.emplace(stream.mId, CirculatingBuffers{});
+         } else {
+             // width/height/format must not change, but usage/rotation might need to change.
+@@ -984,7 +992,9 @@ bool CameraDeviceSession::preProcessConfigurationLocked(
+             mStreamMap[id].data_space =
+                     (android_dataspace_t)requestedConfiguration.streams[i].dataSpace;
+             mStreamMap[id].rotation = (int)requestedConfiguration.streams[i].rotation;
+-            mStreamMap[id].usage = (uint32_t)requestedConfiguration.streams[i].usage;
++            mStreamMap[id].usage =
++                    static_cast<decltype(mStreamMap[id].usage)>(requestedConfiguration.streams[i].usage);
++            memset(mStreamMap[id].reserved, 0, sizeof(mStreamMap[id].reserved));
+         }
+         // It is possible for the entry in 'mStreamMap' to get initialized by an older
+         // HIDL API. Make sure that the physical id is always initialized when using
+@@ -1502,6 +1512,7 @@ status_t CameraDeviceSession::constructCaptureResult(CaptureResult& result,
+             native_handle_t* handle = native_handle_create(/*numFds*/ 1, /*numInts*/ 0);
+             handle->data[0] = hal_result->input_buffer->release_fence;
+             result.inputBuffer.releaseFence = makeToAidlIfNotNull(handle);
++            native_handle_delete(handle);
+         } else {
+             result.inputBuffer.releaseFence = makeToAidlIfNotNull(nullptr);
+         }
+@@ -1527,6 +1538,7 @@ status_t CameraDeviceSession::constructCaptureResult(CaptureResult& result,
+             native_handle_t* handle = native_handle_create(/*numFds*/ 1, /*numInts*/ 0);
+             handle->data[0] = hal_result->output_buffers[i].release_fence;
+             result.outputBuffers[i].releaseFence = makeToAidlIfNotNull(handle);
++            native_handle_delete(handle);
+         } else {
+             result.outputBuffers[i].releaseFence = makeToAidlIfNotNull(nullptr);
+         }
+diff --git a/aidl/camera/device/convert.cpp b/aidl/camera/device/convert.cpp
+index ae8eb87..dd6ff91 100644
+--- a/aidl/camera/device/convert.cpp
++++ b/aidl/camera/device/convert.cpp
+@@ -101,12 +101,14 @@ void convertFromAidl(const Stream& src, Camera3Stream* dst) {
+     dst->format = (int)src.format;
+     dst->data_space = (android_dataspace_t)src.dataSpace;
+     dst->rotation = (int)src.rotation;
+-    dst->usage = (uint32_t)src.usage;
++    dst->usage = static_cast<decltype(dst->usage)>(src.usage);
+     // Fields to be filled by HAL (max_buffers, priv) are initialized to 0
+     dst->max_buffers = 0;
+     dst->priv = 0;
+     // Initialize physical_camera_id
+     dst->physical_camera_id = nullptr;
++    // Samsung camera HAL reads reserved[0..5] as vendor stream_option/timestamp/fps
++    memset(dst->reserved, 0, sizeof(dst->reserved));
+ }
+ 
+ void convertFromAidl(buffer_handle_t* bufPtr, BufferStatus status, camera3_stream_t* stream,
+diff --git a/aidl/camera/provider/service.cpp b/aidl/camera/provider/service.cpp
+index 6546802..21c988a 100644
+--- a/aidl/camera/provider/service.cpp
++++ b/aidl/camera/provider/service.cpp
+@@ -23,6 +23,7 @@
+ #include <android/binder_manager.h>
+ #include <android/binder_process.h>
+ #include <log/log.h>
++#include <signal.h>
+ 
+ using ::android::hardware::camera::provider::implementation::CameraProvider;
+ 
+@@ -32,6 +33,7 @@ const int HWBINDER_THREAD_COUNT = 6;
+ }  // namespace
+ 
+ int main() {
++    signal(SIGPIPE, SIG_IGN);
+     ALOGI("CameraProvider: samsung service is starting.");
+ 
+     ABinderProcess_setThreadPoolMaxThreadCount(HWBINDER_THREAD_COUNT);
