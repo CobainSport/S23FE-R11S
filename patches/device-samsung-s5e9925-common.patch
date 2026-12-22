@@ -345,6 +345,54 @@ index 25e1bf9..b6cfe03 100644
 -vendor/etc/wifi/wpa_supplicant_overlay.conf
 +vendor/etc/wifi/p2p_supplicant_overlay.conf|2e22ebbbfc91fbc89a7e15920e4a5fa0481a9f64
 +vendor/etc/wifi/wpa_supplicant_overlay.conf|21abad2deb45d853436f6ba5c53ddb4ca4fc5d95
+diff --git a/rro_overlays/CarrierSettingsOverlayCommon/Android.bp b/rro_overlays/CarrierSettingsOverlayCommon/Android.bp
+new file mode 100644
+index 0000000..3364942
+--- /dev/null
++++ b/rro_overlays/CarrierSettingsOverlayCommon/Android.bp
+@@ -0,0 +1,9 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "CarrierSettingsOverlayCommon",
++    vendor: true,
++}
+diff --git a/rro_overlays/CarrierSettingsOverlayCommon/AndroidManifest.xml b/rro_overlays/CarrierSettingsOverlayCommon/AndroidManifest.xml
+new file mode 100644
+index 0000000..0a2e64c
+--- /dev/null
++++ b/rro_overlays/CarrierSettingsOverlayCommon/AndroidManifest.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++          package="com.android.carriersettings.overlay.common">
++    <overlay android:targetPackage="com.android.carriersettings"
++             android:targetName="CarrierSettingsConfig"
++             android:isStatic="true"
++             android:priority="100" />
++</manifest>
+diff --git a/rro_overlays/CarrierSettingsOverlayCommon/res/xml/carrier_config_override.xml b/rro_overlays/CarrierSettingsOverlayCommon/res/xml/carrier_config_override.xml
+new file mode 100644
+index 0000000..af7f17a
+--- /dev/null
++++ b/rro_overlays/CarrierSettingsOverlayCommon/res/xml/carrier_config_override.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<carrier_config>
++    <!-- libsec-ril may advertise stale QoS TFTs after IMS PDN re-setup; avoid 8s 145 drops -->
++    <int name="imsvoice.dedicated_bearer_wait_timer_millis_int" value="-1" />
++</carrier_config>
 diff --git a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml b/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
 index 7d01864..f8fbecb 100644
 --- a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
@@ -373,6 +421,126 @@ index 7d01864..f8fbecb 100644
 +    <!-- OxygenRR Sharp Rounded-Square Adaptive Icon Shape -->
 +    <string name="config_icon_mask" translatable="false">"M 50 0 L 82 0 A 18 18 0 0 1 100 18 L 100 82 A 18 18 0 0 1 82 100 L 18 100 A 18 18 0 0 1 0 82 L 0 18 A 18 18 0 0 1 18 0 L 50 0 Z"</string>
  </resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml b/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml
+new file mode 100644
+index 0000000..df1a4cd
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml
+@@ -0,0 +1,51 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- OxygenRR Stealth Carbon Settings Homepage Icons: Pitch Obsidian tiles + Pure White / OnePlus Red glyphs -->
++    <color name="homepage_generic_icon_background">#141414</color>
++
++    <color name="homepage_blue_variant_bg">#141414</color>
++    <color name="homepage_blue_bg">#141414</color>
++    <color name="homepage_pink_bg">#141414</color>
++    <color name="homepage_orange_bg">#141414</color>
++    <color name="homepage_yellow_bg">#141414</color>
++    <color name="homepage_green_bg">#141414</color>
++    <color name="homepage_grey_bg">#141414</color>
++    <color name="homepage_cyan_bg">#141414</color>
++    <color name="homepage_red_bg">#EB0028</color>
++    <color name="homepage_purple_bg">#141414</color>
++
++    <!-- Eliminate Google rainbow icon foreground tints -> crisp #F2F2F2 pure white + selective #EB0028 highlights -->
++    <color name="homepage_blue_variant_fg">#F2F2F2</color>
++    <color name="homepage_blue_fg">#F2F2F2</color>
++    <color name="homepage_pink_fg">#F2F2F2</color>
++    <color name="homepage_orange_fg">#F2F2F2</color>
++    <color name="homepage_yellow_fg">#F2F2F2</color>
++    <color name="homepage_green_fg">#EB0028</color>
++    <color name="homepage_grey_fg">#F2F2F2</color>
++    <color name="homepage_cyan_fg">#F2F2F2</color>
++    <color name="homepage_red_fg">#FFFFFF</color>
++    <color name="homepage_purple_fg">#F2F2F2</color>
++
++    <color name="homepage_battery_foreground">#EB0028</color>
++    <color name="homepage_system_foreground">#EB0028</color>
++
++    <color name="contextual_card_background">#0D0D0D</color>
++    <color name="notification_importance_button_unselected">#2A2A2A</color>
++
++    <!-- Biometric / UDFPS / Fingerprint OnePlus Red accents -->
++    <color name="biometric_enroll_intro_color_bar">#EB0028</color>
++    <color name="biometric_enroll_intro_color_icon">#EB0028</color>
++    <color name="biometric_enroll_intro_color_outline">#333333</color>
++    <color name="fingerprint_enrollment_finish_color_outline">#EB0028</color>
++    <color name="fingerprint_enrollment_fp_captured_color">#EB0028</color>
++    <color name="fingerprint_enrollment_progress_bar_bg_color">#222222</color>
++    <color name="fingerprint_enrollment_progress_bar_fill_color">#EB0028</color>
++    <color name="udfps_enroll_icon">#EB0028</color>
++    <color name="udfps_enroll_progress">#EB0028</color>
++    <color name="udfps_enroll_progress_help">#80EB0028</color>
++    <color name="udfps_moving_target_fill">#262626</color>
++</resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml b/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml
+new file mode 100644
+index 0000000..211d326
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Override SettingsLib values-v36/dimens.xml (20dp -> 8dp) on Android 17 -->
++    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
++</resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml b/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml
+new file mode 100644
+index 0000000..d2e80d5
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- OxygenRR sharp architectural corners across Settings cards and search bar -->
++    <dimen name="search_bar_corner_radius">10dp</dimen>
++    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_medium">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_large1">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_large2">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_large3">10dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge1">10dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge2">10dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge3">10dp</dimen>
++</resources>
+diff --git a/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml b/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml
+new file mode 100644
+index 0000000..c8ab8af
+--- /dev/null
++++ b/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- OxygenRR sharp classic geometry & compact QS -->
++    <dimen name="overlay_shade_panel_shape_radius">10dp</dimen>
++    <dimen name="common_tile_default_active_icon_corner_radius">6dp</dimen>
++    <dimen name="common_tile_default_active_tile_corner_radius">8dp</dimen>
++    <dimen name="common_tile_default_inactive_icon_corner_radius">8dp</dimen>
++    <dimen name="common_tile_default_inactive_tile_corner_radius">8dp</dimen>
++    <dimen name="common_tile_default_tile_height">62dp</dimen>
++    <dimen name="overlay_qs_layout_brightness_track_height">28dp</dimen>
++    <dimen name="overlay_qs_layout_brightness_rounded_corner">6dp</dimen>
++    <dimen name="qs_corner_radius">8dp</dimen>
++    <dimen name="notification_corner_radius">8dp</dimen>
++    <dimen name="qs_tile_margin_horizontal">6dp</dimen>
++</resources>
 diff --git a/sepolicy/vendor/audioserver.te b/sepolicy/vendor/audioserver.te
 index 3733629..30caa9c 100644
 --- a/sepolicy/vendor/audioserver.te
@@ -410,6 +578,22 @@ index 50d1fbd..99753a3 100644
  get_prop(hal_camera_default, exported_camera_prop)
  set_prop(hal_camera_default, vendor_camera_prop)
  
+diff --git a/sepolicy/vendor/recovery.te b/sepolicy/vendor/recovery.te
+new file mode 100644
+index 0000000..7d07389
+--- /dev/null
++++ b/sepolicy/vendor/recovery.te
+@@ -0,0 +1,10 @@
++recovery_only(`
++# recovery is only permissive on userdebug/eng builds. minui draws through the
++# DRM nodes, so on user builds the UI never comes up without these rules.
++allow recovery gpu_device:dir r_dir_perms;
++allow recovery gpu_device:chr_file rw_file_perms;
++
++# Panel brightness
++r_dir_file(recovery, sysfs_backlight_writable)
++allow recovery sysfs_backlight_writable:file rw_file_perms;
++')
 diff --git a/shims/libhypervintf/libhypervintf.cpp b/shims/libhypervintf/libhypervintf.cpp
 index 4736521..c4ba8c3 100644
 --- a/shims/libhypervintf/libhypervintf.cpp

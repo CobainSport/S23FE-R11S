@@ -1,0 +1,14 @@
+diff --git a/common/private/recovery.te b/common/private/recovery.te
+index d0cbebb..abde9c3 100644
+--- a/common/private/recovery.te
++++ b/common/private/recovery.te
+@@ -1,7 +1,7 @@
+ recovery_only(`
+-userdebug_or_eng(`
++# OxygenRR: also permissive on user builds. Only affects the recovery image. Installing
++# add-on packages needs relabelto on system files, which neverallow forbids granting.
+ permissive recovery;
+-')
+ 
+ # Custom version
+ get_prop(recovery, custom_version_prop)

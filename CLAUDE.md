@@ -13,19 +13,24 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
 - Teknik yolu Claude'a bırakıyor ("sen nasıl öngörürsen"): hedef verimli, hızlı, sağlam cihaz. Yol önerip
   gerekçesiyle ilerle; cihaza yazma öncesi onay kuralı yine geçerli.
 - Root'u (Magisk) yalnızca One UI sistem paketlerini düzeltebilmek için kullanıyordu. OxygenRR'de kaynak kendisinde:
-  kalıcı değişiklik ROM'a derlenir, deneme ayarları userdebug `adb root` ile yapılır; Magisk gerekmez.
+  kalıcı değişiklik ROM'a derlenir; Magisk gerekmez. `user` derlemede `adb root` çalışmaz.
 - **Knox umurunda değil**: eFuse (warranty bit) zaten atmış. Samsung Pay/Knox kaybı karar kriteri değil.
 - Bu repoyu kendisi istedi; Linux'ta klasörü açınca sohbeti buradan devralabilmek için.
 
 ## Cihaz
 
 - Galaxy S23 FE, SM-S711B, kod adı `r11s`, Exynos 2200 (`s5e9925`), 8 GB RAM, 4500 mAh, Wi-Fi çipi QCA6490 (PCIe).
-- **Şu anki ROM: OxygenRR OS v2.0 (Build #8)** (LineageOS 24.0, `CP2A.260605.016`, userdebug, kernel `5.10.260` + **KernelSU v3.3.2 (`32767`)** dahili, SELinux `Enforcing`).
+- **Şu anki ROM: OxygenRR `user` + `release-keys`** (LineageOS 24.0, `lineage-24.0-20261222`, 22 Ara 2026, kernel `5.10.260`,
+  SELinux `Enforcing`) + MindTheGapps 17.0.0. **Root yok** (KernelSU/Magisk yok), keybox/PIF yok; banka uygulamaları bu yapıda
+  çalışıyor. `userdebug`'a dönme, root ya da keybox önerme. Ayrıntı: `docs/oxygenrr-user-build-2026-12-22.md`.
 - **Tek katmanlı başlatıcı (`Launcher3QuickStep` v2.0):** İkinci Compose başlatıcı (`packages/OxygenLauncher`) derlemeden ve repodan kaldırıldı. Hareketli gezinme, dikey son uygulamalar, canlı RAM/pil/sıcaklık telemetrisi, alt arama çubuğu, Obsidyen `1dp` simgeler ve Pil Tasarrufu Dummy Phone modu tek süreçte (`~130 MB`) çalışır.
 - Önceki ROM (başlangıç ölçümü bunda): UN1CA 3.1.0, S22 (S901B) One UI 8 portu, stok r11s vendor `S711BXXSFFZD2`,
   kernel 5.10.237. Bootloader `S711BXXS9EYG1`. Pil sağlığı (ASOC) %91.
-- **r11s, UN1CA'nın resmi hedefi değil** (`sixteen` dalında yok). Kullanıcının r11s UN1CA derleme ağacının nerede olduğu
-  bilinmiyor; UN1CA yoluna dönülürse kullanıcıya sor.
+- **r11s, UN1CA'nın resmi hedefi değil** (`sixteen` dalında yok). Kullanılan port (21 Ara'da bulundu):
+  **TomekczPL/UN1CA, dal `r11s-support`** (`target/r11s/`, 69 dosya; kaynak ESSI = SM-S901B, hedef SM-S711B/EUX;
+  vendor TEEgris/RIL `S711BXXS9EYG1`'e indirilir). Cihazdaki eski zip: `UN1CA_3.1.0+-93b52273_20260728_r11s-sign.zip`.
+  Dal upstream `sixteen`'in 133 commit gerisinde. UN1CA, PIF/keybox modlarını kendi içinde getirir (RCS/bankanın o ROM'da
+  çalışıp çalışmadığına dair kayıt yok; keybox dosyası eklenmeyecek). Ayrıntı: Claude hafızası `un1ca-r11s-port-facts`.
 
 ## Ölçülen durum (17 Aralık 2026) — ayrıntı: `docs/baseline-2026-12-17.md`
 
@@ -92,10 +97,6 @@ Doğrulama: `docs/oxygenrr-v2-build8-verification-2026-12-18.md`.
 
 ## İstenen ROM özellikleri
 
-- **Güvenli pencerelerde ekran görüntüsü (kullanıcının en çok istediği, 18 Ara):** bankacılık uygulaması içinden SS alıp
-  arkadaşlara gönderebilmek. Tasarım: yalnızca kullanıcının kendi başlattığı ekran görüntüsü (güç+ses kısma, SystemUI
-  screenshot) FLAG_SECURE katmanlarını yakalar; ekran kaydı, MediaProjection, yayınlama ve diğer uygulamalar için
-  FLAG_SECURE aynen korunur. Ayarlar'da aç/kapa. Bankacılık uygulamaları: Garanti BBVA (`com.garanti.cepsubesi`).
 - **Kilit ekranı PPS / 25W şarj göstergesi (18 Ara):** Sonraki tek Final derlemede `SystemUI` kilit ekranı şarj
   satırında (`KeyguardIndicationController`) kablo/adaptör teşhisi için gerçek şarj protokolü ve canlı güç gösterilsin
   (ör. `PPS · 23,1W (8,9V / 2,6A)` vs `PD · 14,2W` vs `Standart · 4,8W` — `sec_battery` `direct_charging_status` /
@@ -105,12 +106,4 @@ Doğrulama: `docs/oxygenrr-v2-build8-verification-2026-12-18.md`.
   - **Normal (Varsayılan · `DefaultIndex` · SD845+ verim):** `policy0 1440 MHz`, `policy4 1824 MHz`, `policy7 1920 MHz`, `GPU 605 MHz`, `EMS=4 (Balance)`, `120 Hz`.
   - **Performans (`FIXED_PERFORMANCE`):** `policy0 1824 MHz`, `policy4 2515 MHz`, `policy7 2803 MHz`, `GPU 1306 MHz`, `EMS=2 + Level=2 (Performance)`, `120 Hz`.
   - **Ultra (`LOW_POWER` + Dummy Phone):** `policy0 1344 MHz`, `policy4 1440 MHz`, `policy7 960 MHz`, `GPU 404 MHz`, `EMS=1 (Power)`, `60 Hz` + otomatik `OxygenDummyPhone`.
-
-## Bankacılık bulgusu (18 Ara 2026)
-
-- Garanti BBVA 18.5, OxygenRR v1.0 (GMS'li): açılıyor, girişte "Your transaction could not be completed" (güvenlik ret).
-  Geliştirici seçenekleri kapalı + yeniden başlatma sonrası da aynı. Girişte donanım anahtar doğrulaması (KeyMint attest)
-  yapılıyor; Play Integrity çağrısı görülmedi. En olası neden: attestation'da bootloader açık (`orange`).
-- UN1CA'da çalışmasının nedeni büyük olasılıkla keybox tabanlı keystore sahteciliği ("güncellenebilir integrity fix").
-  **Karar: sızdırılmış/çalıntı keybox kullanan sahtecilik ROM'a konmaz.** Meşru seçenekler kullanıcıya sunuldu.
 

@@ -11,7 +11,7 @@ index 1e02c31..ab77ef9 100644
  # Kernel Modules
  BOARD_VENDOR_KERNEL_MODULES_LOAD += wlan.ko
 diff --git a/device.mk b/device.mk
-index 44ff238..186a521 100644
+index 44ff238..44dd7bc 100644
 --- a/device.mk
 +++ b/device.mk
 @@ -37,6 +37,9 @@ PRODUCT_PACKAGES += \
@@ -24,6 +24,18 @@ index 44ff238..186a521 100644
  PRODUCT_PACKAGES += \
      ApertureOverlayDevice \
      FrameworkResOverlayDevice \
+@@ -62,6 +65,11 @@ PRODUCT_PACKAGES += \
+     wpa_supplicant \
+     wpa_supplicant.conf
+ 
++# OxygenRR: open-source app replacements (override Glimpse / messaging)
++PRODUCT_PACKAGES += \
++    OxygenFossifyGallery \
++    OxygenFossifyMessages
++
+ # Inherit from Common Tree
+ $(call inherit-product, device/samsung/s5e9925-common/device-common.mk)
+ 
 diff --git a/extract-files.py b/extract-files.py
 index a2aaacc..2579b9f 100755
 --- a/extract-files.py
@@ -519,6 +531,18 @@ index 71067af..d424277 100644
 +        <item>0</item> <item>fhd</item> <item>60</item>
 +        <item>1</item> <item>fhd</item> <item>60</item>
 +    </string-array>
+ </resources>
+diff --git a/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml b/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml
+index 575aff9..286b3e1 100644
+--- a/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml
++++ b/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml
+@@ -117,4 +117,7 @@
+          @see https://www.w3.org/TR/SVG/paths.html#PathData
+          -->
+     <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,0 H -50 V 100 H 50 V 0 H 0 Z</string>
++
++    <!-- OxygenRR: Fossify Messages replaces AOSP Messaging (overrides "messaging") -->
++    <string name="config_defaultSms" translatable="false">org.fossify.messages</string>
  </resources>
 diff --git a/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml b/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml
 index 2d59d15..87c4f34 100644

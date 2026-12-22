@@ -1,0 +1,12 @@
+diff --git a/Android.bp b/Android.bp
+index e10d906b0..2b4ce0ec8 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -757,6 +757,7 @@ se_policy_binary {
+     ],
+     stem: "sepolicy",
+     recovery: true,
++    permissive_domains_on_user_builds: ["recovery"],
+ }
+ 
+ //////////////////////////////////
