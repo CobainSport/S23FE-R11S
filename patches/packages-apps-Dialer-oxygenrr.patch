@@ -1,0 +1,56 @@
+diff --git a/java/com/android/dialer/app/res/values-night/colors.xml b/java/com/android/dialer/app/res/values-night/colors.xml
+index 01b176cea..9fb71fa6d 100644
+--- a/java/com/android/dialer/app/res/values-night/colors.xml
++++ b/java/com/android/dialer/app/res/values-night/colors.xml
+@@ -17,5 +17,5 @@
+ <resources>
+   <color name="nav_item">@android:color/system_neutral1_300</color>
+   <color name="dialer_pill_color">@android:color/system_accent2_700</color>
+-  <color name="dialer_fab_icon_color">#ff000000</color>
++  <color name="dialer_fab_icon_color">@android:color/system_on_primary_dark</color>
+ </resources>
+diff --git a/java/com/android/dialer/theme/common/res/values-night/colors.xml b/java/com/android/dialer/theme/common/res/values-night/colors.xml
+index 41b308d20..ddeca8c86 100644
+--- a/java/com/android/dialer/theme/common/res/values-night/colors.xml
++++ b/java/com/android/dialer/theme/common/res/values-night/colors.xml
+@@ -16,9 +16,9 @@
+   -->
+ <!-- The colors in this file aren't configured at the theme level. -->
+ <resources>
+-  <color name="dialer_call_green">#3ee0a0</color>
+-  <color name="dialer_end_call_button_color">#e46962</color>
+-  <color name="dialer_link_color">#b5c4ff</color>
++  <color name="dialer_call_green">#0E8A4A</color>
++  <color name="dialer_end_call_button_color">#FF0030</color>
++  <color name="dialer_link_color">@android:color/system_accent1_200</color>
+   <color name="dialer_snackbar_action_text_color">@android:color/system_accent1_600</color>
+-  <color name="dialer_call_icon_color">@android:color/black</color>
++  <color name="dialer_call_icon_color">@android:color/white</color>
+ </resources>
+diff --git a/java/com/android/incallui/answer/impl/answermethod/res/values/values.xml b/java/com/android/incallui/answer/impl/answermethod/res/values/values.xml
+index cc1718306..22775750c 100644
+--- a/java/com/android/incallui/answer/impl/answermethod/res/values/values.xml
++++ b/java/com/android/incallui/answer/impl/answermethod/res/values/values.xml
+@@ -16,8 +16,8 @@
+   -->
+ 
+ <resources>
+-  <color name="call_hangup_background">#DF0000</color>
+-  <color name="call_accept_background">#00C853</color>
+-  <color name="incoming_answer_icon">#00C853</color>
++  <color name="call_hangup_background">#FF0030</color>
++  <color name="call_accept_background">#0E8A4A</color>
++  <color name="incoming_answer_icon">#0E8A4A</color>
+   <bool name="two_button_show_button_labels">false</bool>
+ </resources>
+diff --git a/java/com/android/incallui/commontheme/res/values-night/colors.xml b/java/com/android/incallui/commontheme/res/values-night/colors.xml
+index c3f722851..03cc32fc0 100644
+--- a/java/com/android/incallui/commontheme/res/values-night/colors.xml
++++ b/java/com/android/incallui/commontheme/res/values-night/colors.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <color name="incall_button_background_color">@android:color/system_neutral1_50</color>
+-    <color name="incall_end_call_icon_color">@android:color/black</color>
++    <color name="incall_end_call_icon_color">@android:color/white</color>
+ </resources>

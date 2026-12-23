@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 1e02c31..ab77ef9 100644
+index 1e02c31..53fe897 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -15,6 +15,7 @@ BOARD_HAVE_BLUETOOTH_QCOM := true
@@ -10,8 +10,31 @@ index 1e02c31..ab77ef9 100644
  
  # Kernel Modules
  BOARD_VENDOR_KERNEL_MODULES_LOAD += wlan.ko
+@@ -26,6 +27,7 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/configs/props/vendor.prop
+ BOARD_WLAN_DEVICE                             := qcwcn
+ WIFI_HAL_INTERFACE_COMBINATIONS               := {{{STA}, 1}, {{AP}, 1}}, {{{STA}, 1}, {{P2P, NAN}, 1}}, {{{AP}, 2}}, {{{STA}, 2}}
+ BOARD_WPA_SUPPLICANT_DRIVER                   := NL80211
++BOARD_WPA_SUPPLICANT_PRIVATE_LIB              := lib_driver_cmd_qcwcn
+ BOARD_HOSTAPD_DRIVER                          := NL80211
+ BOARD_HOSTAPD_CONFIG_80211W_MFP_OPTIONAL      := true
+ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
+diff --git a/configs/init/init.r11s.rc b/configs/init/init.r11s.rc
+index 53ed24b..d760234 100644
+--- a/configs/init/init.r11s.rc
++++ b/configs/init/init.r11s.rc
+@@ -3,6 +3,10 @@ on post-fs-data
+     chown bluetooth system /dev/btpower
+     mkdir /data/vendor/ssrdump 0770 root system
+ 
++    # Restart only Wi-Fi when its firmware crashes. Without this cnss2 panics and reboots the
++    # phone. Stock enables it through vendor.wlan.ramdump_mode, which nothing sets here.
++    write /sys/devices/platform/qcom,cnss-qca6490/recovery 1
++
+ on init
+     # Fingerprint
+     write /sys/class/lcd/panel/mask_brightness 272
 diff --git a/device.mk b/device.mk
-index 44ff238..44dd7bc 100644
+index 44ff238..a92e30d 100644
 --- a/device.mk
 +++ b/device.mk
 @@ -37,6 +37,9 @@ PRODUCT_PACKAGES += \
@@ -24,7 +47,7 @@ index 44ff238..44dd7bc 100644
  PRODUCT_PACKAGES += \
      ApertureOverlayDevice \
      FrameworkResOverlayDevice \
-@@ -62,6 +65,11 @@ PRODUCT_PACKAGES += \
+@@ -62,8 +65,20 @@ PRODUCT_PACKAGES += \
      wpa_supplicant \
      wpa_supplicant.conf
  
@@ -36,6 +59,15 @@ index 44ff238..44dd7bc 100644
  # Inherit from Common Tree
  $(call inherit-product, device/samsung/s5e9925-common/device-common.mk)
  
+ # Inherit from the proprietary version
+ $(call inherit-product-if-exists, vendor/samsung/r11s/r11s-vendor.mk)
++
++# Compile Settings ahead of time, like SystemUI and the launcher
++PRODUCT_DEXPREOPT_SPEED_APPS += \
++    Settings
++
++# OxygenRR camera engine (Samsung HDR / low light); remove this line to drop it
++$(call inherit-product-if-exists, vendor/samsung/oxygenrr-camera/oxygenrr-camera.mk)
 diff --git a/extract-files.py b/extract-files.py
 index a2aaacc..2579b9f 100755
 --- a/extract-files.py
@@ -51,6 +83,59 @@ index a2aaacc..2579b9f 100755
      (
          'vendor/lib64/sensors.sensorhub.so',
          'vendor/lib64/sensors.inputvirtual.so',
+diff --git a/prebuilt/apps/.gitignore b/prebuilt/apps/.gitignore
+new file mode 100644
+index 0000000..b23f40f
+--- /dev/null
++++ b/prebuilt/apps/.gitignore
+@@ -0,0 +1 @@
++*.apk
+diff --git a/prebuilt/apps/Android.bp b/prebuilt/apps/Android.bp
+new file mode 100644
+index 0000000..1bb3f7d
+--- /dev/null
++++ b/prebuilt/apps/Android.bp
+@@ -0,0 +1,40 @@
++//
++// OxygenRR: open-source replacements for Lineage default apps.
++//
++// APKs are not in git. Fetch the pinned, SHA-256 checked versions with
++// S23FE-R11S/scripts/fetch_prebuilt_apps.sh before building.
++//
++// - presigned: keeps Fossify's own signature, so updates from GitHub/F-Droid
++//   (same key) install over the system copy.
++// - not privileged: no privapp-permissions needed.
++// - overrides: the replaced Lineage app is not installed (one app per job).
++// - preprocessed + no dexpreopt: install the APK byte-for-byte.
++//   Without this Soong stores dex/JNI uncompressed, which breaks Fossify's
++//   v2-only signature ("DOES NOT VERIFY") and PackageManager rejects the app.
++//   Both upstream APKs already pass the preprocessed checks (uncompressed,
++//   aligned); Soong rejects skip_preprocessed_apk_checks when not needed.
++//
++
++android_app_import {
++    name: "OxygenFossifyGallery",
++    apk: "FossifyGallery/gallery-52-foss-arm64-v8a-release.apk",
++    presigned: true,
++    preprocessed: true,
++    dex_preopt: {
++        enabled: false,
++    },
++    product_specific: true,
++    overrides: ["Glimpse"],
++}
++
++android_app_import {
++    name: "OxygenFossifyMessages",
++    apk: "FossifyMessages/messages-27-foss-release.apk",
++    presigned: true,
++    preprocessed: true,
++    dex_preopt: {
++        enabled: false,
++    },
++    product_specific: true,
++    overrides: ["messaging"],
++}
 diff --git a/proprietary-files.txt b/proprietary-files.txt
 index 34c9b3c..a5e3bde 100644
 --- a/proprietary-files.txt
@@ -533,10 +618,21 @@ index 71067af..d424277 100644
 +    </string-array>
  </resources>
 diff --git a/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml b/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml
-index 575aff9..286b3e1 100644
+index 575aff9..a9e78c9 100644
 --- a/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml
 +++ b/rro_overlays/FrameworkResOverlayDevice/res/values/config.xml
-@@ -117,4 +117,7 @@
+@@ -92,6 +92,10 @@
+     <!-- Type of the udfps long press sensor. Empty if long press is not supported. -->
+     <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.lineageos.sensor.udfps</string>
+ 
++    <!-- Whether the device supports fingerprint unlock while the screen is off, and its default. -->
++    <bool name="config_screen_off_udfps_enabled">true</bool>
++    <bool name="config_screen_off_udfps_default_on">true</bool>
++
+     <!-- The bounding path of the cutout region of the main built-in display.
+          Must either be empty if there is no cutout region, or a string that is parsable by
+          {@link android.util.PathParser}.
+@@ -117,4 +121,7 @@
           @see https://www.w3.org/TR/SVG/paths.html#PathData
           -->
      <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,0 H -50 V 100 H 50 V 0 H 0 Z</string>
@@ -545,10 +641,10 @@ index 575aff9..286b3e1 100644
 +    <string name="config_defaultSms" translatable="false">org.fossify.messages</string>
  </resources>
 diff --git a/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml b/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml
-index 2d59d15..87c4f34 100644
+index 2d59d15..7e38838 100644
 --- a/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml
 +++ b/rro_overlays/SettingsProviderOverlayDevice/res/values/defaults.xml
-@@ -6,4 +6,8 @@
+@@ -6,4 +6,9 @@
  <resources>
      <!-- Default for Settings.Global.DEVICE_NAME $1=MODEL-->
      <string name="def_device_name_simple">Galaxy S23 FE</string>
@@ -556,4 +652,5 @@ index 2d59d15..87c4f34 100644
 +    <!-- OxygenRR instant-response 0.25x animations -->
 +    <fraction name="def_window_animation_scale">25%</fraction>
 +    <fraction name="def_window_transition_scale">25%</fraction>
++    <fraction name="def_animator_duration_scale">25%</fraction>
  </resources>

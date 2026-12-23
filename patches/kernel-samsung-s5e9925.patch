@@ -1,5 +1,5 @@
 diff --git a/arch/arm64/configs/r11s.config b/arch/arm64/configs/r11s.config
-index 0eb3c4400a89..9eb9ace37aea 100644
+index 0eb3c4400a89..b1b332855210 100644
 --- a/arch/arm64/configs/r11s.config
 +++ b/arch/arm64/configs/r11s.config
 @@ -132,3 +132,13 @@ CONFIG_TOUCHSCREEN_SYNAPTICS_I2C=m
@@ -15,27 +15,7 @@ index 0eb3c4400a89..9eb9ace37aea 100644
 +CONFIG_DEFAULT_TCP_CONG="bbr"
 +
 +# KernelSU (upstream v3.3.2)
-+CONFIG_KSU=y
-diff --git a/drivers/Kconfig b/drivers/Kconfig
-index 6ef7bc7a1d27..aa4736e6de82 100644
---- a/drivers/Kconfig
-+++ b/drivers/Kconfig
-@@ -302,4 +302,5 @@ source "drivers/battery/common/Kconfig" # ADDED BY LEGO AUTOMATICALLY: DO NOT SU
- source "drivers/nfc/lsi/Kconfig" # ADDED BY LEGO AUTOMATICALLY: DO NOT SUBMIT
- source "drivers/nfc/nxp/Kconfig" # ADDED BY LEGO AUTOMATICALLY: DO NOT SUBMIT
- source "drivers/battery/wireless/Kconfig" # ADDED BY LEGO AUTOMATICALLY: DO NOT SUBMIT
-+source "drivers/kernelsu/Kconfig"
- endmenu
-diff --git a/drivers/Makefile b/drivers/Makefile
-index ef118290ff83..89827bdec29e 100644
---- a/drivers/Makefile
-+++ b/drivers/Makefile
-@@ -253,3 +253,5 @@ obj-y += battery/common/ # ADDED BY LEGO AUTOMATICALLY: DO NOT SUBMIT
- obj-y += nfc/lsi/ # ADDED BY LEGO AUTOMATICALLY: DO NOT SUBMIT
- obj-y += nfc/nxp/ # ADDED BY LEGO AUTOMATICALLY: DO NOT SUBMIT
- obj-y += battery/wireless/ # ADDED BY LEGO AUTOMATICALLY: DO NOT SUBMIT
-+
-+obj-$(CONFIG_KSU) += kernelsu/
++# CONFIG_KSU is not set
 diff --git a/drivers/battery/common/sec_battery.c b/drivers/battery/common/sec_battery.c
 index 5af268a6c065..1b96cdc8fe9f 100755
 --- a/drivers/battery/common/sec_battery.c
@@ -79,6 +59,33 @@ index 5af268a6c065..1b96cdc8fe9f 100755
  		return 0;
  	case POWER_SUPPLY_PROP_CURRENT_MAX:
  		/* mA -> uA */
+diff --git a/drivers/battery/fuelgauge/max77705_fuelgauge/max77705_fuelgauge.c b/drivers/battery/fuelgauge/max77705_fuelgauge/max77705_fuelgauge.c
+index c3a3c6a7987c..00bdd3c00de6 100755
+--- a/drivers/battery/fuelgauge/max77705_fuelgauge/max77705_fuelgauge.c
++++ b/drivers/battery/fuelgauge/max77705_fuelgauge/max77705_fuelgauge.c
+@@ -2266,8 +2266,8 @@ static int max77705_fg_get_property(struct power_supply *psy,
+ 		return -ENODATA;
+ 	case POWER_SUPPLY_PROP_CHARGE_COUNTER:
+ 		psy_do_property("battery", get, POWER_SUPPLY_PROP_CHARGE_FULL, value);
+-		val->intval = fuelgauge->raw_capacity *
+-			(value.intval/1000 * fuelgauge->fg_resistor / 2);
++		/* CHARGE_FULL is already scaled by fg_resistor */
++		val->intval = fuelgauge->raw_capacity * (value.intval / 1000);
+ 		break;
+ 	case POWER_SUPPLY_EXT_PROP_MIN ... POWER_SUPPLY_EXT_PROP_MAX:
+ 		switch (ext_psp) {
+diff --git a/drivers/input/sec_input/stm/stm_core.c b/drivers/input/sec_input/stm/stm_core.c
+index 76b746e034ea..7bdad832abc6 100755
+--- a/drivers/input/sec_input/stm/stm_core.c
++++ b/drivers/input/sec_input/stm/stm_core.c
+@@ -463,6 +463,7 @@ static void stm_ts_gesture_event(struct stm_ts_data *ts, u8 *event_buff)
+ 		if (p_gesture_status->gesture_id == STM_TS_SPONGE_EVENT_GESTURE_ID_FOD_LONG ||
+ 			p_gesture_status->gesture_id == STM_TS_SPONGE_EVENT_GESTURE_ID_FOD_NORMAL) {
+ 			sec_input_gesture_report(ts->dev, SPONGE_EVENT_TYPE_FOD_PRESS, x, y);
++			sysfs_notify(&ts->sec.fac_dev->kobj, NULL, "scrub_pos");
+ 			input_info(true, ts->dev, "%s: FOD %sPRESS\n",
+ 					__func__, p_gesture_status->gesture_id ? "" : "LONG");
+ 		} else if (p_gesture_status->gesture_id == STM_TS_SPONGE_EVENT_GESTURE_ID_FOD_RELEASE) {
 diff --git a/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h b/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h
 index 3253acd62353..3a234b4f731c 100755
 --- a/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h
@@ -187,3 +194,25 @@ index 070c3cc10b7f..7a7613126560 100755
  
  ifeq ($(CONFIG_HELIUMPLUS), y)
  ifneq ($(CONFIG_FORCE_ALLOC_FROM_DMA_ZONE), y)
+diff --git a/drivers/pci/controller/dwc/pcie-exynos-rc.c b/drivers/pci/controller/dwc/pcie-exynos-rc.c
+index 46a95c58ec8c..96282fc3654a 100755
+--- a/drivers/pci/controller/dwc/pcie-exynos-rc.c
++++ b/drivers/pci/controller/dwc/pcie-exynos-rc.c
+@@ -1734,7 +1734,7 @@ static void exynos_msi_enable(struct pcie_port *pp)
+ 
+ 	for (ctrl = 0; ctrl < num_ctrls; ctrl++) {
+ 		val = vec_msi_use[ctrl];
+-		pr_info("msi_irq_in_use : Vector[%d] : 0x%x\n", ctrl, val);
++		pr_debug("msi_irq_in_use : Vector[%d] : 0x%x\n", ctrl, val);
+ 		exynos_pcie_rc_wr_own_conf(pp, PCIE_MSI_INTR0_ENABLE +
+ 				(ctrl * MSI_REG_CTRL_BLOCK_SIZE), 4, val);
+ 		exynos_pcie_rc_rd_own_conf(pp, PCIE_MSI_INTR0_ENABLE +
+@@ -1745,7 +1745,7 @@ static void exynos_msi_enable(struct pcie_port *pp)
+ 		mask_val &= ~(val);
+ 		exynos_pcie_rc_wr_own_conf(pp, PCIE_MSI_INTR0_MASK +
+ 				(ctrl * MSI_REG_CTRL_BLOCK_SIZE), 4, mask_val);
+-		pr_err("%s: MSI Enable 0x%x, MSI Mask 0x%x \n", __func__,
++		pr_debug("%s: MSI Enable 0x%x, MSI Mask 0x%x \n", __func__,
+ 				val, mask_val);
+ 	}
+ }

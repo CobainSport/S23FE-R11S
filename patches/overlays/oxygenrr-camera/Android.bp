@@ -1,0 +1,201 @@
+// OxygenRR kamera motoru: Samsung CameraX katmaninin yalnizca HDR + dusuk isik + kayit kismi.
+// Tek basina cikarilabilir: device.mk icindeki satiri silmek yeter. Dosyalar Samsung'a aittir, herkese acik repoya KONMAZ.
+
+dex_import {
+    // Google'in ornek modulu ayni adi tasidigi icin modul adi ayri, telefondaki dosya adi ayni.
+    name: "oxygenrr-camerax-impl",
+    stem: "androidx.camera.extensions.impl",
+    jars: ["sec_camerax_impl.jar"],
+}
+
+prebuilt_etc {
+    name: "sec_camerax_impl.xml",
+    src: "sec_camerax_impl.xml",
+    sub_dir: "permissions",
+}
+
+android_app_import {
+    name: "OxygenCameraEngine",
+    apk: "OxygenCameraEngine.apk",
+    default_dev_cert: true,
+    dex_preopt: {
+        enabled: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libSEF.quram",
+    srcs: ["lib64/libSEF.quram.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libcore2nativeutil.camera.samsung",
+    srcs: ["lib64/libcore2nativeutil.camera.samsung.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libexifa.camera.samsung",
+    srcs: ["lib64/libexifa.camera.samsung.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libheifcapture",
+    srcs: ["lib64/libheifcapture.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libhigh_dynamic_range.arcsoft",
+    srcs: ["lib64/libhigh_dynamic_range.arcsoft.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libimagecodec.media.quram",
+    srcs: ["lib64/libimagecodec.media.quram.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libimagecodec.quram",
+    srcs: ["lib64/libimagecodec.quram.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libjpega.camera.samsung",
+    srcs: ["lib64/libjpega.camera.samsung.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "liblow_light_hdr.arcsoft",
+    srcs: ["lib64/liblow_light_hdr.arcsoft.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libmpbase.oxygenrr",
+    stem: "libmpbase",
+    srcs: ["lib64/libmpbase.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libnativecfms",
+    srcs: ["lib64/libnativecfms.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libpadm",
+    srcs: ["lib64/libpadm.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libsavscmn",
+    srcs: ["lib64/libsavscmn.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libsec_camerax_util_jni.camera.samsung",
+    srcs: ["lib64/libsec_camerax_util_jni.camera.samsung.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libsecultrahdr",
+    srcs: ["lib64/libsecultrahdr.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libsimba.heifdec.media.samsung",
+    srcs: ["lib64/libsimba.heifdec.media.samsung.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libsimba.media.samsung",
+    srcs: ["lib64/libsimba.media.samsung.so"],
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+// Motorun Aperture icinde calisan kismi (jar) bu JNI kutuphanesini yukluyor; listede olmazsa uygulamalar acamaz.
+prebuilt_etc {
+    name: "public.libraries-camera.samsung.txt",
+    src: "public.libraries-camera.samsung.txt",
+}

@@ -1,0 +1,24 @@
+diff --git a/config/common_mobile_full.mk b/config/common_mobile_full.mk
+index 4de1d42f..ee9caa22 100644
+--- a/config/common_mobile_full.mk
++++ b/config/common_mobile_full.mk
+@@ -10,7 +10,6 @@ $(call inherit-product-if-exists, external/google-fonts/google-sans-flex/fonts.m
+ PRODUCT_PACKAGES += \
+     Camelot \
+     Etar \
+-    Profiles \
+     Recorder \
+     Seedvault \
+     Twelve
+diff --git a/config/lineage_sdk_common.mk b/config/lineage_sdk_common.mk
+index 933b69e7..99818868 100644
+--- a/config/lineage_sdk_common.mk
++++ b/config/lineage_sdk_common.mk
+@@ -5,7 +5,6 @@ PRODUCT_COPY_FILES += \
+     vendor/lineage/config/permissions/org.lineageos.hardware.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.hardware.xml \
+     vendor/lineage/config/permissions/org.lineageos.health.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.health.xml \
+     vendor/lineage/config/permissions/org.lineageos.livedisplay.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.livedisplay.xml \
+-    vendor/lineage/config/permissions/org.lineageos.profiles.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.profiles.xml \
+     vendor/lineage/config/permissions/org.lineageos.settings.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.settings.xml \
+     vendor/lineage/config/permissions/org.lineageos.trust.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.trust.xml
+ 

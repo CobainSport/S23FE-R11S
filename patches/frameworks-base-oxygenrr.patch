@@ -18,16 +18,183 @@ index 71b32ff6bb24..867ece2d80af 100644
                  && signingDetails != null
                  && Signature.areExactMatch(signingDetails, new Signature[]{REAL_SIGNATURE});
      }
+diff --git a/packages/SettingsLib/SettingsTheme/res/values-night-v36/colors.xml b/packages/SettingsLib/SettingsTheme/res/values-night-v36/colors.xml
+index e31e80176625..30bfd5498cca 100644
+--- a/packages/SettingsLib/SettingsTheme/res/values-night-v36/colors.xml
++++ b/packages/SettingsLib/SettingsTheme/res/values-night-v36/colors.xml
+@@ -45,5 +45,5 @@
+ 
+     <color name="settingslib_colorSurfaceHeader">@color/settingslib_materialColorSurfaceVariant</color>
+ 
+-    <color name="settingslib_text_color_preference_category_title">@color/settingslib_materialColorPrimary</color>
++    <color name="settingslib_text_color_preference_category_title">@color/settingslib_materialColorOnSurfaceVariant</color>
+ </resources>
+diff --git a/packages/SettingsLib/SettingsTheme/res/values-v36/colors.xml b/packages/SettingsLib/SettingsTheme/res/values-v36/colors.xml
+index b1b37b12c572..b3bfb96f625b 100644
+--- a/packages/SettingsLib/SettingsTheme/res/values-v36/colors.xml
++++ b/packages/SettingsLib/SettingsTheme/res/values-v36/colors.xml
+@@ -48,7 +48,7 @@
+ 
+     <color name="settingslib_colorSurfaceHeader">@color/settingslib_materialColorSurfaceVariant</color>
+ 
+-    <color name="settingslib_text_color_preference_category_title">@color/settingslib_materialColorPrimary</color>
++    <color name="settingslib_text_color_preference_category_title">@color/settingslib_materialColorOnSurfaceVariant</color>
+ 
+     <!-- The text color of spinner title -->
+     <color name="settingslib_spinner_title_color">@color/settingslib_materialColorOnPrimaryContainer</color>
+diff --git a/packages/SettingsLib/SettingsTheme/res/values-v36/themes_preference_expressive.xml b/packages/SettingsLib/SettingsTheme/res/values-v36/themes_preference_expressive.xml
+index 6a6b38830b81..0e6347ab6e18 100644
+--- a/packages/SettingsLib/SettingsTheme/res/values-v36/themes_preference_expressive.xml
++++ b/packages/SettingsLib/SettingsTheme/res/values-v36/themes_preference_expressive.xml
+@@ -27,7 +27,7 @@
+         <item name="preferenceStyle">@style/SettingsLibPreference.Expressive</item>
+         <item name="switchPreferenceCompatStyle">@style/SettingsLibPreference.SwitchPreferenceCompat.Expressive</item>
+         <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.CategoryTitle.SettingsLib</item>
+-        <item name="preferenceCategoryTitleTextColor">@color/settingslib_materialColorPrimary</item>
++        <item name="preferenceCategoryTitleTextColor">@color/settingslib_text_color_preference_category_title</item>
+ 
+         <!-- Expressive Design: overridable styles/themes for Preferences -->
+         <item name="expressivePreferenceTheme">@style/ExpressivePreferenceTheme</item>
+diff --git a/packages/SettingsProvider/res/values/defaults.xml b/packages/SettingsProvider/res/values/defaults.xml
+index 580dce2c63b7..dbdfad5b8f37 100644
+--- a/packages/SettingsProvider/res/values/defaults.xml
++++ b/packages/SettingsProvider/res/values/defaults.xml
+@@ -36,6 +36,7 @@
+     <bool name="def_screen_brightness_automatic_mode">false</bool>
+     <fraction name="def_window_animation_scale">100%</fraction>
+     <fraction name="def_window_transition_scale">100%</fraction>
++    <fraction name="def_animator_duration_scale">100%</fraction>
+     <bool name="def_haptic_feedback">true</bool>
+ 
+     <bool name="def_bluetooth_on">true</bool>
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+index dc2285f3eaee..031b962c16fe 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+@@ -2328,6 +2328,8 @@ class DatabaseHelper extends SQLiteOpenHelper {
+                     AudioManager.RINGER_MODE_NORMAL);
+ 
+             loadDefaultAnimationSettings(stmt);
++            loadFractionSetting(stmt, Settings.Global.ANIMATOR_DURATION_SCALE,
++                    R.fraction.def_animator_duration_scale, 1);
+ 
+             // --- Previously in 'secure'
+             loadBooleanSetting(stmt, Settings.Global.WIFI_ON,
+diff --git a/packages/SystemUI/animation/src/com/android/systemui/animation/TextInterpolator.kt b/packages/SystemUI/animation/src/com/android/systemui/animation/TextInterpolator.kt
+index aa67a5afa53e..cde80e8007c8 100644
+--- a/packages/SystemUI/animation/src/com/android/systemui/animation/TextInterpolator.kt
++++ b/packages/SystemUI/animation/src/com/android/systemui/animation/TextInterpolator.kt
+@@ -95,6 +95,7 @@ class TextInterpolator(
+ 
+     /** A class represents text layout of a single run. */
+     private class Run(
++        val text: String,
+         val glyphIds: IntArray,
+         val baseX: FloatArray, // same length as glyphIds
+         val baseY: FloatArray, // same length as glyphIds
+@@ -114,6 +115,10 @@ class TextInterpolator(
+     // Will be extended for the longest font run if needed.
+     private var tmpPositionArray = FloatArray(20)
+ 
++    /** OxygenRR: every [accentChar] is drawn in [accentColor]; null draws the text in one color. */
++    var accentChar: Char? = null
++    var accentColor: Int = 0
++
+     /**
+      * The progress position of the interpolation.
+      *
+@@ -385,7 +390,7 @@ class TextInterpolator(
+                             }
+                         }
+ 
+-                        Run(glyphIds, baseX, baseY, targetX, targetY, fontRuns)
++                        Run(base.text, glyphIds, baseX, baseY, targetX, targetY, fontRuns)
+                     }
+                 Line(baseOffset, targetOffset, runs)
+             }
+@@ -404,7 +409,20 @@ class TextInterpolator(
+             tmpPositionArray[arrayIndex++] = lerp(line.baseX[i], line.targetX[i], progress)
+             tmpPositionArray[arrayIndex++] = lerp(line.baseY[i], line.targetY[i], progress)
+         }
+-        drawGlyphs(line.glyphIds, run.start, tmpPositionArray, 0, run.length, font, paint)
++        val accent = accentChar
++        // Glyphs map to characters only when nothing was merged into ligatures.
++        if (accent == null || line.text.length != line.glyphIds.size || accent !in line.text) {
++            drawGlyphs(line.glyphIds, run.start, tmpPositionArray, 0, run.length, font, paint)
++            return
++        }
++
++        val textColor = paint.color
++        val accentWithAlpha = ColorUtils.setAlphaComponent(accentColor, textColor ushr 24)
++        for (i in run.start until run.end) {
++            paint.color = if (line.text[i] == accent) accentWithAlpha else textColor
++            drawGlyphs(line.glyphIds, i, tmpPositionArray, (i - run.start) * 2, 1, font, paint)
++        }
++        paint.color = textColor
+     }
+ 
+     private fun updatePositionsAndFonts(layoutResult: ShapingResult, updateBase: Boolean) {
+diff --git a/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt b/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt
+index 7758a7063e98..11cf33ad36c3 100644
+--- a/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt
++++ b/packages/SystemUI/compose/features/src/com/android/systemui/qs/ui/composable/QuickSettingsShadeOverlay.kt
+@@ -524,8 +524,6 @@ object QuickSettingsShade {
+             get() =
+                 BrightnessSliderDimensions(
+                     DpSize(sliderIconSize, sliderIconSize),
+-                    brightnessThumbHeight,
+-                    brightnessThumbWidth,
+                     brightnessTrackHeight,
+                     brightnessVerticalPadding,
+                     brightnessRoundedCorner,
+@@ -573,16 +571,6 @@ object QuickSettingsShade {
+         // This is used around the header and toolbar
+         val ShortPadding = 8.dp
+ 
+-        private val brightnessThumbHeight: Dp
+-            @Composable
+-            @ReadOnlyComposable
+-            get() = dimensionResource(id = R.dimen.overlay_qs_layout_brightness_thumb_height)
+-
+-        private val brightnessThumbWidth: Dp
+-            @Composable
+-            @ReadOnlyComposable
+-            get() = dimensionResource(id = R.dimen.overlay_qs_layout_brightness_thumb_width)
+-
+         private val brightnessTrackHeight: Dp
+             @Composable
+             @ReadOnlyComposable
+diff --git a/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/transitions/ToQuickSettingsTransition.kt b/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/transitions/ToQuickSettingsTransition.kt
+index f4f1911f3c14..97bf6f20f5ad 100644
+--- a/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/transitions/ToQuickSettingsTransition.kt
++++ b/packages/SystemUI/compose/features/src/com/android/systemui/scene/ui/composable/transitions/ToQuickSettingsTransition.kt
+@@ -56,7 +56,7 @@ fun TransitionBuilder.toQuickSettingsSceneTransition(durationScale: Double = 1.0
+     // not support that yet.
+     translate(
+         Elements.QuickSettingsContent,
+-        y = -ShadeHeader.Dimensions.ExpandedHeight - BrightnessSliderDimensions.Default.thumbHeight,
++        y = -ShadeHeader.Dimensions.ExpandedHeight - BrightnessSliderDimensions.Default.trackHeight,
+     )
+     translate(Notifications.Elements.NotificationScrim, Edge.Top, false)
+     translate(QuickSettingsScene.Companion.InternalScenes.Edit.rootElementKey, Edge.Top, true)
 diff --git a/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt b/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt
-index 5ee4b9536446..4c6b49726814 100644
+index 5ee4b9536446..ec413675ebad 100644
 --- a/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt
 +++ b/packages/SystemUI/customization/clocks/common/src/com/android/systemui/customization/clocks/view/DigitalClockTextView.kt
-@@ -223,13 +223,20 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+@@ -160,6 +160,8 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+ 
+     open fun initializeAnimators(layout: Layout) {
+         textAnimator = TextAnimator(layout, typefaceCache, animatorListener)
++        textAnimator.textInterpolator.accentChar = '1'
++        textAnimator.textInterpolator.accentColor = OXYGEN_RED
+     }
+ 
+     open fun updateAnimators(layout: Layout) {
+@@ -223,13 +225,19 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
              }
          }
  
 +    private fun effectiveColor(isDozingState: Boolean): Int {
-+        if (text == "1") return 0xFFEB0028.toInt()
 +        if ((text.length == 1 && text[0].isDigit()) || text.contains(':')) return Color.WHITE
 +        return if (isDozingState) aodColor else lockscreenColor
 +    }
@@ -45,7 +212,7 @@ index 5ee4b9536446..4c6b49726814 100644
          )
          invalidate()
      }
-@@ -398,7 +405,7 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+@@ -398,7 +406,7 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
              isDozing,
              TextAnimator.Style(
                  fVar = fontVariations.getStandard(isDozing),
@@ -54,7 +221,7 @@ index 5ee4b9536446..4c6b49726814 100644
                  textSize = if (isDozing) aodFontSizePx else lockscreenPaint.textSize,
              ),
              TextAnimator.Animation(
-@@ -481,6 +488,11 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+@@ -481,6 +489,11 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
              requestLayout()
          } else {
              updateAnimators(layout)
@@ -66,6 +233,59 @@ index 5ee4b9536446..4c6b49726814 100644
          }
      }
  
+@@ -718,6 +731,8 @@ abstract class DigitalClockTextView(private val clockCtx: ClockContext) :
+     companion object {
+         private val TAG = DigitalClockTextView::class.simpleName!!
+ 
++        private const val OXYGEN_RED = 0xFFFF0030.toInt()
++
+         val FIDGET_HAPTICS: VibrationEffect =
+             VibrationEffect.startComposition()
+                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1.0f, 0)
+diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/domain/interactor/QSColumnsInteractorTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/domain/interactor/QSColumnsInteractorTest.kt
+index 4a830dd7dd8b..36d9270f0011 100644
+--- a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/domain/interactor/QSColumnsInteractorTest.kt
++++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/domain/interactor/QSColumnsInteractorTest.kt
+@@ -36,6 +36,7 @@ import com.android.systemui.shade.domain.interactor.enableDualShade
+ import com.android.systemui.shade.domain.interactor.enableSingleShade
+ import com.android.systemui.shade.domain.interactor.enableSplitShade
+ import com.android.systemui.testKosmos
++import com.android.systemui.util.settings.fakeSettings
+ import com.google.common.truth.Truth.assertThat
+ import org.junit.Before
+ import org.junit.Test
+@@ -59,7 +60,8 @@ class QSColumnsInteractorTest : SysuiTestCase() {
+                 R.integer.quick_settings_split_shade_num_columns,
+                 3,
+             )
+-            qsColumnsRepository = QSColumnsRepository(mainResources, configurationRepository)
++            qsColumnsRepository =
++                QSColumnsRepository(mainResources, configurationRepository, fakeSettings)
+         }
+     private lateinit var underTest: QSColumnsInteractor
+ 
+diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/ui/viewmodel/QSColumnsViewModelTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/ui/viewmodel/QSColumnsViewModelTest.kt
+index c3f06f939501..22e66ffabd4e 100644
+--- a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/ui/viewmodel/QSColumnsViewModelTest.kt
++++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/ui/viewmodel/QSColumnsViewModelTest.kt
+@@ -47,6 +47,7 @@ import com.android.systemui.res.R
+ import com.android.systemui.shade.domain.interactor.disableDualShade
+ import com.android.systemui.shade.domain.interactor.enableDualShade
+ import com.android.systemui.testKosmos
++import com.android.systemui.util.settings.fakeSettings
+ import com.google.common.truth.Truth.assertThat
+ import org.junit.Test
+ import org.junit.runner.RunWith
+@@ -74,7 +75,8 @@ class QSColumnsViewModelTest : SysuiTestCase() {
+                 R.integer.quick_settings_infinite_grid_tile_max_width,
+                 4,
+             )
+-            qsColumnsRepository = QSColumnsRepository(mainResources, configurationRepository)
++            qsColumnsRepository =
++                QSColumnsRepository(mainResources, configurationRepository, fakeSettings)
+         }
+ 
+     @Test
 diff --git a/packages/SystemUI/res/drawable/ic_qs_oxygen_screenshot.xml b/packages/SystemUI/res/drawable/ic_qs_oxygen_screenshot.xml
 new file mode 100644
 index 000000000000..5fffc53f7e0f
@@ -85,26 +305,11 @@ index 000000000000..5fffc53f7e0f
 +        android:fillColor="#FFFFFFFF"
 +        android:pathData="M9.5,8.5H12V7H8v4h1.5V8.5zM12,17h4v-4h-1.5v2.5H12V17z" />
 +</vector>
-diff --git a/packages/SystemUI/res/drawable/notification_material_bg.xml b/packages/SystemUI/res/drawable/notification_material_bg.xml
-index eb8d70c23267..1d7993f3ae0c 100644
---- a/packages/SystemUI/res/drawable/notification_material_bg.xml
-+++ b/packages/SystemUI/res/drawable/notification_material_bg.xml
-@@ -34,4 +34,9 @@
-                 android:color="@color/notification_focus_overlay_color"/>
-         </shape>
-     </item>
-+    <item>
-+        <shape>
-+            <stroke android:width="1dp" android:color="#FF262626" />
-+        </shape>
-+    </item>
- </layer-list>
-\ No newline at end of file
 diff --git a/packages/SystemUI/res/values-night/colors.xml b/packages/SystemUI/res/values-night/colors.xml
-index acfe5edf74cc..8fc2676f2e17 100644
+index acfe5edf74cc..6fa578562d5f 100644
 --- a/packages/SystemUI/res/values-night/colors.xml
 +++ b/packages/SystemUI/res/values-night/colors.xml
-@@ -129,9 +129,9 @@
+@@ -129,10 +129,14 @@
       programmatically to match the spec -->
      <color name="notification_scrim_base">@android:color/system_accent1_800</color>
  
@@ -117,12 +322,17 @@ index acfe5edf74cc..8fc2676f2e17 100644
  
      <!-- Keyboard shortcut helper dialog -->
      <color name="ksh_key_item_color">@*android:color/system_on_surface_variant_dark</color>
++
++    <!-- OxygenRR accent: the chosen color in the dark theme, red in the light one -->
++    <color name="oxygen_accent">@android:color/system_primary_dark</color>
++    <color name="oxygen_on_accent">@android:color/system_on_primary_dark</color>
+ </resources>
 diff --git a/packages/SystemUI/res/values-tr/oxygenrr_strings.xml b/packages/SystemUI/res/values-tr/oxygenrr_strings.xml
 new file mode 100644
-index 000000000000..2b256305244c
+index 000000000000..1b1a8c4d32b4
 --- /dev/null
 +++ b/packages/SystemUI/res/values-tr/oxygenrr_strings.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,14 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="oxygenrr_power_mode_title">Güç Modu</string>
@@ -134,40 +344,65 @@ index 000000000000..2b256305244c
 +    <string name="oxygenrr_charging_usb">USB</string>
 +    <string name="oxygenrr_charging_wireless">Kablosuz</string>
 +    <string name="oxygenrr_screenshot_tile_label">SS İzni</string>
++    <string name="oxygenrr_charging_fast">Hızlı</string>
++    <string name="oxygenrr_charging_standard">Standart</string>
 +</resources>
+diff --git a/packages/SystemUI/res/values/colors.xml b/packages/SystemUI/res/values/colors.xml
+index 49e2bebedcdc..f517fd948eb3 100644
+--- a/packages/SystemUI/res/values/colors.xml
++++ b/packages/SystemUI/res/values/colors.xml
+@@ -295,4 +295,8 @@
+         <item>#1AA64A</item>
+         <item>#D37B00</item>
+     </array>
++
++    <!-- OxygenRR accent: the chosen color in the dark theme, red in the light one -->
++    <color name="oxygen_accent">#FF0030</color>
++    <color name="oxygen_on_accent">#FFFFFF</color>
+ </resources>
 diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
-index 140bb805af52..ddcad6314c7f 100644
+index 140bb805af52..ba0b4734adb6 100644
 --- a/packages/SystemUI/res/values/config.xml
 +++ b/packages/SystemUI/res/values/config.xml
-@@ -88,15 +88,8 @@
-         wifi,bt,cell,cast,dnd,wallet,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
+@@ -80,22 +80,19 @@
+ 
+     <!-- The default tiles to display in QuickSettings-->
+     <string name="quick_settings_tiles_default" translatable="false">
+-        internet,bt,dnd,cast,flashlight,airplane,rotation,wallet,alarm,controls,screenrecord,battery
++        internet,battery,bt,flashlight,dnd,airplane,location,rotation,oxygen_screenshot,nfc,hotspot,cast,screenrecord
+     </string>
+ 
+     <!-- The default tiles to display in QuickSettings after the internet tile split-->
+     <string name="quick_settings_tiles_default_split" translatable="false">
+-        wifi,bt,cell,cast,dnd,wallet,airplane,rotation,flashlight,battery,alarm,controls,screenrecord
++        wifi,battery,bt,flashlight,dnd,airplane,cell,location,rotation,oxygen_screenshot,nfc,hotspot,cast,screenrecord
      </string>
  
 -    <!-- The default large tiles in Quick Settings after the internet tile split -->
--    <string-array name="quick_settings_large_tiles_default_split" translatable="false">
--        <item>wifi</item>
++    <!-- The default large tiles in Quick Settings after the internet tile split (OxygenRR: internet and power mode are wide, the rest are compact) -->
+     <string-array name="quick_settings_large_tiles_default_split" translatable="false">
++        <item>internet</item>
+         <item>wifi</item>
 -        <item>bt</item>
 -        <item>cell</item>
 -        <item>cast</item>
 -        <item>dnd</item>
 -        <item>wallet</item>
--    </string-array>
-+    <!-- The default large tiles in Quick Settings after the internet tile split (OxygenRR: all compact 1x1 in 4-col grid) -->
-+    <string-array name="quick_settings_large_tiles_default_split" translatable="false" />
++        <item>battery</item>
+     </string-array>
      <!-- The class path of the Safety Quick Settings Tile -->
      <string name="safety_quick_settings_tile_class" translatable="false">
-         com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService
-@@ -107,7 +100,7 @@
+@@ -107,7 +104,7 @@
  
      <!-- Tiles native to System UI. Order should match "quick_settings_tiles_default" -->
      <string name="quick_settings_tiles_stock" translatable="false">
 -        internet,wifi,bt,flashlight,dnd,modes_dnd,alarm,airplane,nfc,controls,wallet,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,font_scaling,record_issue,hearing_devices,notes,desktopeffects,cell,ambient_display,aod,caffeine,heads_up,powershare,profiles,reading_mode,sync,usb_tether,vpn
-+        internet,wifi,bt,flashlight,dnd,modes_dnd,alarm,airplane,nfc,controls,wallet,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,font_scaling,record_issue,hearing_devices,notes,desktopeffects,cell,ambient_display,aod,caffeine,heads_up,powershare,profiles,reading_mode,sync,usb_tether,vpn,oxygen_screenshot
++        internet,wifi,bt,flashlight,dnd,modes_dnd,alarm,airplane,nfc,controls,wallet,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,font_scaling,record_issue,hearing_devices,notes,desktopeffects,cell,ambient_display,aod,caffeine,heads_up,powershare,reading_mode,sync,usb_tether,vpn,oxygen_screenshot
      </string>
  
      <!-- The tiles to display in QuickSettings -->
 diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
-index 937b1a03c4d0..d90d3843cd9a 100644
+index 937b1a03c4d0..5e325e678b59 100644
 --- a/packages/SystemUI/res/values/dimens.xml
 +++ b/packages/SystemUI/res/values/dimens.xml
 @@ -351,8 +351,8 @@
@@ -176,17 +411,39 @@ index 937b1a03c4d0..d90d3843cd9a 100644
  
 -    <!-- Radius for notifications corners without adjacent notifications -->
 -    <dimen name="notification_corner_radius">28dp</dimen>
-+    <!-- Radius for notifications corners without adjacent notifications (OxygenRR 8dp) -->
-+    <dimen name="notification_corner_radius">8dp</dimen>
++    <!-- Radius for notifications corners without adjacent notifications (OxygenRR 20dp) -->
++    <dimen name="notification_corner_radius">20dp</dimen>
  
      <!-- Stroke width for notifications focus state overlay, see id/notification_focus_outline -->
      <dimen name="notification_focus_stroke_width">3dp</dimen>
+@@ -361,7 +361,7 @@
+     <dimen name="notification_corner_animation_distance">48dp</dimen>
+ 
+     <!-- Radius for notifications corners with adjacent notifications -->
+-    <dimen name="notification_corner_radius_small">4dp</dimen>
++    <dimen name="notification_corner_radius_small">6dp</dimen>
+ 
+     <!-- the padding of the shelf icon container -->
+     <dimen name="shelf_icon_container_padding">13dp</dimen>
+diff --git a/packages/SystemUI/res/values/ids.xml b/packages/SystemUI/res/values/ids.xml
+index 626d911bd8ef..2870c1000f81 100644
+--- a/packages/SystemUI/res/values/ids.xml
++++ b/packages/SystemUI/res/values/ids.xml
+@@ -227,6 +227,8 @@
+     <item type="id" name="nssl_guideline" />
+     <item type="id" name="nssl_placeholder" />
+     <item type="id" name="nssl_placeholder_barrier_bottom" />
++    <item type="id" name="oxygen_nssl_guideline" />
++    <item type="id" name="oxygen_nssl_barrier_top" />
+     <item type="id" name="small_clock_guideline_top" />
+     <item type="id" name="smart_space_barrier_top" />
+     <item type="id" name="smart_space_barrier_bottom" />
 diff --git a/packages/SystemUI/res/values/oxygenrr_strings.xml b/packages/SystemUI/res/values/oxygenrr_strings.xml
 new file mode 100644
-index 000000000000..03fbdd05a463
+index 000000000000..af42cfcb3fb2
 --- /dev/null
 +++ b/packages/SystemUI/res/values/oxygenrr_strings.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,14 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="oxygenrr_power_mode_title">Power Mode</string>
@@ -198,28 +455,40 @@ index 000000000000..03fbdd05a463
 +    <string name="oxygenrr_charging_usb">USB</string>
 +    <string name="oxygenrr_charging_wireless">Wireless</string>
 +    <string name="oxygenrr_screenshot_tile_label">Allow screenshots</string>
++    <string name="oxygenrr_charging_fast">Fast</string>
++    <string name="oxygenrr_charging_standard">Standard</string>
 +</resources>
 diff --git a/packages/SystemUI/res/values/shade_dimens.xml b/packages/SystemUI/res/values/shade_dimens.xml
-index 01ba1d035c2a..866bdf0ab7f1 100644
+index 01ba1d035c2a..f3efa6629877 100644
 --- a/packages/SystemUI/res/values/shade_dimens.xml
 +++ b/packages/SystemUI/res/values/shade_dimens.xml
-@@ -27,12 +27,12 @@
+@@ -27,18 +27,22 @@
  
      <dimen name="overlay_shade_panel_shape_radius">46dp</dimen>
  
 -    <!-- QS shade overlay common tiles -->
 -    <dimen name="common_tile_default_active_icon_corner_radius">16dp</dimen>
 -    <dimen name="common_tile_default_active_tile_corner_radius">24dp</dimen>
-+    <!-- QS shade overlay common tiles (OxygenRR sharp square corners) -->
-+    <dimen name="common_tile_default_active_icon_corner_radius">10dp</dimen>
-+    <dimen name="common_tile_default_active_tile_corner_radius">10dp</dimen>
++    <!-- QS shade overlay common tiles (OxygenRR 20dp cards) -->
++    <dimen name="common_tile_default_active_icon_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_active_tile_corner_radius">20dp</dimen>
      <dimen name="common_tile_default_dual_target_end_padding">8dp</dimen>
      <dimen name="common_tile_default_icon_size">32dp</dimen>
 -    <dimen name="common_tile_default_inactive_icon_corner_radius">50dp</dimen>
-+    <dimen name="common_tile_default_inactive_icon_corner_radius">10dp</dimen>
++    <dimen name="common_tile_default_inactive_icon_corner_radius">20dp</dimen>
      <dimen name="common_tile_default_inactive_tile_corner_radius">@dimen/common_tile_default_inactive_icon_corner_radius</dimen>
      <dimen name="common_tile_default_large_tile_icon_size">28dp</dimen>
      <dimen name="common_tile_default_start_padding">8dp</dimen>
+     <dimen name="common_tile_default_tile_height">72dp</dimen>
+     <dimen name="common_tile_default_toggle_target_size">56dp</dimen>
+ 
++    <!-- OxygenRR: larger than half the height means a circle or a pill -->
++    <dimen name="oxygen_qs_toggle_corner_radius">36dp</dimen>
++    <dimen name="oxygen_qs_slider_corner_radius">28dp</dimen>
++
+     <!-- QS shade overlay brightness bar -->
+     <dimen name="overlay_qs_layout_brightness_icon_size">28dp</dimen>
+     <dimen name="overlay_qs_layout_brightness_thumb_height">52dp</dimen>
 diff --git a/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt b/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt
 index 26d5562a3b30..0af2814812f7 100644
 --- a/packages/SystemUI/src/com/android/systemui/battery/BatterySaverModule.kt
@@ -233,28 +502,303 @@ index 26d5562a3b30..0af2814812f7 100644
                      ),
                  instanceId = uiEventLogger.getNewInstanceId(),
                  category = TileCategory.UTILITIES,
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
+index f189327a0e3e..e94b7255395e 100644
+--- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
+@@ -97,6 +97,7 @@ import com.android.systemui.doze.DozeReceiver;
+ import com.android.systemui.dump.DumpManager;
+ import com.android.systemui.keyguard.ScreenLifecycle;
+ import com.android.systemui.keyguard.WakefulnessLifecycle;
++import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor;
+ import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionInteractor;
+ import com.android.systemui.log.SessionTracker;
+ import com.android.systemui.plugins.FalsingManager;
+@@ -189,6 +190,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+     @NonNull private final UdfpsOverlayInteractor mUdfpsOverlayInteractor;
+     @NonNull private final PowerInteractor mPowerInteractor;
+     @NonNull private final BrightnessMirrorShowingInteractor mBrightnessMirrorShowingInteractor;
++    @NonNull private final KeyguardInteractor mKeyguardInteractor;
+     @NonNull private final CoroutineScope mScope;
+     @NonNull private final InputManager mInputManager;
+     @NonNull private final SelectedUserInteractor mSelectedUserInteractor;
+@@ -327,6 +329,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+                         mUdfpsOverlayInteractor,
+                         mPowerInteractor,
+                         mBrightnessMirrorShowingInteractor,
++                        mKeyguardInteractor,
+                         mScope,
+                         mSceneInteractorLazy
+                     )));
+@@ -726,6 +729,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+             @NonNull UdfpsOverlayInteractor udfpsOverlayInteractor,
+             @NonNull PowerInteractor powerInteractor,
+             @NonNull BrightnessMirrorShowingInteractor brightnessMirrorShowingInteractor,
++            @NonNull KeyguardInteractor keyguardInteractor,
+             @Application CoroutineScope scope,
+             UserActivityNotifier userActivityNotifier,
+             Lazy<WakefulnessLifecycle> wakefulnessLifecycle,
+@@ -773,6 +777,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+         mUdfpsOverlayInteractor = udfpsOverlayInteractor;
+         mPowerInteractor = powerInteractor;
+         mBrightnessMirrorShowingInteractor = brightnessMirrorShowingInteractor;
++        mKeyguardInteractor = keyguardInteractor;
+         mScope = scope;
+         mInputManager = inputManager;
+         mSelectedUserInteractor = selectedUserInteractor;
+@@ -973,7 +978,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+                     true /* isAod */);
+         };
+ 
+-        if (isScreenOffUnlockEnabled() || mScreenOn) {
++        // Optical sensors need the panel lit, so they wait for onScreenTurnedOn
++        if ((isScreenOffUnlockEnabled() && !isOptical()) || mScreenOn) {
+             mAodInterruptRunnable.run();
+             mAodInterruptRunnable = null;
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt
+index 9bad5e124f0a..a8f1c5f00c45 100644
+--- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt
+@@ -52,6 +52,7 @@ import com.android.systemui.biometrics.ui.viewmodel.DeviceEntryUdfpsTouchOverlay
+ import com.android.systemui.biometrics.ui.viewmodel.PromptUdfpsTouchOverlayViewModel
+ import com.android.systemui.brightness.domain.interactor.BrightnessMirrorShowingInteractor
+ import com.android.systemui.dagger.qualifiers.Application
++import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor
+ import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionInteractor
+ import com.android.systemui.keyguard.shared.model.KeyguardState
+ import com.android.systemui.power.domain.interactor.PowerInteractor
+@@ -98,6 +99,7 @@ constructor(
+     private val udfpsOverlayInteractor: UdfpsOverlayInteractor,
+     private val powerInteractor: PowerInteractor,
+     private val brightnessMirrorShowingInteractor: BrightnessMirrorShowingInteractor,
++    private val keyguardInteractor: KeyguardInteractor,
+     @Application private val scope: CoroutineScope,
+     sceneInteractor: Lazy<SceneInteractor>,
+ ) {
+@@ -147,7 +149,7 @@ constructor(
+ 
+     private val udfpsHelper: UdfpsHelper? = if (useFrameworkDimming) {
+         UdfpsHelper(context, windowManager, shadeInteractor, requestReason,
+-                brightnessMirrorShowingInteractor)
++                brightnessMirrorShowingInteractor, keyguardInteractor)
+     } else {
+         null
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsHelper.kt b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsHelper.kt
+index af069676ce6a..8a872ab8a2bd 100644
+--- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsHelper.kt
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsHelper.kt
+@@ -32,10 +32,15 @@ import androidx.core.view.isVisible
+ import androidx.lifecycle.Lifecycle
+ import androidx.lifecycle.repeatOnLifecycle
+ import com.android.systemui.brightness.domain.interactor.BrightnessMirrorShowingInteractor
++import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor
++import com.android.systemui.keyguard.shared.model.DozeStateModel
+ import com.android.systemui.lifecycle.repeatWhenAttached
+ import com.android.systemui.shade.domain.interactor.ShadeInteractor
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Job
++import kotlinx.coroutines.flow.combine
++import kotlinx.coroutines.flow.distinctUntilChanged
++import kotlinx.coroutines.flow.map
+ import kotlinx.coroutines.launch
+ 
+ private const val TAG = "UdfpsHelper"
+@@ -51,6 +56,7 @@ class UdfpsHelper(
+     private val shadeInteractor: ShadeInteractor,
+     @RequestReason val requestReason: Int,
+     private val brightnessMirrorShowingInteractor: BrightnessMirrorShowingInteractor,
++    private val keyguardInteractor: KeyguardInteractor,
+     private var view: View = View(context).apply {
+         setBackgroundColor(Color.BLACK)
+         visibility = View.GONE
+@@ -204,12 +210,24 @@ class UdfpsHelper(
+ 
+     private suspend fun listenForShadeTouchability(scope: CoroutineScope): Job {
+         return scope.launch {
+-            shadeInteractor.isShadeTouchable.collect {
+-                view.isVisible = it
++            // A press on the dark screen pulses without UI, where the shade isn't touchable. The
++            // panel has to be in GHBM then too, or the sensor sees only a dark image.
++            val isPressedInDoze =
++                keyguardInteractor.dozeTransitionModel
++                    .map {
++                        it.to == DozeStateModel.DOZE_PULSING_WITHOUT_UI ||
++                            it.to == DozeStateModel.DOZE_PULSING_AUTH_UI
++                    }
++                    .distinctUntilChanged()
++            combine(shadeInteractor.isShadeTouchable, isPressedInDoze, ::Pair).collect {
++                (isShadeTouchable, isPressedInDoze) ->
++                view.isVisible = isShadeTouchable || isPressedInDoze
+                 if (view.isVisible) {
+                     brightnessToAlpha()
+                     alphaAnimator.cancel()
+-                    alphaAnimator.start()
++                    if (!isPressedInDoze) {
++                        alphaAnimator.start()
++                    }
+                 }
+             }
+         }
 diff --git a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
-index 9f143740c78a..a8b65582029b 100644
+index 9f143740c78a..56f3b5c20555 100644
 --- a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
 +++ b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
-@@ -162,7 +162,12 @@ fun BrightnessSlider(
-                 SeekableSliderTrackerConfig(),
-             )
-         }
--    val colors = SystemUISliderColors.Defaults
-+    val colors =
-+        SystemUISliderColors.Defaults.copy(
-+            thumbColor = OxygenRed,
-+            activeTrackColor = OxygenRed,
-+            inactiveTrackColor = Color(0xFF262626),
-+        )
+@@ -23,11 +23,7 @@ import android.os.UserHandle
+ import android.view.MotionEvent
+ import androidx.annotation.VisibleForTesting
+ import androidx.compose.animation.animateColorAsState
+-import androidx.compose.animation.core.Animatable
+-import androidx.compose.animation.core.AnimationVector1D
+-import androidx.compose.animation.core.VectorConverter
+ import androidx.compose.animation.core.animateFloatAsState
+-import androidx.compose.animation.core.tween
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.gestures.Orientation
+@@ -40,15 +36,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+-import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.CornerSize
++import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.ExperimentalMaterial3Api
+ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+ import androidx.compose.material3.Icon
+ import androidx.compose.material3.IconButton
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Slider
+-import androidx.compose.material3.SliderDefaults
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+@@ -65,8 +60,8 @@ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
++import androidx.compose.ui.draw.drawBehind
+ import androidx.compose.ui.draw.drawWithCache
+-import androidx.compose.ui.draw.drawWithContent
+ import androidx.compose.ui.geometry.CornerRadius
+ import androidx.compose.ui.geometry.Offset
+ import androidx.compose.ui.geometry.Size
+@@ -74,6 +69,7 @@ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.ColorFilter
+ import androidx.compose.ui.graphics.asImageBitmap
+ import androidx.compose.ui.graphics.drawscope.DrawScope
++import androidx.compose.ui.graphics.drawscope.clipRect
+ import androidx.compose.ui.graphics.drawscope.scale
+ import androidx.compose.ui.graphics.drawscope.translate
+ import androidx.compose.ui.graphics.painter.BitmapPainter
+@@ -82,6 +78,7 @@ import androidx.compose.ui.graphics.painter.Painter
+ import androidx.compose.ui.input.pointer.pointerInteropFilter
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.colorResource
++import androidx.compose.ui.res.dimensionResource
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.semantics
+@@ -101,11 +98,6 @@ import com.android.compose.theme.LocalAndroidColorScheme
+ import com.android.compose.ui.graphics.drawInOverlay
+ import com.android.systemui.biometrics.Utils.toBitmap
+ import com.android.systemui.brightness.domain.model.GammaBrightness
+-import com.android.systemui.brightness.ui.compose.AnimationSpecs.IconAppearSpec
+-import com.android.systemui.brightness.ui.compose.AnimationSpecs.IconDisappearSpec
+-import com.android.systemui.brightness.ui.compose.InternalDimensions.IconPadding
+-import com.android.systemui.brightness.ui.compose.InternalDimensions.SliderTrackRoundedCorner
+-import com.android.systemui.brightness.ui.compose.InternalDimensions.ThumbTrackGapSize
+ import com.android.systemui.brightness.ui.viewmodel.BrightnessSliderViewModel
+ import com.android.systemui.brightness.ui.viewmodel.Drag
+ import com.android.systemui.common.shared.colors.SystemUISliderColors
+@@ -120,7 +112,6 @@ import com.android.systemui.res.R
+ import com.android.systemui.util.policy.PolicyRestriction
+ import lineageos.providers.LineageSettings
+ import platform.test.motion.compose.values.MotionTestValueKey
+-import platform.test.motion.compose.values.motionTestValues
  
-     // The value state is recreated every time gammaValue changes, so we recreate this derivedState
-     // We have to use value as that's the value that changes when the user is dragging (gammaValue
-@@ -325,44 +330,9 @@ fun BrightnessSlider(
-                             iconInactiveAlphaAnimatable.value exportAs
-                                 BrightnessSliderMotionTestKeys.InactiveIconAlpha
-                         }
+ @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+ @Composable
+@@ -190,26 +181,7 @@ fun BrightnessSlider(
+                 }
+             }
+         }
+-    val activeIconColor = colors.activeTickColor
+     val iconSize = dimensions.iconSize
+-    val inactiveIconColor = colors.inactiveTickColor
+-    // Offset from the right
+-    val trackIcon: DrawScope.(Offset, Color, Float) -> Unit = remember {
+-        { offset, color, alpha ->
+-            val rtl = layoutDirection == LayoutDirection.Rtl
+-            scale(if (rtl) -1f else 1f, 1f) {
+-                translate(offset.x - IconPadding.toPx() - iconSize.toSize().width, offset.y) {
+-                    with(painter) {
+-                        draw(
+-                            iconSize.toSize(),
+-                            colorFilter = ColorFilter.tint(color),
+-                            alpha = alpha,
+-                        )
+-                    }
+-                }
+-            }
+-        }
+-    }
+ 
+     val cr = context.contentResolver
+     val hasAutoBrightness = context.resources.getBoolean(
+@@ -280,92 +252,38 @@ fun BrightnessSlider(
+                     }
+                 },
+         interactionSource = interactionSource,
+-        thumb = {
+-            SliderDefaults.Thumb(
+-                interactionSource = interactionSource,
+-                enabled = enabled,
+-                thumbSize = DpSize(dimensions.thumbWidth, dimensions.thumbHeight),
+-                colors = colors,
+-            )
+-        },
++        // OxygenRR: a filled pill without a handle; the icon stays put and flips color as the fill
++        // passes under it.
++        thumb = { Spacer(Modifier) },
+         track = { sliderState ->
+-            var showIconActive by remember { mutableStateOf(true) }
+-            val iconActiveAlphaAnimatable = remember {
+-                Animatable(
+-                    initialValue = 1f,
+-                    typeConverter = Float.VectorConverter,
+-                    label = "iconActiveAlpha",
+-                )
+-            }
+-
+-            val iconInactiveAlphaAnimatable = remember {
+-                Animatable(
+-                    initialValue = 0f,
+-                    typeConverter = Float.VectorConverter,
+-                    label = "iconInactiveAlpha",
+-                )
+-            }
+-
+-            LaunchedEffect(iconActiveAlphaAnimatable, iconInactiveAlphaAnimatable, showIconActive) {
+-                if (showIconActive) {
+-                    launch { iconActiveAlphaAnimatable.appear() }
+-                    launch { iconInactiveAlphaAnimatable.disappear() }
+-                } else {
+-                    launch { iconActiveAlphaAnimatable.disappear() }
+-                    launch { iconInactiveAlphaAnimatable.appear() }
+-                }
+-            }
+-
+-            SliderDefaults.Track(
+-                sliderState = sliderState,
+-                modifier =
+-                    Modifier.motionTestValues {
+-                            iconActiveAlphaAnimatable.value exportAs
+-                                BrightnessSliderMotionTestKeys.ActiveIconAlpha
+-                            iconInactiveAlphaAnimatable.value exportAs
+-                                BrightnessSliderMotionTestKeys.InactiveIconAlpha
+-                        }
 -                        .height(dimensions.trackHeight)
 -                        .drawWithContent {
 -                            drawContent()
@@ -289,49 +833,167 @@ index 9f143740c78a..a8b65582029b 100644
 -                                    activeIconColor,
 -                                    iconActiveAlphaAnimatable.value,
 -                                )
--                            }
++            Box(
++                Modifier.fillMaxWidth()
++                    .height(dimensions.trackHeight)
++                    .clip(
++                        RoundedCornerShape(
++                            dimensionResource(R.dimen.oxygen_qs_slider_corner_radius)
++                        )
++                    )
++                    .drawBehind {
++                        val rtl = layoutDirection == LayoutDirection.Rtl
++                        scale(if (rtl) -1f else 1f, 1f) {
++                            val fillEnd = size.width * sliderState.coercedValueAsFraction
++                            val icon = iconSize.toSize()
++                            val drawIcon: DrawScope.(Color) -> Unit = { color ->
++                                translate(IconPadding.toPx(), (size.height - icon.height) / 2) {
++                                    with(painter) {
++                                        draw(icon, colorFilter = ColorFilter.tint(color))
++                                    }
++                                }
++                            }
++                            drawRect(PillTrack)
++                            drawIcon(PillFill)
++                            clipRect(right = fillEnd) {
++                                drawRect(PillFill)
++                                drawIcon(PillIconOnFill)
+                             }
 -                        },
-+                        .height(dimensions.trackHeight),
-                 trackCornerSize = SliderTrackRoundedCorner,
+-                trackCornerSize = SliderTrackRoundedCorner,
 -                trackInsideCornerSize = 2.dp,
-+                trackInsideCornerSize = 3.dp,
-                 drawStopIndicator = null,
-                 thumbTrackGapSize = ThumbTrackGapSize,
-                 colors = colors,
-@@ -581,11 +551,11 @@ data class BrightnessSliderDimensions(
+-                drawStopIndicator = null,
+-                thumbTrackGapSize = ThumbTrackGapSize,
+-                colors = colors,
++                        }
++                    }
+             )
+         },
+     )
+@@ -441,8 +359,8 @@ private fun drawAutoBrightnessButton(
+     IconButton(
+         onClick = { coroutineScope.launch { onIconClick() } },
+         modifier = Modifier
+-            .size(52.dp)
+-            .clip(CircleShape)
++            .size(44.dp)
++            .clip(RoundedCornerShape(dimensionResource(R.dimen.oxygen_qs_toggle_corner_radius)))
+             .background(backgroundColor)
+     ) {
+         Icon(
+@@ -527,7 +445,7 @@ fun BrightnessSliderContainer(
+             modifier =
+                 Modifier.borderOnFocus(
+                         color = MaterialTheme.colorScheme.secondary,
+-                        cornerSize = CornerSize(SliderTrackRoundedCorner),
++                        cornerSize = CornerSize(50),
+                     )
+                     .then(if (viewModel.showMirror) Modifier.drawInOverlay() else Modifier)
+                     .sliderBackground(
+@@ -569,8 +487,6 @@ data class ContainerColors(val idleColor: Color, val mirrorColor: Color) {
+ 
+ data class BrightnessSliderDimensions(
+     val iconSize: DpSize,
+-    val thumbHeight: Dp,
+-    val thumbWidth: Dp,
+     val trackHeight: Dp,
+     val verticalPadding: Dp,
+     val backgroundRoundedCorner: Dp,
+@@ -580,34 +496,20 @@ data class BrightnessSliderDimensions(
+     companion object {
          val Default =
              BrightnessSliderDimensions(
-                 iconSize = DpSize(28.dp, 28.dp),
+-                iconSize = DpSize(28.dp, 28.dp),
 -                thumbHeight = 52.dp,
 -                thumbWidth = 4.dp,
 -                trackHeight = 40.dp,
-+                thumbHeight = 18.dp,
-+                thumbWidth = 18.dp,
-+                trackHeight = 6.dp,
++                iconSize = DpSize(24.dp, 24.dp),
++                trackHeight = 44.dp,
                  verticalPadding = 6.dp,
 -                backgroundRoundedCorner = 24.dp,
-+                backgroundRoundedCorner = 12.dp,
-                 backgroundFrameWidth = 10.dp,
+-                backgroundFrameWidth = 10.dp,
++                backgroundRoundedCorner = 28.dp,
++                backgroundFrameWidth = 6.dp,
                  backgroundFrameHeight = 6.dp,
              )
-@@ -593,11 +563,13 @@ data class BrightnessSliderDimensions(
+     }
  }
  
- private object InternalDimensions {
+-private object InternalDimensions {
 -    val SliderTrackRoundedCorner = 12.dp
-+    val SliderTrackRoundedCorner = 3.dp
-     val IconPadding = 6.dp
+-    val IconPadding = 6.dp
 -    val ThumbTrackGapSize = 6.dp
-+    val ThumbTrackGapSize = 0.dp
- }
+-}
+-
+-private object AnimationSpecs {
+-    val IconAppearSpec = tween<Float>(durationMillis = 100, delayMillis = 33)
+-    val IconDisappearSpec = tween<Float>(durationMillis = 50)
+-}
+-
+-private suspend fun Animatable<Float, AnimationVector1D>.appear() =
+-    animateTo(targetValue = 1f, animationSpec = IconAppearSpec)
+-
+-private suspend fun Animatable<Float, AnimationVector1D>.disappear() =
+-    animateTo(targetValue = 0f, animationSpec = IconDisappearSpec)
++private val IconPadding = 14.dp
++private val PillTrack = Color(0xFF242424)
++private val PillFill = Color(0xFFF2F2F2)
++private val PillIconOnFill = Color(0xFF141414)
  
-+private val OxygenRed = Color(0xFFEB0028)
+ @VisibleForTesting
+ object BrightnessSliderMotionTestKeys {
+diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/DefaultNotificationStackScrollLayoutSection.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/DefaultNotificationStackScrollLayoutSection.kt
+index 4bfe5f0458c5..f6088bbe6ee8 100644
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/DefaultNotificationStackScrollLayoutSection.kt
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/DefaultNotificationStackScrollLayoutSection.kt
+@@ -18,6 +18,8 @@
+ package com.android.systemui.keyguard.ui.view.layout.sections
+ 
+ import android.content.Context
++import android.content.res.Configuration
++import androidx.constraintlayout.widget.Barrier
+ import androidx.constraintlayout.widget.ConstraintSet
+ import androidx.constraintlayout.widget.ConstraintSet.BOTTOM
+ import androidx.constraintlayout.widget.ConstraintSet.END
+@@ -60,10 +62,26 @@ constructor(
+                 context.resources.getBoolean(R.bool.config_use_large_screen_shade_header)
+             val marginTopLargeScreen =
+                 largeScreenHeaderHelperLazy.get().getLargeScreenHeaderHeight()
++            val isPortrait =
++                context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
++            // OxygenRR: keep the notifications within reach of the thumb. They start below the
++            // clock or at the guideline, whichever is lower.
++            create(R.id.oxygen_nssl_guideline, ConstraintSet.HORIZONTAL_GUIDELINE)
++            setGuidelinePercent(
++                R.id.oxygen_nssl_guideline,
++                if (isPortrait) NOTIFICATIONS_TOP_FRACTION else 0f,
++            )
++            createBarrier(
++                R.id.oxygen_nssl_barrier_top,
++                Barrier.BOTTOM,
++                0,
++                R.id.smart_space_barrier_bottom,
++                R.id.oxygen_nssl_guideline,
++            )
+             connect(
+                 R.id.nssl_placeholder,
+                 TOP,
+-                R.id.smart_space_barrier_bottom,
++                R.id.oxygen_nssl_barrier_top,
+                 BOTTOM,
+                 bottomMargin +
+                     if (useLargeScreenHeader) {
+@@ -78,4 +96,8 @@ constructor(
+             addNotificationPlaceholderBarrier(this)
+         }
+     }
 +
- private object AnimationSpecs {
-     val IconAppearSpec = tween<Float>(durationMillis = 100, delayMillis = 33)
-     val IconDisappearSpec = tween<Float>(durationMillis = 50)
++    private companion object {
++        const val NOTIFICATIONS_TOP_FRACTION = 0.42f
++    }
+ }
 diff --git a/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt b/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt
-index b0c97f7ee88b..1afb39948ace 100644
+index b0c97f7ee88b..6f4668806314 100644
 --- a/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt
 +++ b/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt
 @@ -26,6 +26,7 @@ import com.android.systemui.qs.tiles.AmbientDisplayTile
@@ -342,7 +1004,36 @@ index b0c97f7ee88b..1afb39948ace 100644
  import com.android.systemui.qs.tiles.PowerShareTile
  import com.android.systemui.qs.tiles.ProfilesTile
  import com.android.systemui.qs.tiles.ReadingModeTile
-@@ -75,6 +76,12 @@ interface LineageModule {
+@@ -34,7 +35,9 @@ import com.android.systemui.qs.tiles.UsbTetherTile
+ import com.android.systemui.qs.tiles.VpnTile
+ import com.android.systemui.qs.tiles.base.shared.model.QSTileConfig
+ import com.android.systemui.qs.tiles.base.shared.model.QSTileUIConfig
++import com.android.systemui.qs.tiles.impl.battery.domain.OxygenPowerModeStartable
+ import com.android.systemui.res.R
++import com.android.systemui.screenshot.ThreeFingerScreenshotStartable
+ 
+ import dagger.Binds
+ import dagger.Module
+@@ -51,6 +54,18 @@ interface LineageModule {
+     @ClassKey(AccessoryPopupStartable::class)
+     fun bindAccessoryPopupStartable(startable: AccessoryPopupStartable): CoreStartable
+ 
++    /** Inject OxygenPowerModeStartable into the CoreStartable map */
++    @Binds
++    @IntoMap
++    @ClassKey(OxygenPowerModeStartable::class)
++    fun bindOxygenPowerModeStartable(startable: OxygenPowerModeStartable): CoreStartable
++
++    /** Inject ThreeFingerScreenshotStartable into the CoreStartable map */
++    @Binds
++    @IntoMap
++    @ClassKey(ThreeFingerScreenshotStartable::class)
++    fun bindThreeFingerScreenshotStartable(startable: ThreeFingerScreenshotStartable): CoreStartable
++
+     /** Inject AmbientDisplayTile into tileMap in QSModule */
+     @Binds
+     @IntoMap
+@@ -75,6 +90,12 @@ interface LineageModule {
      @StringKey(HeadsUpTile.TILE_SPEC)
      fun bindHeadsUpTile(headsUpTile: HeadsUpTile): QSTileImpl<*>
  
@@ -355,7 +1046,7 @@ index b0c97f7ee88b..1afb39948ace 100644
      /** Inject PowerShareTile into tileMap in QSModule */
      @Binds
      @IntoMap
-@@ -116,6 +123,7 @@ interface LineageModule {
+@@ -116,6 +137,7 @@ interface LineageModule {
          const val AOD_TILE_SPEC = "aod"
          const val CAFFEINE_TILE_SPEC = "caffeine"
          const val HEADS_UP_TILE_SPEC = "heads_up"
@@ -363,7 +1054,7 @@ index b0c97f7ee88b..1afb39948ace 100644
          const val POWERSHARE_TILE_SPEC = "powershare"
          const val PROFILES_TILE_SPEC = "profiles"
          const val READING_MODE_TILE_SPEC = "reading_mode"
-@@ -183,6 +191,21 @@ interface LineageModule {
+@@ -183,6 +205,21 @@ interface LineageModule {
                  category = TileCategory.ACCESSIBILITY,
              )
  
@@ -386,10 +1077,41 @@ index b0c97f7ee88b..1afb39948ace 100644
          @IntoMap
          @StringKey(POWERSHARE_TILE_SPEC)
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
-index 7e5adc5b30bf..d57fc1ae7e8e 100644
+index 7e5adc5b30bf..5244d41106dd 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/composefragment/QSFragmentCompose.kt
-@@ -1569,9 +1569,9 @@ private fun rememberQsBrightnessSettings(): QsBrightnessSettings {
+@@ -147,6 +147,7 @@ import com.android.systemui.qs.composefragment.viewmodel.QSFragmentComposeViewMo
+ import com.android.systemui.qs.footer.ui.compose.FooterActions
+ import com.android.systemui.qs.panels.shared.model.QSFragmentComposeClippingTableLog
+ import com.android.systemui.qs.panels.ui.compose.EditMode
++import com.android.systemui.qs.panels.ui.compose.LocalSliderBelowCards
+ import com.android.systemui.qs.panels.ui.compose.QuickQuickSettings
+ import com.android.systemui.qs.panels.ui.compose.TileGrid
+ import com.android.systemui.qs.shared.ui.QuickSettings.Elements
+@@ -1490,7 +1491,8 @@ fun QuickSettingsLayout(
+         verticalArrangement = spacedBy(dimensionResource(R.dimen.qs_tile_margin_vertical)),
+         horizontalAlignment = Alignment.CenterHorizontally
+     ) {
+-        if (showSlider != 0 && sliderAtTop) {
++        val showAtTop = showSlider != 0 && sliderAtTop
++        if (showAtTop && mediaInRow) {
+             brightness()
+         }
+ 
+@@ -1503,7 +1505,11 @@ fun QuickSettingsLayout(
+                 Box(modifier = Modifier.weight(1f)) { media() }
+             }
+         } else {
+-            tiles()
++            CompositionLocalProvider(
++                LocalSliderBelowCards provides if (showAtTop) brightness else null
++            ) {
++                tiles()
++            }
+             if (showSlider != 0 && !sliderAtTop) {
+                 brightness()
+             }
+@@ -1569,9 +1575,9 @@ private fun rememberQsBrightnessSettings(): QsBrightnessSettings {
          val position = runCatching {
              LineageSettings.Secure.getIntForUser(
                  cr, LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION,
@@ -401,46 +1123,628 @@ index 7e5adc5b30bf..d57fc1ae7e8e 100644
  
          val showSliderValue = runCatching {
              LineageSettings.Secure.getIntForUser(
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepository.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepository.kt
+index 2ab93a4ef745..18955aaaba55 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepository.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepository.kt
+@@ -16,15 +16,20 @@
+ 
+ package com.android.systemui.qs.panels.data.repository
+ 
++import android.content.res.Configuration
+ import android.content.res.Resources
++import android.os.UserHandle
+ import com.android.systemui.common.ui.data.repository.ConfigurationRepository
+ import com.android.systemui.dagger.SysUISingleton
+ import com.android.systemui.res.R
+ import com.android.systemui.shade.ShadeDisplayAware
+ import com.android.systemui.util.kotlin.emitOnStart
+ import com.android.systemui.util.kotlin.mapDirect
++import com.android.systemui.util.settings.SecureSettings
++import com.android.systemui.util.settings.SettingsProxyExt.observerFlow
+ import javax.inject.Inject
+ import kotlinx.coroutines.flow.Flow
++import kotlinx.coroutines.flow.merge
+ 
+ @SysUISingleton
+ class QSColumnsRepository
+@@ -32,6 +37,7 @@ class QSColumnsRepository
+ constructor(
+     @ShadeDisplayAware private val resources: Resources,
+     @ShadeDisplayAware configurationRepository: ConfigurationRepository,
++    private val secureSettings: SecureSettings,
+ ) {
+     val splitShadeColumns: Flow<Int> =
+         configurationRepository.onConfigurationChange.emitOnStart().mapDirect {
+@@ -42,9 +48,26 @@ constructor(
+             resources.getInteger(R.integer.quick_settings_dual_shade_num_columns)
+         }
+     val columns: Flow<Int> =
+-        configurationRepository.onConfigurationChange.emitOnStart().mapDirect {
+-            resources.getInteger(R.integer.quick_settings_infinite_grid_num_columns)
++        merge(
++                configurationRepository.onConfigurationChange,
++                secureSettings.observerFlow(UserHandle.USER_ALL, SETTING_COLUMNS),
++            )
++            .emitOnStart()
++            .mapDirect { currentColumns() }
++    val defaultColumns: Int = currentColumns()
++
++    /** The user's choice only applies to portrait, landscape has its own wider layout. */
++    private fun currentColumns(): Int {
++        val default = resources.getInteger(R.integer.quick_settings_infinite_grid_num_columns)
++        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
++            return default
+         }
+-    val defaultColumns: Int =
+-        resources.getInteger(R.integer.quick_settings_infinite_grid_num_columns)
++        val chosen = secureSettings.getIntForUser(SETTING_COLUMNS, 0, UserHandle.USER_CURRENT)
++        return if (chosen > 0) chosen else default
++    }
++
++    private companion object {
++        // Matches OxygenRRSettingsFragment
++        const val SETTING_COLUMNS = "oxygenrr_qs_columns"
++    }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt
+index b82d259725c6..af34a57e29d1 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt
+@@ -16,6 +16,10 @@
+ 
+ package com.android.systemui.qs.panels.ui.compose
+ 
++import android.content.res.Configuration
++import android.database.ContentObserver
++import android.os.UserHandle
++import android.provider.Settings
+ import androidx.compose.foundation.layout.Arrangement.spacedBy
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.PaddingValues
+@@ -29,13 +33,21 @@ import androidx.compose.foundation.pager.PagerState
+ import androidx.compose.foundation.pager.rememberPagerState
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.compositionLocalOf
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.runtime.remember
++import androidx.compose.runtime.setValue
+ import androidx.compose.runtime.snapshotFlow
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+ import androidx.compose.ui.input.nestedscroll.nestedScroll
++import androidx.compose.ui.platform.LocalConfiguration
++import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.res.dimensionResource
+ import androidx.compose.ui.res.integerResource
+ import androidx.compose.ui.unit.Velocity
+ import androidx.compose.ui.unit.dp
+@@ -50,17 +62,25 @@ import com.android.systemui.qs.panels.dagger.PaginatedBaseLayoutType
+ import com.android.systemui.qs.panels.ui.compose.Dimensions.FooterHeight
+ import com.android.systemui.qs.panels.ui.compose.Dimensions.InterPageSpacing
+ import com.android.systemui.qs.panels.ui.compose.toolbar.EditModeButton
++import com.android.systemui.qs.panels.ui.viewmodel.IconTilesViewModel
+ import com.android.systemui.qs.panels.ui.viewmodel.PaginatedGridViewModel
+ import com.android.systemui.qs.panels.ui.viewmodel.TileViewModel
+ import com.android.systemui.qs.panels.ui.viewmodel.toolbar.EditModeButtonViewModel
+ import com.android.systemui.res.R
+ import javax.inject.Inject
+ 
++/**
++ * OxygenRR: the slider that the grid draws below its first row when that row has wide cards, above
++ * all tiles otherwise. Null when the slider has its place outside of the grid.
++ */
++val LocalSliderBelowCards = compositionLocalOf<(@Composable () -> Unit)?> { null }
++
+ class PaginatedGridLayout
+ @Inject
+ constructor(
+     private val viewModelFactory: PaginatedGridViewModel.Factory,
+     @PaginatedBaseLayoutType private val delegateGridLayout: PaginatableGridLayout,
++    private val iconTilesViewModel: IconTilesViewModel,
+ ) : GridLayout by delegateGridLayout {
+     @Composable
+     override fun ContentScope.TileGrid(
+@@ -78,10 +98,24 @@ constructor(
+                 delegateGridLayout.viewModelFactory.create()
+             }
+ 
+-        val rows = integerResource(R.integer.quick_settings_paginated_grid_num_rows)
+-        val pages =
+-            remember(tiles, rows, *delegateGridViewModel.pageKeys) {
+-                delegateGridViewModel.splitIntoPages(tiles, rows)
++        val rows = rememberRows()
++        val slider = LocalSliderBelowCards.current
++        val hasSlider = slider != null
++        val (cards, pages) =
++            remember(tiles, rows, hasSlider, *delegateGridViewModel.pageKeys) {
++                val firstRow =
++                    if (hasSlider && rows > 1) {
++                        delegateGridViewModel.splitIntoPages(tiles, 1).firstOrNull().orEmpty()
++                    } else {
++                        emptyList()
++                    }
++                val hasCards = firstRow.any { !iconTilesViewModel.isIconTile(it.spec) }
++                if (hasCards && firstRow.size < tiles.size) {
++                    val rest = tiles.drop(firstRow.size)
++                    firstRow to delegateGridViewModel.splitIntoPages(rest, rows - 1)
++                } else {
++                    emptyList<TileViewModel>() to delegateGridViewModel.splitIntoPages(tiles, rows)
++                }
+             }
+ 
+         val pagerState = rememberPagerState(0) { pages.size }
+@@ -122,6 +156,26 @@ constructor(
+                     }
+                 }
+ 
++            if (slider != null) {
++                val spacing = dimensionResource(R.dimen.qs_tile_margin_vertical)
++                Column(
++                    modifier = Modifier.padding(bottom = { spacing.roundToPx() }),
++                    verticalArrangement = spacedBy(spacing),
++                ) {
++                    if (cards.isNotEmpty()) {
++                        with(delegateGridLayout) {
++                            TileGrid(
++                                tiles = cards,
++                                modifier = Modifier,
++                                listening = listening,
++                                enableRevealEffect = false,
++                            )
++                        }
++                    }
++                    slider()
++                }
++            }
++
+             /* Use negative padding equal with value equal to content padding. That way, each page
+              * layout extends to the sides, but the content is as if there was no padding. That
+              * way, the clipping bounds of the HorizontalPager extend beyond the tiles in each page.
+@@ -159,6 +213,42 @@ constructor(
+     }
+ }
+ 
++/** The user's choice only applies to portrait, landscape has its own shorter layout. */
++@Composable
++private fun rememberRows(): Int {
++    val context = LocalContext.current
++    val resolver = context.contentResolver
++    fun readChoice() =
++        Settings.Secure.getIntForUser(resolver, SETTING_ROWS, 0, UserHandle.USER_CURRENT)
++
++    var chosen by remember { mutableIntStateOf(readChoice()) }
++    DisposableEffect(resolver) {
++        val observer =
++            object : ContentObserver(context.mainThreadHandler) {
++                override fun onChange(selfChange: Boolean) {
++                    chosen = readChoice()
++                }
++            }
++        resolver.registerContentObserver(
++            Settings.Secure.getUriFor(SETTING_ROWS),
++            false,
++            observer,
++            UserHandle.USER_ALL,
++        )
++        onDispose { resolver.unregisterContentObserver(observer) }
++    }
++
++    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
++    return if (chosen > 0 && !landscape) {
++        chosen
++    } else {
++        integerResource(R.integer.quick_settings_paginated_grid_num_rows)
++    }
++}
++
++// Matches OxygenRRSettingsFragment
++private const val SETTING_ROWS = "oxygenrr_qs_rows"
++
+ private object Dimensions {
+     val FooterHeight = 48.dp
+     val InterPageSpacing = 16.dp
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
-index 2d6145d17d76..46706b6286ca 100644
+index 2d6145d17d76..0a5f5600b90a 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
-@@ -28,6 +28,7 @@ import androidx.compose.animation.animateColorAsState
- import androidx.compose.animation.core.animateDpAsState
- import androidx.compose.foundation.ExperimentalFoundationApi
- import androidx.compose.foundation.background
-+import androidx.compose.foundation.border
- import androidx.compose.foundation.clickable
- import androidx.compose.foundation.combinedClickable
- import androidx.compose.foundation.gestures.Orientation
-@@ -63,6 +64,7 @@ import androidx.compose.ui.semantics.Role
+@@ -36,12 +36,16 @@ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Arrangement.spacedBy
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.BoxScope
++import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.height
++import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
++import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.CornerSize
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.ReadOnlyComposable
+ import androidx.compose.runtime.State
+@@ -56,17 +60,24 @@ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.geometry.Size
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.Shape
++import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.platform.LocalConfiguration
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.platform.LocalResources
++import androidx.compose.ui.res.colorResource
++import androidx.compose.ui.res.dimensionResource
+ import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.semantics.clearAndSetSemantics
  import androidx.compose.ui.semantics.contentDescription
  import androidx.compose.ui.semantics.role
  import androidx.compose.ui.semantics.semantics
-+import androidx.compose.ui.unit.dp
  import androidx.compose.ui.semantics.stateDescription
  import androidx.compose.ui.semantics.toggleableState
++import androidx.compose.ui.text.style.TextAlign
++import androidx.compose.ui.text.style.TextOverflow
  import androidx.compose.ui.unit.Density
-@@ -227,6 +229,13 @@ fun ContentScope.Tile(
-                 modifier =
-                     modifier
-                         .then(surfaceRevealModifier)
-+                        .then(
-+                            if (colors.background != TileDefaults.OxygenActive) {
-+                                Modifier.border(1.dp, Color(0xFF262626), tileShape)
-+                            } else {
-+                                Modifier
-+                            }
-+                        )
-                         .borderOnFocus(
-                             color = MaterialTheme.colorScheme.secondary,
-                             tileShape.topEnd,
-@@ -523,16 +532,19 @@ object TileMotionTestKeys {
+ import androidx.compose.ui.unit.Dp
++import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.util.trace
+ import com.android.app.tracing.coroutines.launchTraced as launch
+ import com.android.compose.animation.Expandable
+@@ -176,7 +187,7 @@ fun ContentScope.Tile(
+             }
+ 
+         // TODO(b/361789146): Draw the shapes instead of clipping
+-        val tileShape by TileDefaults.animateTileShapeAsState(uiState)
++        val tileShape by TileDefaults.animateTileShapeAsState(uiState, iconOnly)
+         val animatedColor by animateColorAsState(colors.background, label = "QSTileBackgroundColor")
+         val isDualTarget = uiState.handlesToggleClick
+         val interactionSource = remember { MutableInteractionSource() }
+@@ -187,7 +198,7 @@ fun ContentScope.Tile(
+             val marginBottom =
+                 with(LocalDensity.current) { QuickSettingsShade.Dimensions.VerticalPadding.toPx() }
+ 
+-            val animatedCornerRadius by animateDpAsState(TileDefaults.tileRadius(uiState))
++            val animatedCornerRadius by animateDpAsState(TileDefaults.tileRadius(uiState, iconOnly))
+ 
+             val inactiveCornerRadius = InactiveIconCornerRadius
+             surfaceRevealModifier =
+@@ -217,135 +228,144 @@ fun ContentScope.Tile(
+             text = uiState.label,
+             modifier = modifier,
+             enabled = Flags.enableQsTileTooltips(),
+-        ) { modifier ->
+-            TileExpandable(
+-                expandable = expandable,
+-                color = { animatedColor },
+-                shape = tileShape,
++        ) { tooltipModifier ->
++            LabeledSmallTile(
++                enabled = iconOnly,
++                label = uiState.label,
+                 squishiness = squishiness,
+-                hapticsViewModel = hapticsViewModel,
+-                modifier =
+-                    modifier
+-                        .then(surfaceRevealModifier)
+-                        .borderOnFocus(
+-                            color = MaterialTheme.colorScheme.secondary,
+-                            tileShape.topEnd,
+-                        )
+-                        .sysuiResTag("tile_expandable")
+-                        .fillMaxWidth()
+-                        .bounceable(
+-                            currentBounceableInfo.bounceable,
+-                            currentBounceableInfo.previousTile,
+-                            currentBounceableInfo.nextTile,
+-                            orientation = Orientation.Horizontal,
+-                            bounceEnd = currentBounceableInfo.bounceEnd,
+-                            interactionSource = interactionSource,
+-                        ),
+-            ) { expandable ->
+-                // Use main click on long press for small, available dual target tiles.
+-                // Open settings otherwise.
+-                val useLongClickToSettings = !(iconOnly && isDualTarget && isClickable)
+-                val longClick: (() -> Unit)? =
+-                    {
+-                            hapticsViewModel.setTileInteractionState(
+-                                TileHapticsViewModel.TileInteractionState.LONG_CLICKED
++                modifier = tooltipModifier.then(if (iconOnly) contentRevealModifier else Modifier),
++            ) { modifier ->
++                TileExpandable(
++                    expandable = expandable,
++                    color = { animatedColor },
++                    shape = tileShape,
++                    squishiness = squishiness,
++                    hapticsViewModel = hapticsViewModel,
++                    modifier =
++                        modifier
++                            .then(surfaceRevealModifier)
++                            .borderOnFocus(
++                                color = MaterialTheme.colorScheme.secondary,
++                                tileShape.topEnd,
+                             )
+-
+-                            if (useLongClickToSettings) {
+-                                tile.settingsClick(expandable)
+-                            } else {
+-                                val hasDetails =
+-                                    QsDetailedView.isEnabled &&
+-                                        detailsViewModel?.onTileClicked(tile.spec) == true
+-                                if (!hasDetails) {
+-                                    tile.mainClick(expandable)
++                            .sysuiResTag("tile_expandable")
++                            .fillMaxWidth()
++                            .thenIf(!iconOnly) {
++                                Modifier.bounceable(
++                                    currentBounceableInfo.bounceable,
++                                    currentBounceableInfo.previousTile,
++                                    currentBounceableInfo.nextTile,
++                                    orientation = Orientation.Horizontal,
++                                    bounceEnd = currentBounceableInfo.bounceEnd,
++                                    interactionSource = interactionSource,
++                                )
++                            },
++                ) { expandable ->
++                    // Use main click on long press for small, available dual target tiles.
++                    // Open settings otherwise.
++                    val useLongClickToSettings = !(iconOnly && isDualTarget && isClickable)
++                    val longClick: (() -> Unit)? =
++                        {
++                                hapticsViewModel.setTileInteractionState(
++                                    TileHapticsViewModel.TileInteractionState.LONG_CLICKED
++                                )
++
++                                if (useLongClickToSettings) {
++                                    tile.settingsClick(expandable)
++                                } else {
++                                    val hasDetails =
++                                        QsDetailedView.isEnabled &&
++                                            detailsViewModel?.onTileClicked(tile.spec) == true
++                                    if (!hasDetails) {
++                                        tile.mainClick(expandable)
++                                    }
+                                 }
+                             }
+-                        }
+-                        .takeIf { !useLongClickToSettings || uiState.handlesSettingsClick }
+-
+-                // Bounce the tile's container if it is toggleable and is not a large
+-                // dual target tile. These don't toggle on main click.
+-                val bounceContainer = uiState.isToggleable && (iconOnly || !isDualTarget)
+-                TileContainer(
+-                    interactionSource = interactionSource.takeIf { bounceContainer },
+-                    onClick = onClick@{
+-                            if (!isClickable) return@onClick
+-
+-                            if (iconOnly && isDualTarget) {
+-                                tile.toggleClick()
+-                            } else {
+-                                val hasDetails =
+-                                    QsDetailedView.isEnabled &&
+-                                        detailsViewModel?.onTileClicked(tile.spec) == true
+-                                if (hasDetails) return@onClick
+-
+-                                // For those tile's who doesn't have a detailed view, process with
+-                                // their `onClick` behavior.
+-                                tile.mainClick(expandable)
+-                            }
++                            .takeIf { !useLongClickToSettings || uiState.handlesSettingsClick }
+ 
+-                            // Side effects of the click
+-                            hapticsViewModel.setTileInteractionState(
+-                                TileHapticsViewModel.TileInteractionState.CLICKED
+-                            )
++                    // Bounce the tile's container if it is toggleable and is not a large
++                    // dual target tile. These don't toggle on main click.
++                    val bounceContainer = uiState.isToggleable && (iconOnly || !isDualTarget)
++                    TileContainer(
++                        interactionSource = interactionSource.takeIf { bounceContainer },
++                        onClick = onClick@{
++                                if (!isClickable) return@onClick
+ 
+-                            coroutineScope.launch {
+-                                // Bounce the content of the tile if we're not animating the
+-                                // container.
+-                                if (!bounceContainer) {
+-                                    currentBounceableInfo.bounceable.animateContentBounce(iconOnly)
+-                                }
+-                            }
+-                            if (uiState.isToggleable && iconOnly) {
+-                                // And show footer text feedback for icons
+-                                requestToggleTextFeedback(tile.spec)
+-                            }
+-                        },
+-                    onLongClick = longClick,
+-                    accessibilityUiState = uiState.accessibilityUiState,
+-                    iconOnly = iconOnly,
+-                    isDualTarget = isDualTarget,
+-                    modifier = contentRevealModifier,
+-                ) {
+-                    val iconProvider: Context.() -> Icon = { getTileIcon(icon = icon) }
+-                    if (iconOnly) {
+-                        SmallTileContent(
+-                            iconProvider = iconProvider,
+-                            color = colors.icon,
+-                            modifier =
+-                                Modifier.align(Alignment.Center).bounceScale {
+-                                    currentBounceableInfo.bounceable.iconBounceScale
+-                                },
+-                        )
+-                    } else {
+-                        val iconShape by TileDefaults.animateIconShapeAsState(uiState)
+-                        val secondaryClick: (() -> Unit)? =
+-                            {
+-                                    hapticsViewModel.setTileInteractionState(
+-                                        TileHapticsViewModel.TileInteractionState.CLICKED
+-                                    )
++                                if (iconOnly && isDualTarget) {
+                                     tile.toggleClick()
++                                } else {
++                                    val hasDetails =
++                                        QsDetailedView.isEnabled &&
++                                            detailsViewModel?.onTileClicked(tile.spec) == true
++                                    if (hasDetails) return@onClick
++
++                                    // For those tile's who doesn't have a detailed view, process with
++                                    // their `onClick` behavior.
++                                    tile.mainClick(expandable)
++                                }
++
++                                // Side effects of the click
++                                hapticsViewModel.setTileInteractionState(
++                                    TileHapticsViewModel.TileInteractionState.CLICKED
++                                )
++
++                                coroutineScope.launch {
++                                    // Bounce the content of the tile if we're not animating the
++                                    // container.
++                                    if (!bounceContainer) {
++                                        currentBounceableInfo.bounceable.animateContentBounce(iconOnly)
++                                    }
++                                }
++                                if (uiState.isToggleable && iconOnly) {
++                                    // And show footer text feedback for icons
++                                    requestToggleTextFeedback(tile.spec)
+                                 }
+-                                .takeIf { isDualTarget }
+-                        LargeTileContent(
+-                            label = uiState.label,
+-                            secondaryLabel = uiState.secondaryLabel,
+-                            iconProvider = iconProvider,
+-                            sideDrawable = uiState.sideDrawable,
+-                            colors = colors,
+-                            iconShape = iconShape,
+-                            toggleClick = secondaryClick,
+-                            onLongClick = longClick,
+-                            accessibilityUiState = uiState.accessibilityUiState,
+-                            squishiness = squishiness,
+-                            isVisible = isVisible,
+-                            textScale = { currentBounceableInfo.bounceable.textBounceScale },
+-                            modifier =
+-                                Modifier.largeTilePadding(
+-                                    isDualTarget = uiState.handlesSettingsClick
+-                                ),
+-                        )
++                            },
++                        onLongClick = longClick,
++                        accessibilityUiState = uiState.accessibilityUiState,
++                        iconOnly = iconOnly,
++                        isDualTarget = isDualTarget,
++                        modifier = if (iconOnly) Modifier else contentRevealModifier,
++                    ) {
++                        val iconProvider: Context.() -> Icon = { getTileIcon(icon = icon) }
++                        if (iconOnly) {
++                            SmallTileContent(
++                                iconProvider = iconProvider,
++                                color = colors.icon,
++                                modifier =
++                                    Modifier.align(Alignment.Center).bounceScale {
++                                        currentBounceableInfo.bounceable.iconBounceScale
++                                    },
++                            )
++                        } else {
++                            val iconShape by TileDefaults.animateIconShapeAsState(uiState)
++                            val secondaryClick: (() -> Unit)? =
++                                {
++                                        hapticsViewModel.setTileInteractionState(
++                                            TileHapticsViewModel.TileInteractionState.CLICKED
++                                        )
++                                        tile.toggleClick()
++                                    }
++                                    .takeIf { isDualTarget }
++                            LargeTileContent(
++                                label = uiState.label,
++                                secondaryLabel = uiState.secondaryLabel,
++                                iconProvider = iconProvider,
++                                sideDrawable = uiState.sideDrawable,
++                                colors = colors,
++                                iconShape = iconShape,
++                                toggleClick = secondaryClick,
++                                onLongClick = longClick,
++                                accessibilityUiState = uiState.accessibilityUiState,
++                                squishiness = squishiness,
++                                isVisible = isVisible,
++                                textScale = { currentBounceableInfo.bounceable.textBounceScale },
++                                modifier =
++                                    Modifier.largeTilePadding(
++                                        isDualTarget = uiState.handlesSettingsClick
++                                    ),
++                            )
++                        }
+                     }
+                 }
+             }
+@@ -353,6 +373,39 @@ fun ContentScope.Tile(
+     }
+ }
+ 
++/** OxygenRR: centers a compact tile in its cell and shows its name underneath. */
++@Composable
++private fun LabeledSmallTile(
++    enabled: Boolean,
++    label: String,
++    squishiness: () -> Float,
++    modifier: Modifier = Modifier,
++    tile: @Composable (Modifier) -> Unit,
++) {
++    if (!enabled) {
++        tile(modifier)
++        return
++    }
++    Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
++        tile(Modifier.width(TileHeight))
++        // The tile itself already announces its name.
++        Text(
++            text = label,
++            style = MaterialTheme.typography.labelSmall,
++            color = MaterialTheme.colorScheme.onSurface,
++            textAlign = TextAlign.Center,
++            maxLines = 1,
++            overflow = TextOverflow.Ellipsis,
++            modifier =
++                Modifier.fillMaxWidth()
++                    .verticalSquish(squishiness)
++                    .graphicsLayer { alpha = squishiness().coerceIn(0f, 1f) }
++                    .padding(top = 6.dp, bottom = 4.dp)
++                    .clearAndSetSemantics {},
++        )
++    }
++}
++
+ @Composable
+ private fun TileExpandable(
+     expandable: Expandable,
+@@ -417,7 +470,7 @@ fun SmallStaticTile(
+ 
+     Box(
+         modifier
+-            .clip(TileDefaults.animateTileShapeAsState(uiState).value)
++            .clip(TileDefaults.animateTileShapeAsState(uiState, iconOnly = true).value)
+             .background(colors.background)
+             .size(TileHeight)
+             .clickable(onClick = onClick)
+@@ -523,16 +576,30 @@ object TileMotionTestKeys {
  }
  
  private object TileDefaults {
-+    val OxygenActive = Color(0xFFEB0028)
-+    val OxygenInactive = Color(0xFF141414)
++    /** The accent chosen in the OxygenRR settings, red by default. */
++    val OxygenActive: Color
++        @Composable
++        @ReadOnlyComposable
++        get() = colorResource(R.color.oxygen_accent)
++
++    /** Text and icons on top of [OxygenActive]: black on the silver accent, white on the others. */
++    val OxygenOnActive: Color
++        @Composable
++        @ReadOnlyComposable
++        get() = colorResource(R.color.oxygen_on_accent)
++
++    val OxygenInactive = Color(0xFF242424)
 +
      /** An active tile uses the active color as background */
      @Composable
@@ -454,13 +1758,13 @@ index 2d6145d17d76..46706b6286ca 100644
 -            icon = MaterialTheme.colorScheme.onPrimary,
 +            background = OxygenActive,
 +            iconBackground = OxygenActive,
-+            label = Color.White,
-+            secondaryLabel = Color.White,
-+            icon = Color.White,
++            label = OxygenOnActive,
++            secondaryLabel = OxygenOnActive,
++            icon = OxygenOnActive,
          )
  
      /** An active tile with dual target only show the active color on the icon */
-@@ -540,18 +552,18 @@ private object TileDefaults {
+@@ -540,18 +607,18 @@ private object TileDefaults {
      @ReadOnlyComposable
      fun activeDualTargetTileColors(): TileColors =
          TileColors(
@@ -471,7 +1775,7 @@ index 2d6145d17d76..46706b6286ca 100644
              label = MaterialTheme.colorScheme.onSurface,
              secondaryLabel = MaterialTheme.colorScheme.onSurface,
 -            icon = MaterialTheme.colorScheme.onPrimary,
-+            icon = Color.White,
++            icon = OxygenOnActive,
          )
  
      @Composable
@@ -483,7 +1787,7 @@ index 2d6145d17d76..46706b6286ca 100644
              iconBackground = LocalAndroidColorScheme.current.surfaceEffect2,
              label = MaterialTheme.colorScheme.onSurface,
              secondaryLabel = MaterialTheme.colorScheme.onSurface,
-@@ -562,7 +574,7 @@ private object TileDefaults {
+@@ -562,7 +629,7 @@ private object TileDefaults {
      @ReadOnlyComposable
      fun inactiveTileColors(): TileColors =
          TileColors(
@@ -492,8 +1796,36 @@ index 2d6145d17d76..46706b6286ca 100644
              iconBackground = Color.Transparent,
              label = MaterialTheme.colorScheme.onSurface,
              secondaryLabel = MaterialTheme.colorScheme.onSurface,
+@@ -617,7 +684,9 @@ private object TileDefaults {
+     }
+ 
+     @Composable
+-    fun tileRadius(uiState: TileUiState): Dp {
++    fun tileRadius(uiState: TileUiState, iconOnly: Boolean = false): Dp {
++        // OxygenRR: compact toggles are circles (unless OG 8 is on), wide tiles are cards.
++        if (iconOnly) return dimensionResource(R.dimen.oxygen_qs_toggle_corner_radius)
+         return when (uiState.visualState) {
+             STATE_ACTIVE -> ActiveTileCornerRadius
+             STATE_INACTIVE -> InactiveTileCornerRadius
+@@ -634,8 +703,14 @@ private object TileDefaults {
+     }
+ 
+     @Composable
+-    fun animateTileShapeAsState(uiState: TileUiState): State<RoundedCornerShape> {
+-        return animateShapeAsState(targetValue = tileRadius(uiState), label = "QSTileCornerRadius")
++    fun animateTileShapeAsState(
++        uiState: TileUiState,
++        iconOnly: Boolean = false,
++    ): State<RoundedCornerShape> {
++        return animateShapeAsState(
++            targetValue = tileRadius(uiState, iconOnly),
++            label = "QSTileCornerRadius",
++        )
+     }
+ 
+     @Composable
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java
-index 9df4e42d1898..b6acec67d59a 100644
+index 9df4e42d1898..891c576bc41e 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/BatterySaverTile.java
 @@ -42,6 +42,7 @@ import com.android.systemui.qs.logging.QSLogger;
@@ -504,7 +1836,7 @@ index 9df4e42d1898..b6acec67d59a 100644
  import com.android.systemui.util.settings.SecureSettings;
  
  import javax.inject.Inject;
-@@ -132,27 +133,32 @@ public class BatterySaverTile extends QSTileImpl<BooleanState> implements
+@@ -132,27 +133,30 @@ public class BatterySaverTile extends QSTileImpl<BooleanState> implements
  
      @Override
      protected void handleClick(@Nullable Expandable expandable) {
@@ -528,8 +1860,6 @@ index 9df4e42d1898..b6acec67d59a 100644
 -        state.state = mPluggedIn ? Tile.STATE_UNAVAILABLE
 -                : mPowerSave ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE;
 -        state.icon = maybeLoadResourceIcon(mPowerSave
-+        OxygenPowerModeController.ensureInitialized(mContext, mPowerSave);
-+        OxygenPowerModeController.onPowerSaveChanged(mContext, mPowerSave);
 +        boolean perfMode = !mPowerSave && OxygenPowerModeController.isPerformanceModeEnabled();
 +        boolean active = mPowerSave || perfMode;
 +        state.state = active ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE;
@@ -551,10 +1881,10 @@ index 9df4e42d1898..b6acec67d59a 100644
  
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/OxygenScreenshotTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/OxygenScreenshotTile.java
 new file mode 100644
-index 000000000000..ac94d13f6d07
+index 000000000000..db1e0d98ada1
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/OxygenScreenshotTile.java
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,202 @@
 +/*
 + * Copyright (C) 2026 OxygenRR
 + *
@@ -605,15 +1935,20 @@ index 000000000000..ac94d13f6d07
 +import javax.inject.Inject;
 +
 +/**
-+ * Quick settings tile: temporarily allow capturing FLAG_SECURE windows.
++ * Quick settings tile: temporarily allow FLAG_SECURE windows in the user's own screenshots.
 + *
-+ * While it is on, secure windows of every app can be captured. It must therefore never stay on
++ * Only {@link com.android.systemui.screenshot.ImageCaptureImpl} honors it. Screen recording, casting
++ * and captures made by apps stay blocked. While it is on, screenshots of every app include secure
++ * content. It must therefore never stay on
 + * unnoticed: it turns itself off when the screen goes off, when the tile is removed, and when
 + * SystemUI starts (which covers reboots and SystemUI crashes).
 + */
 +public class OxygenScreenshotTile extends QSTileImpl<BooleanState> {
 +
 +    public static final String TILE_SPEC = "oxygen_screenshot";
++
++    /** Secure setting of the system user, read by the separate screenshot process. */
++    public static final String SETTING_SECURE_SCREENSHOT = "oxygenrr_secure_screenshot";
 +
 +    /** True only while a tile in this process turned the setting on. */
 +    private static volatile boolean sTurnedOnHere = false;
@@ -715,15 +2050,14 @@ index 000000000000..ac94d13f6d07
 +        }
 +    }
 +
-+    // WindowManagerService reads this setting from the system user
 +    private void writeSetting(boolean allowed) {
 +        Settings.Secure.putIntForUser(mContext.getContentResolver(),
-+                Settings.Secure.DISABLE_SECURE_WINDOWS, allowed ? 1 : 0, UserHandle.USER_SYSTEM);
++                SETTING_SECURE_SCREENSHOT, allowed ? 1 : 0, UserHandle.USER_SYSTEM);
 +    }
 +
 +    private boolean isCaptureAllowed() {
 +        return Settings.Secure.getIntForUser(mContext.getContentResolver(),
-+                Settings.Secure.DISABLE_SECURE_WINDOWS, 0, UserHandle.USER_SYSTEM) != 0;
++                SETTING_SECURE_SCREENSHOT, 0, UserHandle.USER_SYSTEM) != 0;
 +    }
 +
 +    @Override
@@ -753,12 +2087,37 @@ index 000000000000..ac94d13f6d07
 +        state.state = state.value ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE;
 +    }
 +}
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/ProfilesTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/ProfilesTile.java
+index c36c479d2697..b0fc58f77f22 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/ProfilesTile.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/ProfilesTile.java
+@@ -62,6 +62,7 @@ import com.android.systemui.statusbar.policy.KeyguardStateController;
+ import com.android.systemui.statusbar.phone.SystemUIDialog;
+ 
+ import lineageos.app.Profile;
++import lineageos.app.LineageContextConstants;
+ import lineageos.app.ProfileManager;
+ import lineageos.providers.LineageSettings;
+ 
+@@ -126,6 +127,12 @@ public class ProfilesTile extends QSTileImpl<State> {
+         return new State();
+     }
+ 
++    @Override
++    public boolean isAvailable() {
++        return mContext.getPackageManager().hasSystemFeature(
++                LineageContextConstants.Features.PROFILES);
++    }
++
+     @Override
+     public CharSequence getTileLabel() {
+         return mContext.getString(R.string.quick_settings_profiles_label);
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
 new file mode 100644
-index 000000000000..d3b58ccbd90f
+index 000000000000..a828467f301a
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,138 @@
 +package com.android.systemui.qs.tiles.impl.battery.domain
 +
 +import android.content.Context
@@ -804,9 +2163,13 @@ index 000000000000..d3b58ccbd90f
 +                    Settings.Global.getInt(appContext.contentResolver, SETTING_PERF_MODE, 0) == 1
 +                }
 +                .getOrDefault(false)
-+        val effective = saved && !isPowerSaving
-+        _isPerformanceMode.value = effective
-+        applyFixedPerformance(effective)
++        if (saved && isPowerSaving) {
++            // Also clears the saved setting, otherwise it would claim Performance later on.
++            setPerformanceMode(appContext, false)
++        } else {
++            _isPerformanceMode.value = saved
++            applyFixedPerformance(saved)
++        }
 +
 +        // Observe external changes (e.g. OxygenRR Settings page) so the QS tile stays in sync.
 +        runCatching {
@@ -893,24 +2256,74 @@ index 000000000000..d3b58ccbd90f
 +        }
 +    }
 +}
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeStartable.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeStartable.kt
+new file mode 100644
+index 000000000000..86ea3f4a1107
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeStartable.kt
+@@ -0,0 +1,49 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.qs.tiles.impl.battery.domain
++
++import android.content.Context
++import android.os.PowerManager
++import com.android.systemui.CoreStartable
++import com.android.systemui.dagger.SysUISingleton
++import com.android.systemui.dagger.qualifiers.Application
++import com.android.systemui.statusbar.policy.BatteryController
++import javax.inject.Inject
++
++/**
++ * Keeps the OxygenRR power modes consistent independently of the QS tile.
++ *
++ * The tile only runs while the shade is open (and may not be added at all), but battery saver can
++ * turn on at any time. If Performance stayed on underneath it, the Power HAL would keep applying
++ * the Performance limits and battery saver would not cap the CPU/GPU.
++ */
++@SysUISingleton
++class OxygenPowerModeStartable
++@Inject
++constructor(
++    @Application private val context: Context,
++    private val batteryController: BatteryController,
++) : CoreStartable {
++
++    private val powerManager = context.getSystemService(PowerManager::class.java)
++
++    private val batteryCallback =
++        object : BatteryController.BatteryStateChangeCallback {
++            override fun onPowerSaveChanged(isPowerSave: Boolean) {
++                // Ask PowerManager too, the callback may lag behind a quick mode change.
++                if (isPowerSave && isPowerSaveMode()) {
++                    OxygenPowerModeController.onPowerSaveChanged(context, true)
++                }
++            }
++        }
++
++    override fun start() {
++        OxygenPowerModeController.ensureInitialized(context, isPowerSaveMode())
++        batteryController.addCallback(batteryCallback)
++    }
++
++    private fun isPowerSaveMode(): Boolean = powerManager?.isPowerSaveMode == true
++}
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
-index 5168b034e351..ee0aa5ca4b28 100644
+index 5168b034e351..2f717f69f59c 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
-@@ -16,9 +16,12 @@
- 
- package com.android.systemui.qs.tiles.impl.battery.domain.interactor
- 
-+import android.content.Context
+@@ -19,6 +19,7 @@ package com.android.systemui.qs.tiles.impl.battery.domain.interactor
  import android.os.UserHandle
-+import com.android.systemui.dagger.qualifiers.Application
  import com.android.systemui.qs.tiles.base.domain.interactor.QSTileDataInteractor
  import com.android.systemui.qs.tiles.base.domain.model.DataUpdateTrigger
 +import com.android.systemui.qs.tiles.impl.battery.domain.OxygenPowerModeController
  import com.android.systemui.qs.tiles.impl.battery.domain.model.BatterySaverTileModel
  import com.android.systemui.statusbar.pipeline.battery.data.repository.BatteryRepository
  import javax.inject.Inject
-@@ -26,11 +29,13 @@ import kotlinx.coroutines.flow.Flow
+@@ -26,7 +27,7 @@ import kotlinx.coroutines.flow.Flow
  import kotlinx.coroutines.flow.combine
  import kotlinx.coroutines.flow.flowOf
  
@@ -918,16 +2331,8 @@ index 5168b034e351..ee0aa5ca4b28 100644
 +/** Observes OxygenRR 3-tier Power Mode (Normal / Performance / Ultra) state changes. */
  open class BatterySaverTileDataInteractor
  @Inject
--constructor(private val batteryRepository: BatteryRepository) :
--    QSTileDataInteractor<BatterySaverTileModel> {
-+constructor(
-+    @Application private val context: Context,
-+    private val batteryRepository: BatteryRepository,
-+) : QSTileDataInteractor<BatterySaverTileModel> {
- 
-     override fun tileData(
-         user: UserHandle,
-@@ -40,12 +45,19 @@ constructor(private val batteryRepository: BatteryRepository) :
+ constructor(private val batteryRepository: BatteryRepository) :
+@@ -40,12 +41,17 @@ constructor(private val batteryRepository: BatteryRepository) :
              batteryRepository.isPluggedIn,
              batteryRepository.isPowerSaveEnabled,
              batteryRepository.level,
@@ -940,8 +2345,6 @@ index 5168b034e351..ee0aa5ca4b28 100644
 -            BatterySaverTileModel.Standard(isPluggedIn, isPowerSaverEnabled)
 +            _, // we are only interested in battery level change, not the actual level
 +            isPerformanceMode: Boolean ->
-+            OxygenPowerModeController.ensureInitialized(context, isPowerSaverEnabled)
-+            OxygenPowerModeController.onPowerSaveChanged(context, isPowerSaverEnabled)
 +            BatterySaverTileModel.Standard(
 +                isPluggedIn = isPluggedIn,
 +                isPowerSaving = isPowerSaverEnabled,
@@ -1084,8 +2487,237 @@ index 7bc3d2bfc809..bb21299cdd38 100644
 +            contentDescription = "$label, $secondaryLabel"
          }
  }
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/ImageCaptureImpl.kt b/packages/SystemUI/src/com/android/systemui/screenshot/ImageCaptureImpl.kt
+index c72a362d4413..5bfd559c84f3 100644
+--- a/packages/SystemUI/src/com/android/systemui/screenshot/ImageCaptureImpl.kt
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/ImageCaptureImpl.kt
+@@ -17,14 +17,20 @@
+ package com.android.systemui.screenshot
+ 
+ import android.app.IActivityTaskManager
++import android.content.Context
+ import android.graphics.Bitmap
+ import android.graphics.Rect
++import android.os.UserHandle
++import android.provider.Settings
+ import android.view.IWindowManager
++import android.window.ScreenCapture.ScreenCaptureParams
+ import android.window.ScreenCaptureInternal
+ import android.window.ScreenCaptureInternal.CaptureArgs
+ import android.window.TaskSnapshotManager
+ import com.android.systemui.dagger.SysUISingleton
++import com.android.systemui.dagger.qualifiers.Application
+ import com.android.systemui.dagger.qualifiers.Background
++import com.android.systemui.qs.tiles.OxygenScreenshotTile
+ import javax.inject.Inject
+ import kotlinx.coroutines.CoroutineDispatcher
+ import kotlinx.coroutines.withContext
+@@ -35,19 +41,37 @@ private const val TAG = "ImageCaptureImpl"
+ open class ImageCaptureImpl
+ @Inject
+ constructor(
++    @Application private val context: Context,
+     private val windowManager: IWindowManager,
+     private val atmService: IActivityTaskManager,
+     @Background private val bgContext: CoroutineDispatcher,
+ ) : ImageCapture {
+ 
+     override fun captureDisplay(displayId: Int, crop: Rect?): Bitmap? {
+-        val captureArgs = CaptureArgs.Builder().setSourceCrop(crop).build()
++        val captureArgs =
++            CaptureArgs.Builder()
++                .setSourceCrop(crop)
++                .setSecureContentPolicy(secureContentPolicy())
++                .build()
+         val syncScreenCapture = ScreenCaptureInternal.createSyncCaptureListener()
+         windowManager.captureDisplay(displayId, captureArgs, syncScreenCapture)
+         val buffer = syncScreenCapture.getBuffer()
+         return buffer?.asBitmap()
+     }
+ 
++    /** OxygenRR: secure windows are only captured while the user has the QS tile turned on. */
++    private fun secureContentPolicy(): Int {
++        val allowed =
++            Settings.Secure.getIntForUser(
++                context.contentResolver,
++                OxygenScreenshotTile.SETTING_SECURE_SCREENSHOT,
++                0,
++                UserHandle.USER_SYSTEM,
++            ) != 0
++        return if (allowed) ScreenCaptureParams.SECURE_CONTENT_POLICY_CAPTURE
++        else ScreenCaptureParams.SECURE_CONTENT_POLICY_REDACT
++    }
++
+     override suspend fun captureTask(taskId: Int): Bitmap? {
+         val snapshot =
+             withContext(bgContext) {
+diff --git a/packages/SystemUI/src/com/android/systemui/screenshot/ThreeFingerScreenshotStartable.kt b/packages/SystemUI/src/com/android/systemui/screenshot/ThreeFingerScreenshotStartable.kt
+new file mode 100644
+index 000000000000..28a27bba0720
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/screenshot/ThreeFingerScreenshotStartable.kt
+@@ -0,0 +1,146 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.screenshot
++
++import android.content.Context
++import android.os.Handler
++import android.os.Looper
++import android.view.Choreographer
++import android.view.Display.DEFAULT_DISPLAY
++import android.view.InputDevice
++import android.view.InputEvent
++import android.view.MotionEvent
++import android.view.ViewConfiguration
++import android.view.WindowManager.ScreenshotSource.SCREENSHOT_KEY_OTHER
++import com.android.internal.util.ScreenshotHelper
++import com.android.systemui.CoreStartable
++import com.android.systemui.dagger.SysUISingleton
++import com.android.systemui.dagger.qualifiers.Application
++import com.android.systemui.dagger.qualifiers.Main
++import com.android.systemui.shared.settings.data.repository.SecureSettingsRepository
++import com.android.systemui.shared.system.InputChannelCompat
++import com.android.systemui.shared.system.InputMonitorCompat
++import javax.inject.Inject
++import kotlin.math.abs
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.launch
++
++/**
++ * Takes a screenshot when three fingers swipe down together.
++ *
++ * Touches are only monitored while the setting is on. As soon as the swipe is recognized the touch
++ * is taken away from the app, so that the page does not scroll in the screenshot.
++ */
++@SysUISingleton
++class ThreeFingerScreenshotStartable
++@Inject
++constructor(
++    @Application private val context: Context,
++    @Application private val scope: CoroutineScope,
++    @Main private val handler: Handler,
++    private val secureSettings: SecureSettingsRepository,
++    private val screenshotHelper: ScreenshotHelper,
++) : CoreStartable {
++
++    private enum class State {
++        WAITING_FOR_FINGERS,
++        TRACKING,
++        PILFERED,
++        IGNORING,
++    }
++
++    private var inputMonitor: InputMonitorCompat? = null
++    private var inputReceiver: InputChannelCompat.InputEventReceiver? = null
++
++    private var state = State.IGNORING
++    private val startX = FloatArray(FINGERS)
++    private val startY = FloatArray(FINGERS)
++
++    override fun start() {
++        scope.launch {
++            secureSettings.boolSetting(SETTING, defaultValue = false).collect { enabled ->
++                if (enabled) startListening() else stopListening()
++            }
++        }
++    }
++
++    private fun startListening() {
++        stopListening()
++        inputMonitor =
++            InputMonitorCompat("ThreeFingerScreenshot", DEFAULT_DISPLAY).also {
++                inputReceiver =
++                    it.getInputReceiver(
++                        Looper.getMainLooper(),
++                        Choreographer.getInstance(),
++                        this::onInputEvent,
++                    )
++            }
++    }
++
++    private fun stopListening() {
++        inputMonitor?.dispose()
++        inputMonitor = null
++        inputReceiver?.dispose()
++        inputReceiver = null
++        state = State.IGNORING
++    }
++
++    private fun onInputEvent(event: InputEvent) {
++        if (event !is MotionEvent || !event.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)) return
++        when (event.actionMasked) {
++            MotionEvent.ACTION_DOWN -> state = State.WAITING_FOR_FINGERS
++            MotionEvent.ACTION_POINTER_DOWN -> onFingerAdded(event)
++            MotionEvent.ACTION_MOVE ->
++                if (state == State.TRACKING || state == State.PILFERED) onMove(event)
++            MotionEvent.ACTION_POINTER_UP,
++            MotionEvent.ACTION_UP,
++            MotionEvent.ACTION_CANCEL -> state = State.IGNORING
++        }
++    }
++
++    private fun onFingerAdded(event: MotionEvent) {
++        if (state != State.WAITING_FOR_FINGERS) {
++            state = State.IGNORING
++            return
++        }
++        if (event.pointerCount < FINGERS) return
++        // Fingers that join one by one belong to a game or a map, not to a swipe.
++        if (event.eventTime - event.downTime > LANDING_WINDOW_MS) {
++            state = State.IGNORING
++            return
++        }
++        for (i in 0 until FINGERS) {
++            startX[i] = event.getX(i)
++            startY[i] = event.getY(i)
++        }
++        state = State.TRACKING
++    }
++
++    private fun onMove(event: MotionEvent) {
++        var shortest = Float.MAX_VALUE
++        for (i in 0 until FINGERS) {
++            val down = event.getY(i) - startY[i]
++            if (down <= abs(event.getX(i) - startX[i])) return
++            shortest = minOf(shortest, down)
++        }
++        if (state == State.TRACKING && shortest > ViewConfiguration.get(context).scaledTouchSlop) {
++            state = State.PILFERED
++            inputMonitor?.pilferPointers()
++        }
++        if (shortest > SWIPE_DISTANCE_DP * context.resources.displayMetrics.density) {
++            state = State.IGNORING
++            screenshotHelper.takeScreenshot(SCREENSHOT_KEY_OTHER, handler, null)
++        }
++    }
++
++    private companion object {
++        // Matches OxygenRRSettingsFragment
++        const val SETTING = "oxygenrr_three_finger_screenshot"
++        const val FINGERS = 3
++        const val LANDING_WINDOW_MS = 400L
++        const val SWIPE_DISTANCE_DP = 72
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/settings/brightness/ComposeDialogComposableProvider.kt b/packages/SystemUI/src/com/android/systemui/settings/brightness/ComposeDialogComposableProvider.kt
+index 855fb685b6d0..67241e4ee8cf 100644
+--- a/packages/SystemUI/src/com/android/systemui/settings/brightness/ComposeDialogComposableProvider.kt
++++ b/packages/SystemUI/src/com/android/systemui/settings/brightness/ComposeDialogComposableProvider.kt
+@@ -79,8 +79,6 @@ class ComposableProvider(
+ private val expandedAudioDialogDimensions =
+     BrightnessSliderDimensions(
+         iconSize = DpSize(24.dp, 24.dp),
+-        thumbHeight = 40.dp,
+-        thumbWidth = 3.dp,
+         trackHeight = 32.dp,
+         verticalPadding = (-4).dp,
+         backgroundRoundedCorner = 28.dp,
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
-index 78b0da52dfba..f664918bd08b 100644
+index 78b0da52dfba..ca0252fbbf73 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
 @@ -73,6 +73,7 @@ import android.os.Message;
@@ -1096,7 +2728,17 @@ index 78b0da52dfba..f664918bd08b 100644
  import android.text.TextUtils;
  import android.text.format.Formatter;
  import android.util.Pair;
-@@ -1254,6 +1255,16 @@ public class KeyguardIndicationController {
+@@ -156,6 +157,9 @@ public class KeyguardIndicationController {
+ 
+     public static final String TAG = "KeyguardIndication";
+     private static final boolean DEBUG_CHARGING_SPEED = false;
++    // sec_battery cable type, see sb_get_ct_str() in the kernel
++    private static final String OXYGEN_CHARGING_TYPE_PATH =
++            "/sys/class/power_supply/battery/charging_type";
+ 
+     private static final int MSG_SHOW_ACTION_TO_UNLOCK = 1;
+     private static final int MSG_RESET_ERROR_MESSAGE_ON_SCREEN_ON = 2;
+@@ -1254,6 +1258,16 @@ public class KeyguardIndicationController {
          }
  
          final boolean hasChargingTime = mChargingTimeRemaining > 0;
@@ -1113,14 +2755,15 @@ index 78b0da52dfba..f664918bd08b 100644
          int chargingId;
          if (mPowerPluggedInWired) {
              switch (mChargingSpeed) {
-@@ -1297,6 +1308,78 @@ public class KeyguardIndicationController {
+@@ -1297,6 +1311,107 @@ public class KeyguardIndicationController {
          }
      }
  
 +    /**
-+     * OxygenRR lockscreen charging telemetry: displays negotiated protocol (PPS / PD / USB /
-+     * Wireless), live battery input power (W), negotiated ceiling (V / A), battery percentage,
-+     * and optional remaining charge time. Runs only while keyguard battery message updates.
++     * OxygenRR lockscreen charging telemetry: displays the protocol reported by the kernel (PPS /
++     * PD / Fast / Standard / USB / Wireless), live battery power (W), negotiated ceiling (V / A),
++     * battery percentage, and optional remaining charge time. Runs only while keyguard battery
++     * message updates.
 +     */
 +    @Nullable
 +    private String buildOxygenChargingIndication(String percentage, boolean hasChargingTime) {
@@ -1139,7 +2782,6 @@ index 78b0da52dfba..f664918bd08b 100644
 +                ? (maxMicroVolt / 1_000_000.0) : -1.0;
 +        double maxA = (maxMicroAmp >= 100_000 && maxMicroAmp <= 6_000_000)
 +                ? (maxMicroAmp / 1_000_000.0) : -1.0;
-+        double negotiatedW = (maxV > 0 && maxA > 0) ? (maxV * maxA) : -1.0;
 +
 +        // Live battery current (auto-normalizes Samsung mA vs standard AOSP uA).
 +        double liveW = -1.0;
@@ -1158,24 +2800,23 @@ index 78b0da52dfba..f664918bd08b 100644
 +            }
 +        }
 +
-+        String protocol;
-+        if (mPowerPluggedInWireless) {
-+            protocol = mContext.getString(R.string.oxygenrr_charging_wireless);
-+        } else if (negotiatedW >= 18.0 || liveW >= 16.5 || (maxV >= 8.5 && maxA >= 2.2)) {
-+            protocol = mContext.getString(R.string.oxygenrr_charging_pps);
-+        } else if (negotiatedW >= 10.5 || liveW >= 10.0 || maxV >= 8.5
-+                || mChargingSpeed == BatteryStatus.CHARGING_FAST) {
-+            protocol = mContext.getString(R.string.oxygenrr_charging_pd);
-+        } else {
-+            protocol = mContext.getString(R.string.oxygenrr_charging_usb);
++        // Never guess the protocol from the power: leave it out when the kernel doesn't tell.
++        final int protocolRes = mPowerPluggedInWireless
++                ? R.string.oxygenrr_charging_wireless : readOxygenChargerProtocol();
++        if (protocolRes == 0 && liveW <= 0) {
++            return null;
 +        }
 +
 +        java.util.Locale loc = java.util.Locale.getDefault();
-+        StringBuilder sb = new StringBuilder(protocol);
++        StringBuilder sb = new StringBuilder();
++        if (protocolRes != 0) {
++            sb.append(mContext.getString(protocolRes));
++        }
 +        if (liveW > 0) {
-+            sb.append(" · ").append(String.format(loc, "%.1fW", liveW));
-+        } else if (negotiatedW > 0) {
-+            sb.append(" · ").append(String.format(loc, "%.0fW", negotiatedW));
++            if (sb.length() > 0) {
++                sb.append(" · ");
++            }
++            sb.append(String.format(loc, "%.1fW", liveW));
 +        }
 +        if (maxV > 0 && maxA > 0) {
 +            sb.append(" (").append(String.format(loc, "%.1fV/%.1fA", maxV, maxA)).append(")");
@@ -1189,14 +2830,351 @@ index 78b0da52dfba..f664918bd08b 100644
 +        return sb.toString();
 +    }
 +
++    /** Returns the label for the charger type detected by sec_battery, or 0 if unknown. */
++    private static int readOxygenChargerProtocol() {
++        final String type;
++        try {
++            type = libcore.io.IoUtils.readFileAsString(OXYGEN_CHARGING_TYPE_PATH).trim();
++        } catch (java.io.IOException e) {
++            return 0;
++        }
++        switch (type) {
++            case "PDIC_APDO":
++                return R.string.oxygenrr_charging_pps;
++            case "PDIC":
++            case "FPDO_DC":
++                return R.string.oxygenrr_charging_pd;
++            case "9V_TA":
++            case "12V_TA":
++            case "QC20":
++            case "QC30":
++            case "HV_TA_CHG_LIMIT":
++                return R.string.oxygenrr_charging_fast;
++            case "TA":
++                return R.string.oxygenrr_charging_standard;
++            case "USB":
++            case "USB_CDP":
++                return R.string.oxygenrr_charging_usb;
++            default:
++                return 0;
++        }
++    }
++
      public void setStatusBarKeyguardViewManager(
              StatusBarKeyguardViewManager statusBarKeyguardViewManager) {
          mStatusBarKeyguardViewManager = statusBarKeyguardViewManager;
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt
+index 2d3f497b38d6..87f2a90a8972 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.kt
+@@ -338,6 +338,8 @@ private constructor(
+         private var initialTouchY = 0f
+         private var isIntercepting = false
+         private val cachedEvents = mutableListOf<MotionEvent>()
++        private val brightnessGesture =
++            StatusBarBrightnessGesture(mView) { panelExpansionInteractor.isFullyCollapsed }
+ 
+         override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+             StatusBarEventForwardingModernization.assertInLegacyMode()
+@@ -348,7 +350,10 @@ private constructor(
+ 
+             // Let ShadeViewController intercept touch events when flexiglass is disabled.
+             if (!SceneContainerFlag.isEnabled) {
+-                return shadeViewController.handleExternalInterceptTouch(event)
++                return isUsedForBrightness(
++                    event,
++                    shadeViewController::handleExternalInterceptTouch,
++                ) || shadeViewController.handleExternalInterceptTouch(event)
+             }
+ 
+             when (event.action) {
+@@ -409,6 +414,10 @@ private constructor(
+                 return true
+             }
+ 
++            if (isUsedForBrightness(event, shadeViewController::handleExternalTouch)) {
++                return true
++            }
++
+             if (event.action == MotionEvent.ACTION_DOWN) {
+                 // If the view that would receive the touch is disabled, just have status
+                 // bar eat the gesture.
+@@ -429,6 +438,22 @@ private constructor(
+             return shadeViewController.handleExternalTouch(event)
+         }
+ 
++        /** Once the brightness gesture takes the touch over, [shade] gets a cancel instead. */
++        private fun isUsedForBrightness(
++            event: MotionEvent,
++            shade: (MotionEvent) -> Boolean,
++        ): Boolean {
++            val alreadyOwned = brightnessGesture.ownsTouch
++            if (!brightnessGesture.onTouchEvent(event)) return false
++            if (!alreadyOwned) {
++                val cancel = MotionEvent.obtain(event)
++                cancel.action = MotionEvent.ACTION_CANCEL
++                shade(cancel)
++                cancel.recycle()
++            }
++            return true
++        }
++
+         private fun cacheEvent(event: MotionEvent) {
+             cachedEvents.add(MotionEvent.obtain(event))
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarBrightnessGesture.kt b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarBrightnessGesture.kt
+new file mode 100644
+index 000000000000..db07c93a10df
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarBrightnessGesture.kt
+@@ -0,0 +1,132 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.statusbar.phone
++
++import android.hardware.display.DisplayManager
++import android.os.UserHandle
++import android.provider.Settings
++import android.view.MotionEvent
++import android.view.View
++import android.view.ViewConfiguration
++import com.android.settingslib.display.BrightnessUtils
++import com.android.settingslib.display.BrightnessUtils.GAMMA_SPACE_MAX
++import com.android.settingslib.display.BrightnessUtils.GAMMA_SPACE_MIN
++import kotlin.math.abs
++import kotlin.math.roundToInt
++
++/**
++ * Changes the brightness while a finger slides sideways on the status bar.
++ *
++ * The change is relative to where the slide began, so touching the bar never makes it jump. A touch
++ * that moves down first stays with the shade.
++ */
++internal class StatusBarBrightnessGesture(
++    private val view: View,
++    private val isShadeCollapsed: () -> Boolean,
++) {
++    private enum class State {
++        SHADE,
++        UNDECIDED,
++        SLIDING,
++        FINISHED,
++    }
++
++    private val touchSlop = ViewConfiguration.get(view.context).scaledTouchSlop
++    private val displayManager by lazy { view.context.getSystemService(DisplayManager::class.java)!! }
++
++    private var state = State.SHADE
++    private var downX = 0f
++    private var downY = 0f
++
++    private var slideStartX = 0f
++    private var slideStartGamma = 0
++    private var minBrightness = 0f
++    private var maxBrightness = 0f
++    private var brightness = 0f
++
++    /** Whether the current touch belongs to this gesture and must be kept from the shade. */
++    val ownsTouch: Boolean
++        get() = state == State.SLIDING || state == State.FINISHED
++
++    /** Returns whether [event] was used by this gesture. */
++    fun onTouchEvent(event: MotionEvent): Boolean {
++        when (event.actionMasked) {
++            MotionEvent.ACTION_DOWN -> {
++                state = State.UNDECIDED
++                downX = event.x
++                downY = event.y
++            }
++            MotionEvent.ACTION_MOVE ->
++                when (state) {
++                    State.UNDECIDED -> decide(event)
++                    State.SLIDING -> slideTo(event.x)
++                    else -> {}
++                }
++            MotionEvent.ACTION_POINTER_DOWN ->
++                if (state == State.SLIDING) {
++                    finish()
++                } else if (state == State.UNDECIDED) {
++                    state = State.SHADE
++                }
++            MotionEvent.ACTION_UP,
++            MotionEvent.ACTION_CANCEL -> {
++                val used = ownsTouch
++                if (state == State.SLIDING) finish()
++                state = State.SHADE
++                return used
++            }
++        }
++        return ownsTouch
++    }
++
++    private fun decide(event: MotionEvent) {
++        if (abs(event.y - downY) > touchSlop) {
++            state = State.SHADE
++        } else if (abs(event.x - downX) > touchSlop * 2) {
++            state = if (isShadeCollapsed() && startSliding(event.x)) State.SLIDING else State.SHADE
++        }
++    }
++
++    private fun startSliding(x: Float): Boolean {
++        val enabled =
++            Settings.Secure.getIntForUser(
++                view.context.contentResolver,
++                SETTING,
++                0,
++                UserHandle.USER_CURRENT,
++            ) == 1
++        if (!enabled) return false
++        val info = view.display?.brightnessInfo ?: return false
++        // The app in front fixed the brightness, ours would not be visible.
++        if (info.isBrightnessOverrideByWindow) return false
++
++        minBrightness = info.brightnessMinimum
++        maxBrightness = info.brightnessMaximum
++        brightness = info.brightness
++        slideStartGamma =
++            BrightnessUtils.convertLinearToGammaFloat(brightness, minBrightness, maxBrightness)
++        slideStartX = x
++        return true
++    }
++
++    private fun slideTo(x: Float) {
++        val change = (x - slideStartX) / view.width * GAMMA_SPACE_MAX
++        val gamma =
++            (slideStartGamma + change).roundToInt().coerceIn(GAMMA_SPACE_MIN, GAMMA_SPACE_MAX)
++        brightness = BrightnessUtils.convertGammaToLinearFloat(gamma, minBrightness, maxBrightness)
++        displayManager.setTemporaryBrightness(view.context.displayId, brightness)
++    }
++
++    private fun finish() {
++        state = State.FINISHED
++        displayManager.setBrightness(view.context.displayId, brightness)
++    }
++
++    private companion object {
++        // Matches OxygenRRSettingsFragment
++        const val SETTING = "oxygenrr_status_bar_brightness"
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayApplier.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayApplier.java
+index 5f0c55e788e2..d80caeaaa9c5 100644
+--- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayApplier.java
++++ b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayApplier.java
+@@ -23,6 +23,7 @@ import android.content.om.OverlayInfo;
+ import android.content.om.OverlayManager;
+ import android.content.om.OverlayManagerTransaction;
+ import android.os.UserHandle;
++import android.text.TextUtils;
+ import android.util.ArrayMap;
+ import android.util.Log;
+ import android.util.Pair;
+@@ -70,6 +71,9 @@ public class ThemeOverlayApplier implements Dumpable {
+     static final String OVERLAY_BLACK_THEME =
+             "org.lineageos.overlay.customization.blacktheme";
+ 
++    /** Prefix of the OxygenRR accent overlays; they recolor the accents of the black theme. */
++    static final String OVERLAY_OXYGEN_ACCENT_PREFIX = "org.oxygenrr.overlay.accent.";
++
+     static final String OVERLAY_CATEGORY_DYNAMIC_COLOR =
+             "android.theme.customization.dynamic_color";
+     static final String OVERLAY_CATEGORY_ACCENT_COLOR =
+@@ -199,6 +203,7 @@ public class ThemeOverlayApplier implements Dumpable {
+      * @param managedProfiles Profiles get overlays
+      * @param onComplete Callback for when resources are ready. Runs in the main thread.
+      * @param useBlackTheme Whether the pure-black overlay should be enabled
++     * @param oxygenAccent Name of the OxygenRR accent, empty for the default red
+      */
+     public void applyCurrentUserOverlays(
+             Map<String, OverlayIdentifier> categoryToPackage,
+@@ -206,7 +211,8 @@ public class ThemeOverlayApplier implements Dumpable {
+             int currentUser,
+             Set<UserHandle> managedProfiles,
+             Runnable onComplete,
+-            boolean useBlackTheme
++            boolean useBlackTheme,
++            String oxygenAccent
+     ) {
+ 
+         mBgExecutor.execute(() -> {
+@@ -257,6 +263,13 @@ public class ThemeOverlayApplier implements Dumpable {
+                     OVERLAY_CATEGORY_SYSTEM_PALETTE, currentUser, managedProfiles,
+                     useBlackTheme, false);
+ 
++            // The accents of the black theme are red: a chosen accent has to come after it.
++            if (!TextUtils.isEmpty(oxygenAccent)) {
++                setEnabled(transaction,
++                        new OverlayIdentifier(OVERLAY_OXYGEN_ACCENT_PREFIX + oxygenAccent),
++                        OVERLAY_CATEGORY_SYSTEM_PALETTE, currentUser, managedProfiles, true, false);
++            }
++
+             try {
+                 mOverlayManager.commit(transaction.build());
+                 if (onComplete != null) {
 diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
-index ea7a1925d5ef..5c1b22fe43ee 100644
+index ea7a1925d5ef..335df3650026 100644
 --- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
 +++ b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
-@@ -837,7 +837,7 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+@@ -170,6 +170,8 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+     private FabricatedOverlay mNeutralOverlay;
+     // Dynamic colors overlay
+     private FabricatedOverlay mDynamicOverlay;
++    /** Accent chosen in the OxygenRR settings: the overlay suffix, unset or empty for red. */
++    private static final String SETTING_OXYGEN_ACCENT = "oxygenrr_accent_color";
+     // If wallpaper color event will be accepted and change the UI colors.
+     private boolean mAcceptColorEvents = true;
+     // If non-null (per user), colors that were sent to the framework, and processing was deferred
+@@ -526,26 +528,28 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+         uiModeManager.addContrastChangeListener(mMainExecutor, mContrastChangeListener);
+         mContrast = uiModeManager.getContrast();
+ 
++        final ContentObserver paletteObserver = new ContentObserver(mBgHandler) {
++            @Override
++            public void onChange(boolean selfChange, Collection<Uri> collection, int flags,
++                    int userId) {
++                if (DEBUG) Log.d(TAG, "Overlay changed for user: " + userId);
++                if (mUserTracker.getUserId() != userId) {
++                    return;
++                }
++                if (!mDeviceProvisionedController.isUserSetup(userId)) {
++                    Log.i(TAG, "Theme application deferred when setting changed.");
++                    mDeferredThemeEvaluation = true;
++                    return;
++                }
++                reevaluateSystemTheme(true /* forceReload */);
++            }
++        };
+         mSecureSettings.registerContentObserverForUserSync(
+                 LineageSettings.Secure.getUriFor(LineageSettings.Secure.BERRY_BLACK_THEME),
+-                false,
+-                new ContentObserver(mBgHandler) {
+-                    @Override
+-                    public void onChange(boolean selfChange, Collection<Uri> collection, int flags,
+-                            int userId) {
+-                        if (DEBUG) Log.d(TAG, "Overlay changed for user: " + userId);
+-                        if (mUserTracker.getUserId() != userId) {
+-                            return;
+-                        }
+-                        if (!mDeviceProvisionedController.isUserSetup(userId)) {
+-                            Log.i(TAG, "Theme application deferred when setting changed.");
+-                            mDeferredThemeEvaluation = true;
+-                            return;
+-                        }
+-                        reevaluateSystemTheme(true /* forceReload */);
+-                    }
+-                },
+-                UserHandle.USER_ALL);
++                false, paletteObserver, UserHandle.USER_ALL);
++        mSecureSettings.registerContentObserverForUserSync(
++                Settings.Secure.getUriFor(SETTING_OXYGEN_ACCENT),
++                false, paletteObserver, UserHandle.USER_ALL);
+ 
+         // All wallpaper color and keyguard logic only applies when Monet is enabled.
+         if (!mIsMonetEnabled) {
+@@ -837,7 +841,7 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
  
          final boolean useBlackTheme = LineageSettings.Secure.getIntForUser(
                  mContext.getContentResolver(), LineageSettings.Secure.BERRY_BLACK_THEME,
@@ -1205,20 +3183,42 @@ index ea7a1925d5ef..5c1b22fe43ee 100644
  
          // Compatibility with legacy themes, where full packages were defined, instead of just
          // colors.
-diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
-index e0fb1bb17af4..fc1136121c7d 100644
---- a/services/core/java/com/android/server/wm/WindowManagerService.java
-+++ b/services/core/java/com/android/server/wm/WindowManagerService.java
-@@ -1057,11 +1057,8 @@ public class WindowManagerService extends IWindowManager.Stub
-             }
+@@ -884,7 +888,8 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
          }
  
-+        // OxygenRR: also honored on user builds, controlled by OxygenScreenshotTile in SystemUI.
-         void updateDisableSecureWindows() {
--            if (!SystemProperties.getBoolean(SYSTEM_DEBUGGABLE, false)) {
--                return;
--            }
--
-             boolean disableSecureWindows;
-             try {
-                 disableSecureWindows = Settings.Secure.getIntForUser(mContext.getContentResolver(),
+         mThemeManager.applyCurrentUserOverlays(categoryToPackage, fOverlays, currentUser,
+-                managedProfiles, onCompleteCallback, useBlackTheme);
++                managedProfiles, onCompleteCallback, useBlackTheme,
++                mSecureSettings.getStringForUser(SETTING_OXYGEN_ACCENT, currentUser));
+ 
+     }
+ 
+diff --git a/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepositoryKosmos.kt b/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepositoryKosmos.kt
+index 742b79cc17d0..f9855453e018 100644
+--- a/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepositoryKosmos.kt
++++ b/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/data/repository/QSColumnsRepositoryKosmos.kt
+@@ -19,6 +19,7 @@ package com.android.systemui.qs.panels.data.repository
+ import android.content.res.mainResources
+ import com.android.systemui.common.ui.data.repository.configurationRepository
+ import com.android.systemui.kosmos.Kosmos
++import com.android.systemui.util.settings.fakeSettings
+ 
+ var Kosmos.qsColumnsRepository by
+-    Kosmos.Fixture { QSColumnsRepository(mainResources, configurationRepository) }
++    Kosmos.Fixture { QSColumnsRepository(mainResources, configurationRepository, fakeSettings) }
+diff --git a/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayoutKosmos.kt b/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayoutKosmos.kt
+index f412d98a9d4f..a025ae2a6bc6 100644
+--- a/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayoutKosmos.kt
++++ b/packages/SystemUI/tests/utils/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayoutKosmos.kt
+@@ -18,7 +18,10 @@ package com.android.systemui.qs.panels.ui.compose
+ 
+ import com.android.systemui.kosmos.Kosmos
+ import com.android.systemui.qs.panels.ui.compose.infinitegrid.infiniteGridLayout
++import com.android.systemui.qs.panels.ui.viewmodel.iconTilesViewModel
+ import com.android.systemui.qs.panels.ui.viewmodel.paginatedGridViewModelFactory
+ 
+ val Kosmos.paginatedGridLayout by
+-    Kosmos.Fixture { PaginatedGridLayout(paginatedGridViewModelFactory, infiniteGridLayout) }
++    Kosmos.Fixture {
++        PaginatedGridLayout(paginatedGridViewModelFactory, infiniteGridLayout, iconTilesViewModel)
++    }

@@ -1,0 +1,40 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 90c906f..9b40f0c 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -37,14 +37,6 @@
+             android:exported="true"
+             android:windowSoftInputMode="adjustResize">
+ 
+-            <intent-filter>
+-                <action android:name="android.intent.action.MAIN" />
+-
+-                <category android:name="android.intent.category.DEFAULT" />
+-                <category android:name="android.intent.category.LAUNCHER" />
+-                <category android:name="android.intent.category.APP_MUSIC" />
+-            </intent-filter>
+-
+             <intent-filter>
+                 <action android:name="android.intent.action.VIEW" />
+                 <action android:name="android.provider.action.REVIEW" />
+@@ -126,20 +118,6 @@
+             </intent-filter>
+         </receiver>
+ 
+-        <receiver
+-            android:name=".ui.widgets.NowPlayingAppWidgetProvider"
+-            android:exported="false">
+-
+-            <intent-filter>
+-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+-            </intent-filter>
+-
+-            <meta-data
+-                android:name="android.appwidget.provider"
+-                android:resource="@xml/app_widget_now_playing" />
+-
+-        </receiver>
+-
+         <meta-data
+             android:name="com.google.android.gms.car.application"
+             android:resource="@xml/automotive_app_desc" />

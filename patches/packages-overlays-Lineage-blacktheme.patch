@@ -1,5 +1,5 @@
 diff --git a/customizations/BlackTheme/res/values-night/colors.xml b/customizations/BlackTheme/res/values-night/colors.xml
-index 3879379..473c58e 100644
+index 3879379..95d48a1 100644
 --- a/customizations/BlackTheme/res/values-night/colors.xml
 +++ b/customizations/BlackTheme/res/values-night/colors.xml
 @@ -4,36 +4,179 @@
@@ -54,19 +54,19 @@ index 3879379..473c58e 100644
 -  <color name="system_surface_bright_dark">#171717</color>
 -  <color name="system_surface_container_dark">#000000</color>
 -  <color name="system_surface_container_high_dark">#171717</color>
-+  <!-- OnePlus Red (#EB0028) Accent1 Palette -->
++  <!-- OnePlus Red (#FF0030) Accent1 Palette -->
 +  <color name="system_accent1_0">#FFFFFF</color>
-+  <color name="system_accent1_10">#FFF0F2</color>
-+  <color name="system_accent1_50">#FFD6DC</color>
-+  <color name="system_accent1_100">#EB0028</color>
-+  <color name="system_accent1_200">#EB0028</color>
-+  <color name="system_accent1_300">#EB0028</color>
-+  <color name="system_accent1_400">#D90025</color>
-+  <color name="system_accent1_500">#C80022</color>
-+  <color name="system_accent1_600">#A3001C</color>
-+  <color name="system_accent1_700">#7A0015</color>
-+  <color name="system_accent1_800">#4D000D</color>
-+  <color name="system_accent1_900">#26050B</color>
++  <color name="system_accent1_10">#FFF0F3</color>
++  <color name="system_accent1_50">#FFD6DE</color>
++  <color name="system_accent1_100">#FF0030</color>
++  <color name="system_accent1_200">#FF0030</color>
++  <color name="system_accent1_300">#FF0030</color>
++  <color name="system_accent1_400">#EB002C</color>
++  <color name="system_accent1_500">#D90029</color>
++  <color name="system_accent1_600">#B10021</color>
++  <color name="system_accent1_700">#840019</color>
++  <color name="system_accent1_800">#540010</color>
++  <color name="system_accent1_900">#290008</color>
 +  <color name="system_accent1_1000">#000000</color>
 +
 +  <!-- Stealth Carbon / Silver Accent2 Palette (zero teal/blue leaks) -->
@@ -86,24 +86,24 @@ index 3879379..473c58e 100644
 +
 +  <!-- Deep Crimson Accent3 Palette (zero purple/blue leaks) -->
 +  <color name="system_accent3_0">#FFFFFF</color>
-+  <color name="system_accent3_10">#FFF0F2</color>
-+  <color name="system_accent3_50">#FFD6DC</color>
-+  <color name="system_accent3_100">#FF8599</color>
-+  <color name="system_accent3_200">#EB0028</color>
-+  <color name="system_accent3_300">#C80022</color>
-+  <color name="system_accent3_400">#A3001C</color>
-+  <color name="system_accent3_500">#7A0015</color>
-+  <color name="system_accent3_600">#590010</color>
-+  <color name="system_accent3_700">#3D000B</color>
-+  <color name="system_accent3_800">#26050B</color>
-+  <color name="system_accent3_900">#170306</color>
++  <color name="system_accent3_10">#FFF0F3</color>
++  <color name="system_accent3_50">#FFD6DE</color>
++  <color name="system_accent3_100">#FF859C</color>
++  <color name="system_accent3_200">#FF0030</color>
++  <color name="system_accent3_300">#D90029</color>
++  <color name="system_accent3_400">#B10021</color>
++  <color name="system_accent3_500">#840019</color>
++  <color name="system_accent3_600">#610012</color>
++  <color name="system_accent3_700">#42000C</color>
++  <color name="system_accent3_800">#290008</color>
++  <color name="system_accent3_900">#190005</color>
 +  <color name="system_accent3_1000">#000000</color>
 +
 +  <!-- Material 3 Dark Primary / Secondary / Tertiary -->
-+  <color name="system_primary_dark">#EB0028</color>
-+  <color name="system_primary_dim_dark">#C80022</color>
++  <color name="system_primary_dark">#FF0030</color>
++  <color name="system_primary_dim_dark">#D90029</color>
 +  <color name="system_on_primary_dark">#FFFFFF</color>
-+  <color name="system_primary_container_dark">#EB0028</color>
++  <color name="system_primary_container_dark">#FF0030</color>
 +  <color name="system_on_primary_container_dark">#FFFFFF</color>
 +
 +  <color name="system_secondary_dark">#E0E0E0</color>
@@ -111,24 +111,24 @@ index 3879379..473c58e 100644
 +  <color name="system_secondary_container_dark">#1F1F1F</color>
 +  <color name="system_on_secondary_container_dark">#FFFFFF</color>
 +
-+  <color name="system_tertiary_dark">#EB0028</color>
++  <color name="system_tertiary_dark">#FF0030</color>
 +  <color name="system_on_tertiary_dark">#FFFFFF</color>
-+  <color name="system_tertiary_container_dark">#26050B</color>
-+  <color name="system_on_tertiary_container_dark">#FFD6DC</color>
++  <color name="system_tertiary_container_dark">#290008</color>
++  <color name="system_on_tertiary_container_dark">#FFD6DE</color>
 +
 +  <!-- Material 3 Fixed Tokens (used by Settings, Dialer, Google apps, Expressive M3) -->
-+  <color name="system_primary_fixed">#EB0028</color>
-+  <color name="system_primary_fixed_light">#EB0028</color>
-+  <color name="system_primary_fixed_dark">#EB0028</color>
-+  <color name="system_primary_fixed_dim">#C80022</color>
-+  <color name="system_primary_fixed_dim_light">#C80022</color>
-+  <color name="system_primary_fixed_dim_dark">#C80022</color>
++  <color name="system_primary_fixed">#FF0030</color>
++  <color name="system_primary_fixed_light">#FF0030</color>
++  <color name="system_primary_fixed_dark">#FF0030</color>
++  <color name="system_primary_fixed_dim">#D90029</color>
++  <color name="system_primary_fixed_dim_light">#D90029</color>
++  <color name="system_primary_fixed_dim_dark">#D90029</color>
 +  <color name="system_on_primary_fixed">#FFFFFF</color>
 +  <color name="system_on_primary_fixed_light">#FFFFFF</color>
 +  <color name="system_on_primary_fixed_dark">#FFFFFF</color>
-+  <color name="system_on_primary_fixed_variant">#FFE0E5</color>
-+  <color name="system_on_primary_fixed_variant_light">#FFE0E5</color>
-+  <color name="system_on_primary_fixed_variant_dark">#FFE0E5</color>
++  <color name="system_on_primary_fixed_variant">#FFE0E6</color>
++  <color name="system_on_primary_fixed_variant_light">#FFE0E6</color>
++  <color name="system_on_primary_fixed_variant_dark">#FFE0E6</color>
 +
 +  <color name="system_secondary_fixed">#1F1F1F</color>
 +  <color name="system_secondary_fixed_light">#1F1F1F</color>
@@ -143,18 +143,18 @@ index 3879379..473c58e 100644
 +  <color name="system_on_secondary_fixed_variant_light">#B8B8B8</color>
 +  <color name="system_on_secondary_fixed_variant_dark">#B8B8B8</color>
 +
-+  <color name="system_tertiary_fixed">#26050B</color>
-+  <color name="system_tertiary_fixed_light">#26050B</color>
-+  <color name="system_tertiary_fixed_dark">#26050B</color>
-+  <color name="system_tertiary_fixed_dim">#1A0307</color>
-+  <color name="system_tertiary_fixed_dim_light">#1A0307</color>
-+  <color name="system_tertiary_fixed_dim_dark">#1A0307</color>
++  <color name="system_tertiary_fixed">#290008</color>
++  <color name="system_tertiary_fixed_light">#290008</color>
++  <color name="system_tertiary_fixed_dark">#290008</color>
++  <color name="system_tertiary_fixed_dim">#1C0005</color>
++  <color name="system_tertiary_fixed_dim_light">#1C0005</color>
++  <color name="system_tertiary_fixed_dim_dark">#1C0005</color>
 +  <color name="system_on_tertiary_fixed">#FFFFFF</color>
 +  <color name="system_on_tertiary_fixed_light">#FFFFFF</color>
 +  <color name="system_on_tertiary_fixed_dark">#FFFFFF</color>
-+  <color name="system_on_tertiary_fixed_variant">#FFD6DC</color>
-+  <color name="system_on_tertiary_fixed_variant_light">#FFD6DC</color>
-+  <color name="system_on_tertiary_fixed_variant_dark">#FFD6DC</color>
++  <color name="system_on_tertiary_fixed_variant">#FFD6DE</color>
++  <color name="system_on_tertiary_fixed_variant_light">#FFD6DE</color>
++  <color name="system_on_tertiary_fixed_variant_dark">#FFD6DE</color>
 +
 +  <!-- Material 3 Dark AMOLED Surfaces -->
 +  <color name="system_background_dark">#000000</color>
@@ -168,7 +168,7 @@ index 3879379..473c58e 100644
 +  <color name="system_surface_container_highest_dark">#1C1C1C</color>
 +  <color name="system_surface_bright_dark">#1C1C1C</color>
 +  <color name="system_surface_variant_dark">#141414</color>
-+  <color name="system_surface_tint_dark">#EB0028</color>
++  <color name="system_surface_tint_dark">#FF0030</color>
 +  <color name="system_on_surface_dark">#FFFFFF</color>
 +  <color name="system_on_surface_variant_dark">#A3A3A3</color>
 +  <color name="system_outline_dark">#383838</color>
@@ -176,9 +176,9 @@ index 3879379..473c58e 100644
 +  <color name="system_under_surface_dark">#000000</color>
 +
 +  <!-- SystemUI Shade, Compose QS & Surface Effects -->
-+  <color name="system_shade_active_dark">#EB0028</color>
++  <color name="system_shade_active_dark">#FF0030</color>
 +  <color name="system_on_shade_active_dark">#FFFFFF</color>
-+  <color name="system_on_shade_active_variant_dark">#FFE0E5</color>
++  <color name="system_on_shade_active_variant_dark">#FFE0E6</color>
 +  <color name="system_shade_inactive_dark">#0F0F0F</color>
 +  <color name="system_on_shade_inactive_dark">#E5E5E5</color>
 +  <color name="system_on_shade_inactive_variant_dark">#8E8E8E</color>
@@ -193,11 +193,930 @@ index 3879379..473c58e 100644
 +
 +  <!-- Launcher, Widgets & Clock Accents -->
 +  <color name="system_theme_app_dark">#121212</color>
-+  <color name="system_on_theme_app_dark">#EB0028</color>
-+  <color name="system_theme_app_ring_dark">#EB0028</color>
-+  <color name="system_theme_notif_dark">#EB0028</color>
++  <color name="system_on_theme_app_dark">#FF0030</color>
++  <color name="system_theme_app_ring_dark">#FF0030</color>
++  <color name="system_theme_notif_dark">#FF0030</color>
 +  <color name="system_clock_minute_dark">#FFFFFF</color>
-+  <color name="system_clock_second_dark">#EB0028</color>
++  <color name="system_clock_second_dark">#FF0030</color>
 +  <color name="system_weather_temp_dark">#FFFFFF</color>
 +  <color name="system_widget_background_dark">#0D0D0D</color>
  </resources>
+diff --git a/customizations/OxygenAccentBlue/Android.bp b/customizations/OxygenAccentBlue/Android.bp
+new file mode 100644
+index 0000000..5afb179
+--- /dev/null
++++ b/customizations/OxygenAccentBlue/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenAccentBlue",
++
++    theme: "OxygenAccentBlue",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenAccentBlue/AndroidManifest.xml b/customizations/OxygenAccentBlue/AndroidManifest.xml
+new file mode 100644
+index 0000000..ed005b7
+--- /dev/null
++++ b/customizations/OxygenAccentBlue/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.accent.blue"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="android"
++        android:category="android.theme.customization.system_palette"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR Blue"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenAccentBlue/res/values-night/colors.xml b/customizations/OxygenAccentBlue/res/values-night/colors.xml
+new file mode 100644
+index 0000000..209eb09
+--- /dev/null
++++ b/customizations/OxygenAccentBlue/res/values-night/colors.xml
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F3F7FF</color>
++    <color name="system_accent1_50">#DEEAFF</color>
++    <color name="system_accent1_100">#2F7BFF</color>
++    <color name="system_accent1_200">#2F7BFF</color>
++    <color name="system_accent1_300">#2F7BFF</color>
++    <color name="system_accent1_400">#2B71EB</color>
++    <color name="system_accent1_500">#2869D9</color>
++    <color name="system_accent1_600">#2155B1</color>
++    <color name="system_accent1_700">#184084</color>
++    <color name="system_accent1_800">#0F2954</color>
++    <color name="system_accent1_900">#081429</color>
++    <color name="system_accent3_10">#F3F7FF</color>
++    <color name="system_accent3_50">#DEEAFF</color>
++    <color name="system_accent3_100">#9BC0FF</color>
++    <color name="system_accent3_200">#2F7BFF</color>
++    <color name="system_accent3_300">#2869D9</color>
++    <color name="system_accent3_400">#2155B1</color>
++    <color name="system_accent3_500">#184084</color>
++    <color name="system_accent3_600">#122F61</color>
++    <color name="system_accent3_700">#0C2042</color>
++    <color name="system_accent3_800">#081429</color>
++    <color name="system_accent3_900">#050C19</color>
++    <color name="system_primary_dark">#2F7BFF</color>
++    <color name="system_primary_dim_dark">#2869D9</color>
++    <color name="system_on_primary_dark">#FFFFFF</color>
++    <color name="system_primary_container_dark">#2F7BFF</color>
++    <color name="system_on_primary_container_dark">#FFFFFF</color>
++    <color name="system_tertiary_dark">#2F7BFF</color>
++    <color name="system_on_tertiary_dark">#FFFFFF</color>
++    <color name="system_tertiary_container_dark">#081429</color>
++    <color name="system_on_tertiary_container_dark">#DEEAFF</color>
++    <color name="system_primary_fixed">#2F7BFF</color>
++    <color name="system_primary_fixed_light">#2F7BFF</color>
++    <color name="system_primary_fixed_dark">#2F7BFF</color>
++    <color name="system_primary_fixed_dim">#2869D9</color>
++    <color name="system_primary_fixed_dim_light">#2869D9</color>
++    <color name="system_primary_fixed_dim_dark">#2869D9</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_dark">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#E6EFFF</color>
++    <color name="system_on_primary_fixed_variant_light">#E6EFFF</color>
++    <color name="system_on_primary_fixed_variant_dark">#E6EFFF</color>
++    <color name="system_tertiary_fixed">#081429</color>
++    <color name="system_tertiary_fixed_light">#081429</color>
++    <color name="system_tertiary_fixed_dark">#081429</color>
++    <color name="system_tertiary_fixed_dim">#050E1C</color>
++    <color name="system_tertiary_fixed_dim_light">#050E1C</color>
++    <color name="system_tertiary_fixed_dim_dark">#050E1C</color>
++    <color name="system_on_tertiary_fixed_variant">#DEEAFF</color>
++    <color name="system_on_tertiary_fixed_variant_light">#DEEAFF</color>
++    <color name="system_on_tertiary_fixed_variant_dark">#DEEAFF</color>
++    <color name="system_surface_tint_dark">#2F7BFF</color>
++    <color name="system_shade_active_dark">#2F7BFF</color>
++    <color name="system_on_shade_active_dark">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_dark">#E6EFFF</color>
++    <color name="system_on_theme_app_dark">#2F7BFF</color>
++    <color name="system_theme_app_ring_dark">#2F7BFF</color>
++    <color name="system_theme_notif_dark">#2F7BFF</color>
++    <color name="system_clock_second_dark">#2F7BFF</color>
++</resources>
+diff --git a/customizations/OxygenAccentGreen/Android.bp b/customizations/OxygenAccentGreen/Android.bp
+new file mode 100644
+index 0000000..d6361bc
+--- /dev/null
++++ b/customizations/OxygenAccentGreen/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenAccentGreen",
++
++    theme: "OxygenAccentGreen",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenAccentGreen/AndroidManifest.xml b/customizations/OxygenAccentGreen/AndroidManifest.xml
+new file mode 100644
+index 0000000..79ce8a3
+--- /dev/null
++++ b/customizations/OxygenAccentGreen/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.accent.green"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="android"
++        android:category="android.theme.customization.system_palette"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR Green"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenAccentGreen/res/values-night/colors.xml b/customizations/OxygenAccentGreen/res/values-night/colors.xml
+new file mode 100644
+index 0000000..d085da2
+--- /dev/null
++++ b/customizations/OxygenAccentGreen/res/values-night/colors.xml
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F1F8F4</color>
++    <color name="system_accent1_50">#D8ECE2</color>
++    <color name="system_accent1_100">#0E8A4A</color>
++    <color name="system_accent1_200">#0E8A4A</color>
++    <color name="system_accent1_300">#0E8A4A</color>
++    <color name="system_accent1_400">#0D7F44</color>
++    <color name="system_accent1_500">#0C753F</color>
++    <color name="system_accent1_600">#0A6033</color>
++    <color name="system_accent1_700">#074726</color>
++    <color name="system_accent1_800">#052D18</color>
++    <color name="system_accent1_900">#02160C</color>
++    <color name="system_accent3_10">#F1F8F4</color>
++    <color name="system_accent3_50">#D8ECE2</color>
++    <color name="system_accent3_100">#8CC7A8</color>
++    <color name="system_accent3_200">#0E8A4A</color>
++    <color name="system_accent3_300">#0C753F</color>
++    <color name="system_accent3_400">#0A6033</color>
++    <color name="system_accent3_500">#074726</color>
++    <color name="system_accent3_600">#05341C</color>
++    <color name="system_accent3_700">#042413</color>
++    <color name="system_accent3_800">#02160C</color>
++    <color name="system_accent3_900">#010E07</color>
++    <color name="system_primary_dark">#0E8A4A</color>
++    <color name="system_primary_dim_dark">#0C753F</color>
++    <color name="system_on_primary_dark">#FFFFFF</color>
++    <color name="system_primary_container_dark">#0E8A4A</color>
++    <color name="system_on_primary_container_dark">#FFFFFF</color>
++    <color name="system_tertiary_dark">#0E8A4A</color>
++    <color name="system_on_tertiary_dark">#FFFFFF</color>
++    <color name="system_tertiary_container_dark">#02160C</color>
++    <color name="system_on_tertiary_container_dark">#D8ECE2</color>
++    <color name="system_primary_fixed">#0E8A4A</color>
++    <color name="system_primary_fixed_light">#0E8A4A</color>
++    <color name="system_primary_fixed_dark">#0E8A4A</color>
++    <color name="system_primary_fixed_dim">#0C753F</color>
++    <color name="system_primary_fixed_dim_light">#0C753F</color>
++    <color name="system_primary_fixed_dim_dark">#0C753F</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_dark">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#E2F1E9</color>
++    <color name="system_on_primary_fixed_variant_light">#E2F1E9</color>
++    <color name="system_on_primary_fixed_variant_dark">#E2F1E9</color>
++    <color name="system_tertiary_fixed">#02160C</color>
++    <color name="system_tertiary_fixed_light">#02160C</color>
++    <color name="system_tertiary_fixed_dark">#02160C</color>
++    <color name="system_tertiary_fixed_dim">#020F08</color>
++    <color name="system_tertiary_fixed_dim_light">#020F08</color>
++    <color name="system_tertiary_fixed_dim_dark">#020F08</color>
++    <color name="system_on_tertiary_fixed_variant">#D8ECE2</color>
++    <color name="system_on_tertiary_fixed_variant_light">#D8ECE2</color>
++    <color name="system_on_tertiary_fixed_variant_dark">#D8ECE2</color>
++    <color name="system_surface_tint_dark">#0E8A4A</color>
++    <color name="system_shade_active_dark">#0E8A4A</color>
++    <color name="system_on_shade_active_dark">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_dark">#E2F1E9</color>
++    <color name="system_on_theme_app_dark">#0E8A4A</color>
++    <color name="system_theme_app_ring_dark">#0E8A4A</color>
++    <color name="system_theme_notif_dark">#0E8A4A</color>
++    <color name="system_clock_second_dark">#0E8A4A</color>
++</resources>
+diff --git a/customizations/OxygenAccentOrange/Android.bp b/customizations/OxygenAccentOrange/Android.bp
+new file mode 100644
+index 0000000..f97e746
+--- /dev/null
++++ b/customizations/OxygenAccentOrange/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenAccentOrange",
++
++    theme: "OxygenAccentOrange",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenAccentOrange/AndroidManifest.xml b/customizations/OxygenAccentOrange/AndroidManifest.xml
+new file mode 100644
+index 0000000..1735122
+--- /dev/null
++++ b/customizations/OxygenAccentOrange/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.accent.orange"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="android"
++        android:category="android.theme.customization.system_palette"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR Orange"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenAccentOrange/res/values-night/colors.xml b/customizations/OxygenAccentOrange/res/values-night/colors.xml
+new file mode 100644
+index 0000000..74cc9c6
+--- /dev/null
++++ b/customizations/OxygenAccentOrange/res/values-night/colors.xml
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#FEF6F2</color>
++    <color name="system_accent1_50">#FDE7DA</color>
++    <color name="system_accent1_100">#F26A1B</color>
++    <color name="system_accent1_200">#F26A1B</color>
++    <color name="system_accent1_300">#F26A1B</color>
++    <color name="system_accent1_400">#DF6219</color>
++    <color name="system_accent1_500">#CE5A17</color>
++    <color name="system_accent1_600">#A84A13</color>
++    <color name="system_accent1_700">#7D370E</color>
++    <color name="system_accent1_800">#502309</color>
++    <color name="system_accent1_900">#271104</color>
++    <color name="system_accent3_10">#FEF6F2</color>
++    <color name="system_accent3_50">#FDE7DA</color>
++    <color name="system_accent3_100">#F9B892</color>
++    <color name="system_accent3_200">#F26A1B</color>
++    <color name="system_accent3_300">#CE5A17</color>
++    <color name="system_accent3_400">#A84A13</color>
++    <color name="system_accent3_500">#7D370E</color>
++    <color name="system_accent3_600">#5C280A</color>
++    <color name="system_accent3_700">#3F1B07</color>
++    <color name="system_accent3_800">#271104</color>
++    <color name="system_accent3_900">#180A03</color>
++    <color name="system_primary_dark">#F26A1B</color>
++    <color name="system_primary_dim_dark">#CE5A17</color>
++    <color name="system_on_primary_dark">#FFFFFF</color>
++    <color name="system_primary_container_dark">#F26A1B</color>
++    <color name="system_on_primary_container_dark">#FFFFFF</color>
++    <color name="system_tertiary_dark">#F26A1B</color>
++    <color name="system_on_tertiary_dark">#FFFFFF</color>
++    <color name="system_tertiary_container_dark">#271104</color>
++    <color name="system_on_tertiary_container_dark">#FDE7DA</color>
++    <color name="system_primary_fixed">#F26A1B</color>
++    <color name="system_primary_fixed_light">#F26A1B</color>
++    <color name="system_primary_fixed_dark">#F26A1B</color>
++    <color name="system_primary_fixed_dim">#CE5A17</color>
++    <color name="system_primary_fixed_dim_light">#CE5A17</color>
++    <color name="system_primary_fixed_dim_dark">#CE5A17</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_dark">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#FDEDE3</color>
++    <color name="system_on_primary_fixed_variant_light">#FDEDE3</color>
++    <color name="system_on_primary_fixed_variant_dark">#FDEDE3</color>
++    <color name="system_tertiary_fixed">#271104</color>
++    <color name="system_tertiary_fixed_light">#271104</color>
++    <color name="system_tertiary_fixed_dark">#271104</color>
++    <color name="system_tertiary_fixed_dim">#1B0C03</color>
++    <color name="system_tertiary_fixed_dim_light">#1B0C03</color>
++    <color name="system_tertiary_fixed_dim_dark">#1B0C03</color>
++    <color name="system_on_tertiary_fixed_variant">#FDE7DA</color>
++    <color name="system_on_tertiary_fixed_variant_light">#FDE7DA</color>
++    <color name="system_on_tertiary_fixed_variant_dark">#FDE7DA</color>
++    <color name="system_surface_tint_dark">#F26A1B</color>
++    <color name="system_shade_active_dark">#F26A1B</color>
++    <color name="system_on_shade_active_dark">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_dark">#FDEDE3</color>
++    <color name="system_on_theme_app_dark">#F26A1B</color>
++    <color name="system_theme_app_ring_dark">#F26A1B</color>
++    <color name="system_theme_notif_dark">#F26A1B</color>
++    <color name="system_clock_second_dark">#F26A1B</color>
++</resources>
+diff --git a/customizations/OxygenAccentPurple/Android.bp b/customizations/OxygenAccentPurple/Android.bp
+new file mode 100644
+index 0000000..73aa0b4
+--- /dev/null
++++ b/customizations/OxygenAccentPurple/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenAccentPurple",
++
++    theme: "OxygenAccentPurple",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenAccentPurple/AndroidManifest.xml b/customizations/OxygenAccentPurple/AndroidManifest.xml
+new file mode 100644
+index 0000000..3b00748
+--- /dev/null
++++ b/customizations/OxygenAccentPurple/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.accent.purple"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="android"
++        android:category="android.theme.customization.system_palette"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR Purple"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenAccentPurple/res/values-night/colors.xml b/customizations/OxygenAccentPurple/res/values-night/colors.xml
+new file mode 100644
+index 0000000..0a753ab
+--- /dev/null
++++ b/customizations/OxygenAccentPurple/res/values-night/colors.xml
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F7F2FD</color>
++    <color name="system_accent1_50">#EADBF8</color>
++    <color name="system_accent1_100">#7A1FD6</color>
++    <color name="system_accent1_200">#7A1FD6</color>
++    <color name="system_accent1_300">#7A1FD6</color>
++    <color name="system_accent1_400">#701DC5</color>
++    <color name="system_accent1_500">#681AB6</color>
++    <color name="system_accent1_600">#551695</color>
++    <color name="system_accent1_700">#3F106F</color>
++    <color name="system_accent1_800">#280A46</color>
++    <color name="system_accent1_900">#140522</color>
++    <color name="system_accent3_10">#F7F2FD</color>
++    <color name="system_accent3_50">#EADBF8</color>
++    <color name="system_accent3_100">#BF94EB</color>
++    <color name="system_accent3_200">#7A1FD6</color>
++    <color name="system_accent3_300">#681AB6</color>
++    <color name="system_accent3_400">#551695</color>
++    <color name="system_accent3_500">#3F106F</color>
++    <color name="system_accent3_600">#2E0C51</color>
++    <color name="system_accent3_700">#200837</color>
++    <color name="system_accent3_800">#140522</color>
++    <color name="system_accent3_900">#0C0315</color>
++    <color name="system_primary_dark">#7A1FD6</color>
++    <color name="system_primary_dim_dark">#681AB6</color>
++    <color name="system_on_primary_dark">#FFFFFF</color>
++    <color name="system_primary_container_dark">#7A1FD6</color>
++    <color name="system_on_primary_container_dark">#FFFFFF</color>
++    <color name="system_tertiary_dark">#7A1FD6</color>
++    <color name="system_on_tertiary_dark">#FFFFFF</color>
++    <color name="system_tertiary_container_dark">#140522</color>
++    <color name="system_on_tertiary_container_dark">#EADBF8</color>
++    <color name="system_primary_fixed">#7A1FD6</color>
++    <color name="system_primary_fixed_light">#7A1FD6</color>
++    <color name="system_primary_fixed_dark">#7A1FD6</color>
++    <color name="system_primary_fixed_dim">#681AB6</color>
++    <color name="system_primary_fixed_dim_light">#681AB6</color>
++    <color name="system_primary_fixed_dim_dark">#681AB6</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_dark">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#EFE4FA</color>
++    <color name="system_on_primary_fixed_variant_light">#EFE4FA</color>
++    <color name="system_on_primary_fixed_variant_dark">#EFE4FA</color>
++    <color name="system_tertiary_fixed">#140522</color>
++    <color name="system_tertiary_fixed_light">#140522</color>
++    <color name="system_tertiary_fixed_dark">#140522</color>
++    <color name="system_tertiary_fixed_dim">#0D0317</color>
++    <color name="system_tertiary_fixed_dim_light">#0D0317</color>
++    <color name="system_tertiary_fixed_dim_dark">#0D0317</color>
++    <color name="system_on_tertiary_fixed_variant">#EADBF8</color>
++    <color name="system_on_tertiary_fixed_variant_light">#EADBF8</color>
++    <color name="system_on_tertiary_fixed_variant_dark">#EADBF8</color>
++    <color name="system_surface_tint_dark">#7A1FD6</color>
++    <color name="system_shade_active_dark">#7A1FD6</color>
++    <color name="system_on_shade_active_dark">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_dark">#EFE4FA</color>
++    <color name="system_on_theme_app_dark">#7A1FD6</color>
++    <color name="system_theme_app_ring_dark">#7A1FD6</color>
++    <color name="system_theme_notif_dark">#7A1FD6</color>
++    <color name="system_clock_second_dark">#7A1FD6</color>
++</resources>
+diff --git a/customizations/OxygenAccentSilver/Android.bp b/customizations/OxygenAccentSilver/Android.bp
+new file mode 100644
+index 0000000..f5d4a80
+--- /dev/null
++++ b/customizations/OxygenAccentSilver/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenAccentSilver",
++
++    theme: "OxygenAccentSilver",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenAccentSilver/AndroidManifest.xml b/customizations/OxygenAccentSilver/AndroidManifest.xml
+new file mode 100644
+index 0000000..22e0a95
+--- /dev/null
++++ b/customizations/OxygenAccentSilver/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.accent.silver"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="android"
++        android:category="android.theme.customization.system_palette"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR Silver"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenAccentSilver/res/values-night/colors.xml b/customizations/OxygenAccentSilver/res/values-night/colors.xml
+new file mode 100644
+index 0000000..e555343
+--- /dev/null
++++ b/customizations/OxygenAccentSilver/res/values-night/colors.xml
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F8F9F9</color>
++    <color name="system_accent1_50">#ECEEEF</color>
++    <color name="system_accent1_100">#8A939E</color>
++    <color name="system_accent1_200">#8A939E</color>
++    <color name="system_accent1_300">#8A939E</color>
++    <color name="system_accent1_400">#7F8792</color>
++    <color name="system_accent1_500">#757D86</color>
++    <color name="system_accent1_600">#60666E</color>
++    <color name="system_accent1_700">#474C52</color>
++    <color name="system_accent1_800">#2D3034</color>
++    <color name="system_accent1_900">#161819</color>
++    <color name="system_accent3_10">#F8F9F9</color>
++    <color name="system_accent3_50">#ECEEEF</color>
++    <color name="system_accent3_100">#C7CBD1</color>
++    <color name="system_accent3_200">#8A939E</color>
++    <color name="system_accent3_300">#757D86</color>
++    <color name="system_accent3_400">#60666E</color>
++    <color name="system_accent3_500">#474C52</color>
++    <color name="system_accent3_600">#34383C</color>
++    <color name="system_accent3_700">#242629</color>
++    <color name="system_accent3_800">#161819</color>
++    <color name="system_accent3_900">#0E0E0F</color>
++    <color name="system_primary_dark">#8A939E</color>
++    <color name="system_primary_dim_dark">#757D86</color>
++    <color name="system_on_primary_dark">#000000</color>
++    <color name="system_primary_container_dark">#8A939E</color>
++    <color name="system_on_primary_container_dark">#000000</color>
++    <color name="system_tertiary_dark">#8A939E</color>
++    <color name="system_on_tertiary_dark">#000000</color>
++    <color name="system_tertiary_container_dark">#161819</color>
++    <color name="system_on_tertiary_container_dark">#ECEEEF</color>
++    <color name="system_primary_fixed">#8A939E</color>
++    <color name="system_primary_fixed_light">#8A939E</color>
++    <color name="system_primary_fixed_dark">#8A939E</color>
++    <color name="system_primary_fixed_dim">#757D86</color>
++    <color name="system_primary_fixed_dim_light">#757D86</color>
++    <color name="system_primary_fixed_dim_dark">#757D86</color>
++    <color name="system_on_primary_fixed">#000000</color>
++    <color name="system_on_primary_fixed_light">#000000</color>
++    <color name="system_on_primary_fixed_dark">#000000</color>
++    <color name="system_on_primary_fixed_variant">#1A1A1A</color>
++    <color name="system_on_primary_fixed_variant_light">#1A1A1A</color>
++    <color name="system_on_primary_fixed_variant_dark">#1A1A1A</color>
++    <color name="system_tertiary_fixed">#161819</color>
++    <color name="system_tertiary_fixed_light">#161819</color>
++    <color name="system_tertiary_fixed_dark">#161819</color>
++    <color name="system_tertiary_fixed_dim">#0F1011</color>
++    <color name="system_tertiary_fixed_dim_light">#0F1011</color>
++    <color name="system_tertiary_fixed_dim_dark">#0F1011</color>
++    <color name="system_on_tertiary_fixed_variant">#ECEEEF</color>
++    <color name="system_on_tertiary_fixed_variant_light">#ECEEEF</color>
++    <color name="system_on_tertiary_fixed_variant_dark">#ECEEEF</color>
++    <color name="system_surface_tint_dark">#8A939E</color>
++    <color name="system_shade_active_dark">#8A939E</color>
++    <color name="system_on_shade_active_dark">#000000</color>
++    <color name="system_on_shade_active_variant_dark">#1A1A1A</color>
++    <color name="system_on_theme_app_dark">#8A939E</color>
++    <color name="system_theme_app_ring_dark">#8A939E</color>
++    <color name="system_theme_notif_dark">#8A939E</color>
++    <color name="system_clock_second_dark">#8A939E</color>
++</resources>
+diff --git a/customizations/OxygenAccentTeal/Android.bp b/customizations/OxygenAccentTeal/Android.bp
+new file mode 100644
+index 0000000..a0c4a8e
+--- /dev/null
++++ b/customizations/OxygenAccentTeal/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenAccentTeal",
++
++    theme: "OxygenAccentTeal",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenAccentTeal/AndroidManifest.xml b/customizations/OxygenAccentTeal/AndroidManifest.xml
+new file mode 100644
+index 0000000..dff8960
+--- /dev/null
++++ b/customizations/OxygenAccentTeal/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.accent.teal"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="android"
++        android:category="android.theme.customization.system_palette"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR Teal"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenAccentTeal/res/values-night/colors.xml b/customizations/OxygenAccentTeal/res/values-night/colors.xml
+new file mode 100644
+index 0000000..5af979c
+--- /dev/null
++++ b/customizations/OxygenAccentTeal/res/values-night/colors.xml
+@@ -0,0 +1,67 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F1FAF9</color>
++    <color name="system_accent1_50">#D9F1EE</color>
++    <color name="system_accent1_100">#12A594</color>
++    <color name="system_accent1_200">#12A594</color>
++    <color name="system_accent1_300">#12A594</color>
++    <color name="system_accent1_400">#119888</color>
++    <color name="system_accent1_500">#0F8C7E</color>
++    <color name="system_accent1_600">#0C7367</color>
++    <color name="system_accent1_700">#09554D</color>
++    <color name="system_accent1_800">#063631</color>
++    <color name="system_accent1_900">#031B18</color>
++    <color name="system_accent3_10">#F1FAF9</color>
++    <color name="system_accent3_50">#D9F1EE</color>
++    <color name="system_accent3_100">#8ED4CC</color>
++    <color name="system_accent3_200">#12A594</color>
++    <color name="system_accent3_300">#0F8C7E</color>
++    <color name="system_accent3_400">#0C7367</color>
++    <color name="system_accent3_500">#09554D</color>
++    <color name="system_accent3_600">#073F38</color>
++    <color name="system_accent3_700">#052B26</color>
++    <color name="system_accent3_800">#031B18</color>
++    <color name="system_accent3_900">#02100F</color>
++    <color name="system_primary_dark">#12A594</color>
++    <color name="system_primary_dim_dark">#0F8C7E</color>
++    <color name="system_on_primary_dark">#FFFFFF</color>
++    <color name="system_primary_container_dark">#12A594</color>
++    <color name="system_on_primary_container_dark">#FFFFFF</color>
++    <color name="system_tertiary_dark">#12A594</color>
++    <color name="system_on_tertiary_dark">#FFFFFF</color>
++    <color name="system_tertiary_container_dark">#031B18</color>
++    <color name="system_on_tertiary_container_dark">#D9F1EE</color>
++    <color name="system_primary_fixed">#12A594</color>
++    <color name="system_primary_fixed_light">#12A594</color>
++    <color name="system_primary_fixed_dark">#12A594</color>
++    <color name="system_primary_fixed_dim">#0F8C7E</color>
++    <color name="system_primary_fixed_dim_light">#0F8C7E</color>
++    <color name="system_primary_fixed_dim_dark">#0F8C7E</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_dark">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#E2F4F2</color>
++    <color name="system_on_primary_fixed_variant_light">#E2F4F2</color>
++    <color name="system_on_primary_fixed_variant_dark">#E2F4F2</color>
++    <color name="system_tertiary_fixed">#031B18</color>
++    <color name="system_tertiary_fixed_light">#031B18</color>
++    <color name="system_tertiary_fixed_dark">#031B18</color>
++    <color name="system_tertiary_fixed_dim">#021210</color>
++    <color name="system_tertiary_fixed_dim_light">#021210</color>
++    <color name="system_tertiary_fixed_dim_dark">#021210</color>
++    <color name="system_on_tertiary_fixed_variant">#D9F1EE</color>
++    <color name="system_on_tertiary_fixed_variant_light">#D9F1EE</color>
++    <color name="system_on_tertiary_fixed_variant_dark">#D9F1EE</color>
++    <color name="system_surface_tint_dark">#12A594</color>
++    <color name="system_shade_active_dark">#12A594</color>
++    <color name="system_on_shade_active_dark">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_dark">#E2F4F2</color>
++    <color name="system_on_theme_app_dark">#12A594</color>
++    <color name="system_theme_app_ring_dark">#12A594</color>
++    <color name="system_theme_notif_dark">#12A594</color>
++    <color name="system_clock_second_dark">#12A594</color>
++</resources>
+diff --git a/customizations/OxygenCornersOgAndroid/Android.bp b/customizations/OxygenCornersOgAndroid/Android.bp
+new file mode 100644
+index 0000000..a4258fe
+--- /dev/null
++++ b/customizations/OxygenCornersOgAndroid/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenCornersOgAndroid",
++
++    theme: "OxygenCornersOgAndroid",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenCornersOgAndroid/AndroidManifest.xml b/customizations/OxygenCornersOgAndroid/AndroidManifest.xml
+new file mode 100644
+index 0000000..8c1d484
+--- /dev/null
++++ b/customizations/OxygenCornersOgAndroid/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.corners.og.android"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="android"
++        android:category="org.oxygenrr.customization.corners"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR OG 8"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenCornersOgAndroid/res/values/config.xml b/customizations/OxygenCornersOgAndroid/res/values/config.xml
+new file mode 100644
+index 0000000..101714d
+--- /dev/null
++++ b/customizations/OxygenCornersOgAndroid/res/values/config.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <dimen name="config_dialogCornerRadius">8dp</dimen>
++    <dimen name="config_bottomDialogCornerRadius">8dp</dimen>
++    <dimen name="config_buttonCornerRadius">6dp</dimen>
++    <dimen name="config_progressBarCornerRadius">2dp</dimen>
++    <string name="config_icon_mask" translatable="false">"M 50 0 L 82 0 A 18 18 0 0 1 100 18 L 100 82 A 18 18 0 0 1 82 100 L 18 100 A 18 18 0 0 1 0 82 L 0 18 A 18 18 0 0 1 18 0 L 50 0 Z"</string>
++</resources>
+diff --git a/customizations/OxygenCornersOgLauncher/Android.bp b/customizations/OxygenCornersOgLauncher/Android.bp
+new file mode 100644
+index 0000000..ef2d1d6
+--- /dev/null
++++ b/customizations/OxygenCornersOgLauncher/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenCornersOgLauncher",
++
++    theme: "OxygenCornersOgLauncher",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenCornersOgLauncher/AndroidManifest.xml b/customizations/OxygenCornersOgLauncher/AndroidManifest.xml
+new file mode 100644
+index 0000000..74b47fd
+--- /dev/null
++++ b/customizations/OxygenCornersOgLauncher/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.corners.og.launcher"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="com.android.launcher3"
++        android:category="org.oxygenrr.customization.corners"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR OG 8"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenCornersOgLauncher/res/values/dimens.xml b/customizations/OxygenCornersOgLauncher/res/values/dimens.xml
+new file mode 100644
+index 0000000..0887b62
+--- /dev/null
++++ b/customizations/OxygenCornersOgLauncher/res/values/dimens.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <dimen name="oxygenrr_card_corner_radius">8dp</dimen>
++</resources>
+diff --git a/customizations/OxygenCornersOgSettings/Android.bp b/customizations/OxygenCornersOgSettings/Android.bp
+new file mode 100644
+index 0000000..d7d968c
+--- /dev/null
++++ b/customizations/OxygenCornersOgSettings/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenCornersOgSettings",
++
++    theme: "OxygenCornersOgSettings",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenCornersOgSettings/AndroidManifest.xml b/customizations/OxygenCornersOgSettings/AndroidManifest.xml
+new file mode 100644
+index 0000000..c96d93a
+--- /dev/null
++++ b/customizations/OxygenCornersOgSettings/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.corners.og.settings"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="com.android.settings"
++        android:category="org.oxygenrr.customization.corners"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR OG 8"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenCornersOgSettings/res/values-v36/dimens.xml b/customizations/OxygenCornersOgSettings/res/values-v36/dimens.xml
+new file mode 100644
+index 0000000..61e27e0
+--- /dev/null
++++ b/customizations/OxygenCornersOgSettings/res/values-v36/dimens.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
++</resources>
+diff --git a/customizations/OxygenCornersOgSettings/res/values/dimens.xml b/customizations/OxygenCornersOgSettings/res/values/dimens.xml
+new file mode 100644
+index 0000000..cc35fb3
+--- /dev/null
++++ b/customizations/OxygenCornersOgSettings/res/values/dimens.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <dimen name="search_bar_corner_radius">10dp</dimen>
++    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_medium">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_large1">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_large2">8dp</dimen>
++    <dimen name="settingslib_expressive_radius_large3">10dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge1">10dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge2">10dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge3">10dp</dimen>
++</resources>
+diff --git a/customizations/OxygenCornersOgSystemUI/Android.bp b/customizations/OxygenCornersOgSystemUI/Android.bp
+new file mode 100644
+index 0000000..061b17c
+--- /dev/null
++++ b/customizations/OxygenCornersOgSystemUI/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "OxygenCornersOgSystemUI",
++
++    theme: "OxygenCornersOgSystemUI",
++    product_specific: true,
++}
+diff --git a/customizations/OxygenCornersOgSystemUI/AndroidManifest.xml b/customizations/OxygenCornersOgSystemUI/AndroidManifest.xml
+new file mode 100644
+index 0000000..4849f9c
+--- /dev/null
++++ b/customizations/OxygenCornersOgSystemUI/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++        package="org.oxygenrr.overlay.corners.og.systemui"
++        android:versionCode="1"
++        android:versionName="1.0">
++    <overlay android:targetPackage="com.android.systemui"
++        android:category="org.oxygenrr.customization.corners"
++        android:priority="2"/>
++    <application
++        android:label="OxygenRR OG 8"
++        android:hasCode="false"/>
++</manifest>
+diff --git a/customizations/OxygenCornersOgSystemUI/res/values/dimens.xml b/customizations/OxygenCornersOgSystemUI/res/values/dimens.xml
+new file mode 100644
+index 0000000..fcd7b6a
+--- /dev/null
++++ b/customizations/OxygenCornersOgSystemUI/res/values/dimens.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <dimen name="overlay_shade_panel_shape_radius">10dp</dimen>
++    <dimen name="common_tile_default_active_icon_corner_radius">6dp</dimen>
++    <dimen name="common_tile_default_active_tile_corner_radius">8dp</dimen>
++    <dimen name="common_tile_default_inactive_icon_corner_radius">8dp</dimen>
++    <dimen name="common_tile_default_inactive_tile_corner_radius">8dp</dimen>
++    <dimen name="qs_corner_radius">8dp</dimen>
++    <dimen name="notification_corner_radius">8dp</dimen>
++    <dimen name="notification_corner_radius_small">4dp</dimen>
++    <dimen name="oxygen_qs_toggle_corner_radius">8dp</dimen>
++    <dimen name="oxygen_qs_slider_corner_radius">8dp</dimen>
++</resources>

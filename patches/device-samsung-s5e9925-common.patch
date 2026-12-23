@@ -24,6 +24,29 @@ index a4687a0..a1eb7ed 100644
 +if strings /dev/block/modem | grep -Eq "FYI3|GZH3|EYI1|GZI4|EYG1"; then
      setprop vendor.firmware_flashable true
  fi
+diff --git a/configs/init/fstab.s5e9925 b/configs/init/fstab.s5e9925
+index e02db0a..c4876b5 100644
+--- a/configs/init/fstab.s5e9925
++++ b/configs/init/fstab.s5e9925
+@@ -27,4 +27,4 @@ product	                            /product	        erofs    ro
+ /devices/platform/10b00000.usb*     auto                vfat    default                                                                                                         voldmanaged=usb:auto
+ 
+ # ZRAM
+-/dev/block/zram0                    none                swap    defaults                                                                                                        zramsize=50%,zram_backingdev_size=512M
++/dev/block/zram0                    none                swap    defaults                                                                                                        zramsize=50%
+diff --git a/configs/init/init.s5e9925.rc b/configs/init/init.s5e9925.rc
+index c9bcf4f..7699d44 100644
+--- a/configs/init/init.s5e9925.rc
++++ b/configs/init/init.s5e9925.rc
+@@ -1197,7 +1197,7 @@ on property:sys.boot_completed=1
+ 
+     # Enable ZRAM on boot_complete
+     swapon_all /vendor/etc/fstab.${ro.hardware}
+-    write /proc/sys/vm/swappiness 100
++    write /proc/sys/vm/swappiness 60
+ 
+ # KERNEL CORE MEMORY
+ on boot
 diff --git a/configs/init/tee.sh.in b/configs/init/tee.sh.in
 index a547fce..85e7bed 100644
 --- a/configs/init/tee.sh.in
@@ -36,6 +59,34 @@ index a547fce..85e7bed 100644
 +if ! strings /dev/block/modem | grep -Eq "FYI3|EYI1|EYG1"; then
      setprop vendor.teegris.new true
  fi
+diff --git a/configs/permissions/Android.bp b/configs/permissions/Android.bp
+new file mode 100644
+index 0000000..b343ce4
+--- /dev/null
++++ b/configs/permissions/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++prebuilt_etc {
++    name: "permissions-camera-samsung.xml",
++    src: "permissions-camera-samsung.xml",
++    system_ext_specific: true,
++    relative_install_path: "permissions",
++}
+diff --git a/configs/permissions/permissions-camera-samsung.xml b/configs/permissions/permissions-camera-samsung.xml
+new file mode 100644
+index 0000000..e0fdd2f
+--- /dev/null
++++ b/configs/permissions/permissions-camera-samsung.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<permissions>
++    <!-- The camera HAL runs as cameraserver and reads the rear light sensor, which is guarded by this permission -->
++    <assign-permission name="com.samsung.permission.HRM_EXT" uid="cameraserver" />
++</permissions>
 diff --git a/configs/power/powerhint.json b/configs/power/powerhint.json
 index e6a9efe..34ce7f0 100644
 --- a/configs/power/powerhint.json
@@ -163,7 +214,7 @@ index e6a9efe..34ce7f0 100644
              "PowerHint": "INTERACTION",
              "Node": "EmsTuneReqMode",
 diff --git a/configs/props/vendor.prop b/configs/props/vendor.prop
-index 63380f3..4acdf0d 100644
+index 63380f3..9e116b4 100644
 --- a/configs/props/vendor.prop
 +++ b/configs/props/vendor.prop
 @@ -85,7 +85,7 @@ ro.surface_flinger.running_without_sync_framework=false
@@ -175,11 +226,44 @@ index 63380f3..4acdf0d 100644
  ro.surface_flinger.use_color_management=true
  ro.surface_flinger.use_content_detection_for_refresh_rate=true
  vendor.hwc.drm.device=/dev/dri/card1
+@@ -105,10 +105,5 @@ ro.vendor.epdg.support=true
+ # Wi-Fi
+ ro.boot.wificountrycode=00
+ 
+-# ZRAM
+-ro.zram.mark_idle_delay_mins=60
+-ro.zram.first_wb_delay_mins=180
+-ro.zram.periodic_wb_delay_hours=24
+-
+ # Zygote
+ zygote.critical_window.minute=10
+diff --git a/configs/sensors/hals.conf b/configs/sensors/hals.conf
+index 6d5f1ac..5192c4b 100644
+--- a/configs/sensors/hals.conf
++++ b/configs/sensors/hals.conf
+@@ -2,3 +2,4 @@
+ /vendor/lib64/sensors.inputvirtual.so
+ /vendor/lib64/sensors.grip.so
+ /vendor/lib64/sensors.flicker.so
++/vendor/lib64/sensors.samsung.so
+diff --git a/configs/thermal/thermal_info_config.json b/configs/thermal/thermal_info_config.json
+index e0a0ec4..934bcf7 100644
+--- a/configs/thermal/thermal_info_config.json
++++ b/configs/thermal/thermal_info_config.json
+@@ -57,6 +57,8 @@
+                 0.0
+             ],
+             "Multiplier": 0.001,
++            "PollingDelay": 10000,
++            "PassiveDelay": 2000,
+             "Monitor": true
+         },
+         {
 diff --git a/device-common.mk b/device-common.mk
-index fea7fb9..2347bda 100644
+index fea7fb9..955f769 100644
 --- a/device-common.mk
 +++ b/device-common.mk
-@@ -181,6 +181,7 @@ endif
+@@ -181,12 +181,26 @@ endif
  
  # Overlays
  PRODUCT_PACKAGES += \
@@ -187,6 +271,53 @@ index fea7fb9..2347bda 100644
      FrameworkResOverlayCommon \
      LineageSDKOverlayCommon \
      SettingsOverlayCommon \
+     SystemUIOverlayCommon \
+     WiFiOverlayCommon
+ 
++# OxygenRR accent colors and "OG 8" corners, switched from the OxygenRR settings page
++PRODUCT_PACKAGES += \
++    OxygenAccentBlue \
++    OxygenAccentGreen \
++    OxygenAccentOrange \
++    OxygenAccentPurple \
++    OxygenAccentSilver \
++    OxygenAccentTeal \
++    OxygenCornersOgAndroid \
++    OxygenCornersOgLauncher \
++    OxygenCornersOgSettings \
++    OxygenCornersOgSystemUI
++
+ PRODUCT_ENFORCE_RRO_TARGETS := *
+ 
+ # OTA
+@@ -197,7 +211,8 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
+ 
+ # Permissions
+ PRODUCT_PACKAGES += \
+-    handheld_core_hardware.prebuilt.xml
++    handheld_core_hardware.prebuilt.xml \
++    permissions-camera-samsung.xml
+ 
+ PRODUCT_COPY_FILES += \
+     frameworks/native/data/etc/android.hardware.audio.pro.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.pro.xml \
+@@ -213,6 +228,7 @@ PRODUCT_PACKAGES += \
+     android.hardware.audio.low_latency.prebuilt.xml \
+     android.hardware.bluetooth_le.prebuilt.xml \
+     android.hardware.camera.flash-autofocus.prebuilt.xml \
++    android.hardware.camera.front.prebuilt.xml \
+     android.hardware.camera.full.prebuilt.xml \
+     android.hardware.camera.raw.prebuilt.xml \
+     android.hardware.fingerprint.prebuilt.xml \
+@@ -279,7 +295,8 @@ $(call soong_config_set,cbd,protocol,sipc)
+ # Sensors
+ PRODUCT_PACKAGES += \
+     android.hardware.sensors-service.samsung-multihal \
+-    hals.conf
++    hals.conf \
++    sensors.samsung
+ 
+ # Soong namespaces
+ PRODUCT_SOONG_NAMESPACES += \
 diff --git a/proprietary-files-device.txt b/proprietary-files-device.txt
 index 25e1bf9..b6cfe03 100644
 --- a/proprietary-files-device.txt
@@ -394,10 +525,29 @@ index 0000000..af7f17a
 +    <int name="imsvoice.dedicated_bearer_wait_timer_millis_int" value="-1" />
 +</carrier_config>
 diff --git a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml b/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
-index 7d01864..f8fbecb 100644
+index 7d01864..ed1a748 100644
 --- a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
 +++ b/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
-@@ -212,4 +212,23 @@
+@@ -77,6 +77,9 @@
+          states. -->
+     <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+ 
++    <!-- Off by default: DSIM and DECON hold wakelocks in DOZE, so the SoC never suspends. -->
++    <bool name="config_dozeAlwaysOnEnabled">false</bool>
++
+     <!-- Power Management: Specifies whether to decouple the auto-suspend state of the
+          device from the display on/off state.
+ 
+@@ -185,7 +188,7 @@
+     <bool name="config_pinnerAssistantApp">true</bool>
+ 
+     <!-- Enable Zram writeback feature to allow unused pages in zram be written to flash. -->
+-    <bool name="config_zramWriteback">true</bool>
++    <bool name="config_zramWriteback">false</bool>
+ 
+     <!-- The default refresh rate for a given device. Change this value to set a higher default
+          refresh rate. If the hardware composer on the device supports display modes with a higher
+@@ -212,4 +215,24 @@
  
      <!-- Whether the device enable the non-standalone (NSA) mode of 5G NR.-->
      <bool name="config_telephony5gNonStandalone">true</bool>
@@ -405,11 +555,12 @@ index 7d01864..f8fbecb 100644
 +    <!-- OxygenRR Pitch Black x OnePlus Red UI defaults -->
 +    <integer name="config_defaultNightMode">2</integer>
 +    <string-array name="theming_defaults" translatable="false">
-+        <item>*|VIBRANT|#EB0028</item>
++        <item>*|VIBRANT|#FF0030</item>
 +    </string-array>
-+    <dimen name="config_dialogCornerRadius">8dp</dimen>
-+    <dimen name="config_buttonCornerRadius">6dp</dimen>
-+    <dimen name="config_progressBarCornerRadius">2dp</dimen>
++    <dimen name="config_dialogCornerRadius">28dp</dimen>
++    <dimen name="config_bottomDialogCornerRadius">28dp</dimen>
++    <dimen name="config_buttonCornerRadius">20dp</dimen>
++    <dimen name="config_progressBarCornerRadius">4dp</dimen>
 +
 +    <!-- OxygenRR System Typography (Google Sans Flex) -->
 +    <string name="config_bodyFontFamily" translatable="false">google-sans-flex</string>
@@ -418,12 +569,26 @@ index 7d01864..f8fbecb 100644
 +    <string name="config_headlineFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
 +    <string name="config_clockFontFamily" translatable="false">google-sans-flex-clock</string>
 +
-+    <!-- OxygenRR Sharp Rounded-Square Adaptive Icon Shape -->
-+    <string name="config_icon_mask" translatable="false">"M 50 0 L 82 0 A 18 18 0 0 1 100 18 L 100 82 A 18 18 0 0 1 82 100 L 18 100 A 18 18 0 0 1 0 82 L 0 18 A 18 18 0 0 1 18 0 L 50 0 Z"</string>
++    <!-- OxygenRR Circle Adaptive Icon Shape -->
++    <string name="config_icon_mask" translatable="false">"M 50 0 A 50 50 0 0 1 100 50 A 50 50 0 0 1 50 100 A 50 50 0 0 1 0 50 A 50 50 0 0 1 50 0 Z"</string>
+ </resources>
+diff --git a/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml b/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml
+index e1f474a..d6ae8b7 100644
+--- a/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml
++++ b/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml
+@@ -19,6 +19,9 @@
+     <!-- Whether device has a screen with a higher aspect ratio -->
+     <bool name="config_haveHigherAspectRatioScreen">true</bool>
+ 
++    <!-- Whether charging control should be enabled by default -->
++    <bool name="config_chargingControlEnabled">true</bool>
++
+     <!-- Whether the device supports wireless charging or not -->
+     <bool name="config_deviceSupportsWirelessCharging">true</bool>
  </resources>
 diff --git a/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml b/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml
 new file mode 100644
-index 0000000..df1a4cd
+index 0000000..a428548
 --- /dev/null
 +++ b/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml
 @@ -0,0 +1,51 @@
@@ -444,43 +609,43 @@ index 0000000..df1a4cd
 +    <color name="homepage_green_bg">#141414</color>
 +    <color name="homepage_grey_bg">#141414</color>
 +    <color name="homepage_cyan_bg">#141414</color>
-+    <color name="homepage_red_bg">#EB0028</color>
++    <color name="homepage_red_bg">@android:color/system_primary_dark</color>
 +    <color name="homepage_purple_bg">#141414</color>
 +
-+    <!-- Eliminate Google rainbow icon foreground tints -> crisp #F2F2F2 pure white + selective #EB0028 highlights -->
++    <!-- Eliminate Google rainbow icon foreground tints -> crisp #F2F2F2 pure white + selective #FF0030 highlights -->
 +    <color name="homepage_blue_variant_fg">#F2F2F2</color>
 +    <color name="homepage_blue_fg">#F2F2F2</color>
 +    <color name="homepage_pink_fg">#F2F2F2</color>
 +    <color name="homepage_orange_fg">#F2F2F2</color>
 +    <color name="homepage_yellow_fg">#F2F2F2</color>
-+    <color name="homepage_green_fg">#EB0028</color>
++    <color name="homepage_green_fg">@android:color/system_primary_dark</color>
 +    <color name="homepage_grey_fg">#F2F2F2</color>
 +    <color name="homepage_cyan_fg">#F2F2F2</color>
 +    <color name="homepage_red_fg">#FFFFFF</color>
 +    <color name="homepage_purple_fg">#F2F2F2</color>
 +
-+    <color name="homepage_battery_foreground">#EB0028</color>
-+    <color name="homepage_system_foreground">#EB0028</color>
++    <color name="homepage_battery_foreground">@android:color/system_primary_dark</color>
++    <color name="homepage_system_foreground">@android:color/system_primary_dark</color>
 +
 +    <color name="contextual_card_background">#0D0D0D</color>
 +    <color name="notification_importance_button_unselected">#2A2A2A</color>
 +
 +    <!-- Biometric / UDFPS / Fingerprint OnePlus Red accents -->
-+    <color name="biometric_enroll_intro_color_bar">#EB0028</color>
-+    <color name="biometric_enroll_intro_color_icon">#EB0028</color>
++    <color name="biometric_enroll_intro_color_bar">@android:color/system_primary_dark</color>
++    <color name="biometric_enroll_intro_color_icon">@android:color/system_primary_dark</color>
 +    <color name="biometric_enroll_intro_color_outline">#333333</color>
-+    <color name="fingerprint_enrollment_finish_color_outline">#EB0028</color>
-+    <color name="fingerprint_enrollment_fp_captured_color">#EB0028</color>
++    <color name="fingerprint_enrollment_finish_color_outline">@android:color/system_primary_dark</color>
++    <color name="fingerprint_enrollment_fp_captured_color">@android:color/system_primary_dark</color>
 +    <color name="fingerprint_enrollment_progress_bar_bg_color">#222222</color>
-+    <color name="fingerprint_enrollment_progress_bar_fill_color">#EB0028</color>
-+    <color name="udfps_enroll_icon">#EB0028</color>
-+    <color name="udfps_enroll_progress">#EB0028</color>
-+    <color name="udfps_enroll_progress_help">#80EB0028</color>
++    <color name="fingerprint_enrollment_progress_bar_fill_color">@android:color/system_primary_dark</color>
++    <color name="udfps_enroll_icon">@android:color/system_primary_dark</color>
++    <color name="udfps_enroll_progress">@android:color/system_primary_dark</color>
++    <color name="udfps_enroll_progress_help">#80FF0030</color>
 +    <color name="udfps_moving_target_fill">#262626</color>
 +</resources>
 diff --git a/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml b/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml
 new file mode 100644
-index 0000000..211d326
+index 0000000..6053a3a
 --- /dev/null
 +++ b/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml
 @@ -0,0 +1,9 @@
@@ -491,11 +656,11 @@ index 0000000..211d326
 +-->
 +<resources>
 +    <!-- Override SettingsLib values-v36/dimens.xml (20dp -> 8dp) on Android 17 -->
-+    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
++    <dimen name="settingslib_preference_corner_radius">20dp</dimen>
 +</resources>
 diff --git a/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml b/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml
 new file mode 100644
-index 0000000..d2e80d5
+index 0000000..eb3f567
 --- /dev/null
 +++ b/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml
 @@ -0,0 +1,17 @@
@@ -506,19 +671,19 @@ index 0000000..d2e80d5
 +-->
 +<resources>
 +    <!-- OxygenRR sharp architectural corners across Settings cards and search bar -->
-+    <dimen name="search_bar_corner_radius">10dp</dimen>
-+    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
-+    <dimen name="settingslib_expressive_radius_medium">8dp</dimen>
-+    <dimen name="settingslib_expressive_radius_large1">8dp</dimen>
-+    <dimen name="settingslib_expressive_radius_large2">8dp</dimen>
-+    <dimen name="settingslib_expressive_radius_large3">10dp</dimen>
-+    <dimen name="settingslib_expressive_radius_extralarge1">10dp</dimen>
-+    <dimen name="settingslib_expressive_radius_extralarge2">10dp</dimen>
-+    <dimen name="settingslib_expressive_radius_extralarge3">10dp</dimen>
++    <dimen name="search_bar_corner_radius">28dp</dimen>
++    <dimen name="settingslib_preference_corner_radius">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_medium">12dp</dimen>
++    <dimen name="settingslib_expressive_radius_large1">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_large2">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_large3">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge1">28dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge2">28dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge3">28dp</dimen>
 +</resources>
 diff --git a/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml b/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml
 new file mode 100644
-index 0000000..c8ab8af
+index 0000000..7877b7b
 --- /dev/null
 +++ b/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml
 @@ -0,0 +1,19 @@
@@ -529,16 +694,16 @@ index 0000000..c8ab8af
 +-->
 +<resources>
 +    <!-- OxygenRR sharp classic geometry & compact QS -->
-+    <dimen name="overlay_shade_panel_shape_radius">10dp</dimen>
-+    <dimen name="common_tile_default_active_icon_corner_radius">6dp</dimen>
-+    <dimen name="common_tile_default_active_tile_corner_radius">8dp</dimen>
-+    <dimen name="common_tile_default_inactive_icon_corner_radius">8dp</dimen>
-+    <dimen name="common_tile_default_inactive_tile_corner_radius">8dp</dimen>
++    <dimen name="overlay_shade_panel_shape_radius">28dp</dimen>
++    <dimen name="common_tile_default_active_icon_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_active_tile_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_inactive_icon_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_inactive_tile_corner_radius">20dp</dimen>
 +    <dimen name="common_tile_default_tile_height">62dp</dimen>
-+    <dimen name="overlay_qs_layout_brightness_track_height">28dp</dimen>
-+    <dimen name="overlay_qs_layout_brightness_rounded_corner">6dp</dimen>
-+    <dimen name="qs_corner_radius">8dp</dimen>
-+    <dimen name="notification_corner_radius">8dp</dimen>
++    <dimen name="overlay_qs_layout_brightness_track_height">44dp</dimen>
++    <dimen name="overlay_qs_layout_brightness_rounded_corner">28dp</dimen>
++    <dimen name="qs_corner_radius">28dp</dimen>
++    <dimen name="notification_corner_radius">20dp</dimen>
 +    <dimen name="qs_tile_margin_horizontal">6dp</dimen>
 +</resources>
 diff --git a/sepolicy/vendor/audioserver.te b/sepolicy/vendor/audioserver.te
@@ -554,6 +719,35 @@ index 3733629..30caa9c 100644
 +
  # Hide QCOM audio prop denials
  dontaudit audioserver vendor_placeholder_prop:file read;
+diff --git a/sepolicy/vendor/file.te b/sepolicy/vendor/file.te
+index da0d812..a7ef6f2 100644
+--- a/sepolicy/vendor/file.te
++++ b/sepolicy/vendor/file.te
+@@ -7,6 +7,9 @@
+ type sysfs_camera, sysfs_type, r_fs_type, fs_type;
+ type sysfs_camera_writable, sysfs_type, rw_fs_type, fs_type;
+ 
++# Battery
++type sysfs_charging_type, sysfs_type, r_fs_type, fs_type;
++
+ # GPS
+ type sysfs_gps_chipid, sysfs_type, r_fs_type, fs_type;
+ 
+diff --git a/sepolicy/vendor/genfs_contexts b/sepolicy/vendor/genfs_contexts
+index f49a9f9..137d6ab 100644
+--- a/sepolicy/vendor/genfs_contexts
++++ b/sepolicy/vendor/genfs_contexts
+@@ -67,6 +67,10 @@ genfscon sysfs /kernel/gpu/gpu_max_clock
+ genfscon sysfs /kernel/mm/vmscan/am_app_launch                                                                                              u:object_r:sysfs_power_writable:s0
+ genfscon sysfs /kernel/mm/vmscan/mem_boost_mode_system                                                                                      u:object_r:sysfs_power_writable:s0
+ 
++# Battery
++genfscon sysfs /devices/platform/battery/power_supply/battery/charging_type u:object_r:sysfs_charging_type:s0
++genfscon sysfs /devices/platform/samsung_mobile_device/samsung_mobile_device:battery/power_supply/battery/charging_type u:object_r:sysfs_charging_type:s0
++
+ # PowerShare
+ genfscon sysfs /devices/platform/samsung_mobile_device/samsung_mobile_device:battery/power_supply/battery/wc_tx_en                          u:object_r:sysfs_battery_writable:s0
+ genfscon sysfs /devices/platform/samsung_mobile_device/samsung_mobile_device:battery/power_supply/battery/wc_tx_stop_capacity               u:object_r:sysfs_battery_writable:s0
 diff --git a/sepolicy/vendor/hal_audio_default.te b/sepolicy/vendor/hal_audio_default.te
 index 8885e11..0320e7e 100644
 --- a/sepolicy/vendor/hal_audio_default.te
@@ -578,6 +772,21 @@ index 50d1fbd..99753a3 100644
  get_prop(hal_camera_default, exported_camera_prop)
  set_prop(hal_camera_default, vendor_camera_prop)
  
+diff --git a/sepolicy/vendor/platform_app.te b/sepolicy/vendor/platform_app.te
+new file mode 100644
+index 0000000..c8a2882
+--- /dev/null
++++ b/sepolicy/vendor/platform_app.te
+@@ -0,0 +1,9 @@
++#
++# SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# SystemUI shows the detected charger type on the lock screen
++allow platform_app sysfs_battery:dir search;
++allow platform_app sysfs_battery:lnk_file r_file_perms;
++allow platform_app sysfs_charging_type:file r_file_perms;
 diff --git a/sepolicy/vendor/recovery.te b/sepolicy/vendor/recovery.te
 new file mode 100644
 index 0000000..7d07389

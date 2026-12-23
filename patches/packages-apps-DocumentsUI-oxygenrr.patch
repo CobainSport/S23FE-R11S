@@ -1,0 +1,18 @@
+diff --git a/res/flag(com.android.documentsui.flags.use_material3)/values-night-v31/colors_m3.xml b/res/flag(com.android.documentsui.flags.use_material3)/values-night-v31/colors_m3.xml
+index 7e5d87af8..d0dd0bbc5 100644
+--- a/res/flag(com.android.documentsui.flags.use_material3)/values-night-v31/colors_m3.xml
++++ b/res/flag(com.android.documentsui.flags.use_material3)/values-night-v31/colors_m3.xml
+@@ -15,11 +15,11 @@
+ 
+ <resources>
+   <!-- ?attr/colorSurfaceContainer -->
+-  <color name="app_background_color_m3">@color/m3_ref_palette_dynamic_neutral_variant12</color>
++  <color name="app_background_color_m3">@android:color/system_neutral1_900</color>
+   <!-- ?attr/colorPrimary -->
+   <color name="primary_m3">@android:color/system_accent1_200</color>
+   <!-- ?attr/colorSurfaceContainerHigh -->
+-  <color name="color_surface_header_m3">@color/m3_ref_palette_dynamic_neutral_variant17</color>
++  <color name="color_surface_header_m3">@android:color/system_neutral1_700</color>
+ 
+   <!-- All drag drop badge colors, we can only use system color tokens because there's no theme
+        context inside the view.
