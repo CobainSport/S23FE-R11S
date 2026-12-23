@@ -3,7 +3,7 @@
 ## Ortam
 - **ROM:** LineageOS 24.0 Build #2 (`24.0-20261217-UNOFFICIAL-r11s`, Android 17)
 - **Baseband:** `S711BXXS9EYG1` (binary 9)
-- **Operatör:** Türk Telekom (`28603`)
+- **Operatör:** Türkiye, VoLTE açık bir şebeke
 - **IMS Yığını:** LineageOS `generic-ims` (`ImsStack` + `ImsMedia` + `CarrierSettings`) + stok `libsec-ril` + `audiohal_comv1`
 
 ## 1. Çağrı Kopmaları (Logcat Kanıtlı)
