@@ -3,6 +3,22 @@
 Bu repo, Windows'ta Claude Code ile yapılan bir sohbetin Linux'a (CachyOS) devri için açıldı.
 Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şeydir. Baştan araştırma.
 
+## Güncel durum (23 Aralık 2026) — aşağıdaki eski notlarla çelişirse bu bölüm geçerlidir
+
+- **Telefonda: build6** (23 Ara 2026 02:24, build1 üstüne veri silmeden; `user` + `release-keys`, MindTheGapps 17.0.0). Açıldı; banka
+  çalışıyor (kullanıcı doğruladı, 23 Ara). root, Magisk, KernelSU, keybox, PIF ve `userdebug` yok ve önerilmez.
+- **Geri dönüş:** build6, build5, sonra build4; bankalar bozulursa build1. Düzeltmeler kaynakta birikir, tam derleme yalnız kullanıcı "build al" deyince
+  başlar. Kurulum ayrı onaydır.
+- **build7 derlendi, denetimi temiz, KURULMADI** (23 Ara 04:51): karanlıkta parmak izi ışığı, "Üstte" parlaklık çubuğu, kamera donması/çökmesi ve
+  eksik motor kütüphanesi, kameranın arka ışık sensörü izni, kamera ipucu kutusu ve çeviriler. Ayrıntı: `docs/oxygenrr-user-build7-2026-12-23.md`.
+- **build6'da telefonda bilinenler:** pil sayacı doğru; karanlıkta parmak izi çoğunlukla tanımıyor; kamera "Otomatik" efektte donuyor ("Efekt yok"
+  çalışıyor). Denenmeyenler: mikrofon süzgeci, üç RR ayarı, build6'nın kendi recovery ekranı.
+- **Güncelleme:** Güncelleyici'de dosyadan kurma var, telefon kendi imzamıza güveniyor, GApps yedek betiği duruyor; henüz denenmedi.
+- **Yamalar:** `scripts/gen_patches.sh` ile `patches/` güncellenir.
+- **Sonraki işe:** stok yazılımla madde madde karşılaştırma.
+- **Dokunma:** AOSP klavyesi (LatinIME), Updater, Jelly, NTFS (Windows) diskleri.
+- Bu depo herkese açık: seri numarası, operatör, imza anahtarı, imaj, APK ve Samsung dosyası girmez.
+
 ## Kullanıcı
 
 - **Türkçe konuşur, Türkçe cevap ver.** Doğrudan ve teknik konuşmayı sever.
