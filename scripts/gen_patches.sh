@@ -16,16 +16,21 @@ yama device/samsung/r11s              device-samsung-r11s
 yama device/samsung/s5e9925-common    device-samsung-s5e9925-common
 yama frameworks/base                  frameworks-base-oxygenrr
 yama frameworks/libs/systemui         frameworks-libs-systemui-iconloaderlib
+yama hardware/google/pixel            hardware-google-pixel-oxygenrr
 yama hardware/samsung                 hardware-samsung-camera-hal-r11s
+yama hardware/samsung_slsi-linaro/exynos hardware-samsung-slsi-exynos-audio
 yama kernel/samsung/s5e9925           kernel-samsung-s5e9925 ':(exclude)KernelSU' ':(exclude)drivers/kernelsu' ':(exclude)drivers/Kconfig' ':(exclude)drivers/Makefile'
 yama lineage-sdk                      lineage-sdk-defaults
 yama packages/apps/Aperture           packages-apps-Aperture-oxygenrr
+yama packages/apps/Backgrounds        packages-apps-Backgrounds-oxygenrr
 yama packages/apps/Dialer             packages-apps-Dialer-oxygenrr
 yama packages/apps/DocumentsUI        packages-apps-DocumentsUI-oxygenrr
 yama packages/apps/Launcher3          packages-apps-Launcher3-oxygenrr
 yama packages/apps/LineageParts       packages-apps-LineageParts-oxygenrr
 yama packages/apps/Settings           packages-apps-Settings-oxygenrr
+yama packages/apps/ThemePicker        packages-apps-ThemePicker-oxygenrr
 yama packages/apps/Twelve             packages-apps-Twelve-oxygenrr
+yama packages/modules/Wifi            packages-modules-Wifi-oxygenrr
 yama packages/overlays/Lineage        packages-overlays-Lineage-blacktheme
 yama packages/services/Telecomm       packages-services-Telecomm-oxygenrr
 yama system/sepolicy                  system-sepolicy-recovery

@@ -1,0 +1,61 @@
+diff --git a/service/java/com/android/server/wifi/ClientModeImpl.java b/service/java/com/android/server/wifi/ClientModeImpl.java
+index 604f05db81..5c3f456945 100644
+--- a/service/java/com/android/server/wifi/ClientModeImpl.java
++++ b/service/java/com/android/server/wifi/ClientModeImpl.java
+@@ -4543,6 +4543,29 @@ public class ClientModeImpl extends StateMachine implements ClientMode {
+ 
+     }
+ 
++    // OxygenRR: network whose first wrong password result is being double-checked.
++    private int mWrongPasswordRetryNetworkId = WifiConfiguration.INVALID_NETWORK_ID;
++
++    /**
++     * A weak or lossy link can break the 4-way handshake and look exactly like a wrong password.
++     * Returns true for the first such failure of a never-connected network, so that it is tried
++     * once more before the network gets disabled.
++     */
++    private boolean shouldRetryWrongPassword(int networkId, int reasonCode) {
++        if (!isPermanentWrongPasswordFailure(networkId, reasonCode)) {
++            return false;
++        }
++        WifiConfiguration network = mWifiConfigManager.getConfiguredNetwork(networkId);
++        if (network == null || !isPrimary() || isLocalOnly()
++                || isRequestedForLocalOnly(network, mTargetBssid)
++                || mWrongPasswordRetryNetworkId == networkId) {
++            mWrongPasswordRetryNetworkId = WifiConfiguration.INVALID_NETWORK_ID;
++            return false;
++        }
++        mWrongPasswordRetryNetworkId = networkId;
++        return true;
++    }
++
+     /**
+      * Determine if the specified auth failure is considered to be a permanent wrong password
+      * failure. The criteria for such failure is when wrong password error is detected
+@@ -6576,8 +6599,12 @@ public class ClientModeImpl extends StateMachine implements ClientMode {
+                             + " reason=" + reasonCode + " error=" + errorCode);
+                     WifiConfiguration targetedNetwork =
+                             mWifiConfigManager.getConfiguredNetwork(mTargetNetworkId);
++                    final int failedNetworkId = mTargetNetworkId;
++                    final boolean retryWrongPassword =
++                            shouldRetryWrongPassword(failedNetworkId, reasonCode);
+                     // Check if this is a permanent wrong password failure.
+-                    if (isPermanentWrongPasswordFailure(mTargetNetworkId, reasonCode)) {
++                    if (!retryWrongPassword
++                            && isPermanentWrongPasswordFailure(mTargetNetworkId, reasonCode)) {
+                         disableReason = WifiConfiguration.NetworkSelectionStatus
+                                 .DISABLED_BY_WRONG_PASSWORD;
+                         // For primary role, send error notification except for local only network,
+@@ -6658,6 +6685,12 @@ public class ClientModeImpl extends StateMachine implements ClientMode {
+                     handleNetworkDisconnect(false,
+                             WifiStatsLog.WIFI_DISCONNECT_REPORTED__FAILURE_CODE__UNSPECIFIED);
+                     transitionTo(mDisconnectedState); // End of connection attempt.
++                    if (retryWrongPassword) {
++                        log("Wrong password on first attempt, trying once more");
++                        mWifiBlocklistMonitor.clearBssidBlocklistForSsid(targetedNetwork.SSID);
++                        startConnectToNetwork(failedNetworkId, Process.WIFI_UID,
++                                SUPPLICANT_BSSID_ANY);
++                    }
+                     break;
+                 }
+                 case WifiMonitor.SUPPLICANT_STATE_CHANGE_EVENT: {

@@ -654,3 +654,17 @@ index 2d59d15..7e38838 100644
 +    <fraction name="def_window_transition_scale">25%</fraction>
 +    <fraction name="def_animator_duration_scale">25%</fraction>
  </resources>
+diff --git a/rro_overlays/SystemUIOverlayDevice/res/values/dimens.xml b/rro_overlays/SystemUIOverlayDevice/res/values/dimens.xml
+index 0afea39..a3305dc 100644
+--- a/rro_overlays/SystemUIOverlayDevice/res/values/dimens.xml
++++ b/rro_overlays/SystemUIOverlayDevice/res/values/dimens.xml
+@@ -21,6 +21,9 @@
+      screen directly in front of the sensor. -->
+     <dimen name="physical_fingerprint_sensor_center_screen_location_y">2082px</dimen>
+ 
++    <!-- OxygenRR: keep the PIN pad and the pattern above the fingerprint sensor -->
++    <dimen name="keyguard_security_view_bottom_margin">400px</dimen>
++
+     <!-- Microns/ums (1000 um = 1mm) per pixel for the given device. If unspecified, UI that
+          relies on this value will not be sized correctly. -->
+     <item name="pixel_pitch" format="float" type="dimen">63.08</item>

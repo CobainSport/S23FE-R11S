@@ -27,9 +27,45 @@ index d64c48a..1b62b6e 100644
          // Set backward compatible camera ids
          CameraCompatibilityFilter.setBackwardCompatibleCameraIds(
 diff --git a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
-index 5d3c6fa..3fa40c3 100644
+index 5d3c6fa..94b9f87 100644
 --- a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
 +++ b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+@@ -51,7 +51,6 @@ import androidx.camera.video.QualitySelector
+ import androidx.camera.video.VideoRecordEvent
+ import androidx.camera.view.CameraController
+ import androidx.camera.view.PreviewView
+-import androidx.camera.view.ScreenFlashView
+ import androidx.camera.viewfinder.core.ZoomGestureDetector
+ import androidx.cardview.widget.CardView
+ import androidx.constraintlayout.widget.ConstraintLayout
+@@ -130,6 +129,7 @@ import org.lineageos.aperture.ui.views.HorizontalSlider
+ import org.lineageos.aperture.ui.views.IslandView
+ import org.lineageos.aperture.ui.views.LensSelectorLayout
+ import org.lineageos.aperture.ui.views.LevelerView
++import org.lineageos.aperture.ui.views.OxygenScreenFlashView
+ import org.lineageos.aperture.ui.views.PreviewBlurView
+ import org.lineageos.aperture.ui.views.VerticalSlider
+ import org.lineageos.aperture.utils.ExifUtils
+@@ -171,7 +171,7 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+     private val micButton by lazy { findViewById<Button>(R.id.micButton) }
+     private val previewBlurView by lazy { findViewById<PreviewBlurView>(R.id.previewBlurView) }
+     private val proButton by lazy { findViewById<ImageButton>(R.id.proButton) }
+-    private val screenFlashView by lazy { findViewById<ScreenFlashView>(R.id.screenFlashView) }
++    private val screenFlashView by lazy { findViewById<OxygenScreenFlashView>(R.id.screenFlashView) }
+     private val secondaryBottomBarLayout by lazy { findViewById<ConstraintLayout>(R.id.secondaryBottomBarLayout) }
+     private val secondaryTopBarLayout by lazy { findViewById<HorizontalScrollView>(R.id.secondaryTopBarLayout) }
+     private val settingsButton by lazy { findViewById<Button>(R.id.settingsButton) }
+@@ -633,8 +633,8 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+     }
+ 
+     override fun onDestroy() {
+-        // Detach CameraController from ScreenFlashView
+-        screenFlashView.setController(null)
++        // Detach CameraController from the screen flash
++        screenFlashView.detach()
+ 
+         // Detach CameraController from PreviewView
+         viewFinder.controller = null
 @@ -708,6 +708,8 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
  
          launch {
@@ -39,6 +75,36 @@ index 5d3c6fa..3fa40c3 100644
                  bindCameraUseCases(cameraConfiguration)
              }
          }
+@@ -1405,9 +1407,8 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                 // Attach CameraController to PreviewView
+                 viewFinder.controller = viewModel.cameraController
+ 
+-                // Attach CameraController to ScreenFlashView
+-                screenFlashView.setController(viewModel.cameraController)
+-                screenFlashView.setScreenFlashWindow(window)
++                // Attach CameraController to the screen flash
++                screenFlashView.attach(viewModel.cameraController, window)
+ 
+                 val videoRecordingAvailable = viewModel.isVideoRecordingAvailable()
+                 if (viewModel.initialCameraMode == CameraMode.VIDEO && !videoRecordingAvailable) {
+@@ -1524,7 +1525,16 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                     } not supported by camera ${cameraConfiguration.camera.cameraId})"
+                 }
+ 
+-                viewModel.cameraController.imageCaptureMode = cameraConfiguration.photoCaptureMode
++                // In quality mode CameraX repeats exposure metering before every shot, even without
++                // flash. With an extension the quality comes from merging frames, so skip that wait.
++                viewModel.cameraController.imageCaptureMode = if (
++                    cameraConfiguration.extensionMode != ExtensionMode.NONE &&
++                    cameraConfiguration.photoCaptureMode == ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY
++                ) {
++                    ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
++                } else {
++                    cameraConfiguration.photoCaptureMode
++                }
+ 
+                 viewModel.cameraController.imageOutputFormat = when (
+                     cameraConfiguration.photoOutputFormat
 diff --git a/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt b/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
 index 0d249b8..a1dc812 100644
 --- a/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
@@ -65,6 +131,118 @@ index c15c0b3..f583b41 100644
                  setMargins(5)
              }
          }
+diff --git a/app/src/main/java/org/lineageos/aperture/ui/views/OxygenScreenFlashView.kt b/app/src/main/java/org/lineageos/aperture/ui/views/OxygenScreenFlashView.kt
+new file mode 100644
+index 0000000..28f1fe1
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/aperture/ui/views/OxygenScreenFlashView.kt
+@@ -0,0 +1,106 @@
++/*
++ * SPDX-FileCopyrightText: OxygenRR
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.aperture.ui.views
++
++import android.animation.ValueAnimator
++import android.content.Context
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Paint
++import android.util.AttributeSet
++import android.view.View
++import android.view.Window
++import android.view.WindowManager
++import androidx.camera.core.ImageCapture
++import androidx.camera.view.CameraController
++import androidx.camera.view.internal.ScreenFlashUiInfo
++import androidx.core.animation.doOnEnd
++
++/**
++ * White screen used as the front camera's flash. The area around the camera hole stays black:
++ * white pixels next to the lens leak into it and show up as gray corners in dark photos.
++ */
++class OxygenScreenFlashView @JvmOverloads constructor(
++    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
++) : View(context, attrs, defStyleAttr) {
++    private val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
++    private val location = IntArray(2)
++
++    private var controller: CameraController? = null
++
++    init {
++        alpha = 0f
++        elevation = Float.MAX_VALUE
++    }
++
++    fun attach(controller: CameraController, window: Window) {
++        this.controller = controller
++        setScreenFlash(WindowScreenFlash(window))
++    }
++
++    fun detach() {
++        setScreenFlash(null)
++        controller = null
++    }
++
++    override fun onDraw(canvas: Canvas) {
++        canvas.drawColor(Color.WHITE)
++
++        getLocationOnScreen(location)
++        rootWindowInsets?.displayCutout?.boundingRects?.forEach {
++            canvas.drawCircle(
++                it.exactCenterX() - location[0],
++                it.exactCenterY() - location[1],
++                maxOf(it.width(), it.height()) * HOLE_RADIUS_RATIO,
++                holePaint
++            )
++        }
++    }
++
++    private fun setScreenFlash(screenFlash: ImageCapture.ScreenFlash?) {
++        controller?.setScreenFlashUiInfo(
++            ScreenFlashUiInfo(ScreenFlashUiInfo.ProviderType.SCREEN_FLASH_VIEW, screenFlash)
++        )
++    }
++
++    private inner class WindowScreenFlash(private val window: Window) : ImageCapture.ScreenFlash {
++        private var animator: ValueAnimator? = null
++        private var previousBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
++
++        override fun apply(
++            expirationTimeMillis: Long, listener: ImageCapture.ScreenFlashListener
++        ) {
++            animator?.cancel()
++
++            previousBrightness = window.attributes.screenBrightness
++            setBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL)
++
++            animator = ValueAnimator.ofFloat(0f, 1f).apply {
++                duration = RAMP_UP_MS
++                addUpdateListener { alpha = it.animatedValue as Float }
++                // Exposure is measured right after this, so let the full white frame be shown first
++                doOnEnd { postOnAnimation { postOnAnimation { listener.onCompleted() } } }
++                start()
++            }
++        }
++
++        override fun clear() {
++            animator?.cancel()
++            animator = null
++            alpha = 0f
++            setBrightness(previousBrightness)
++        }
++
++        private fun setBrightness(brightness: Float) {
++            window.attributes = window.attributes.apply { screenBrightness = brightness }
++        }
++    }
++
++    companion object {
++        private const val RAMP_UP_MS = 250L
++        private const val HOLE_RADIUS_RATIO = 2f
++    }
++}
 diff --git a/app/src/main/java/org/lineageos/aperture/viewmodels/CameraViewModel.kt b/app/src/main/java/org/lineageos/aperture/viewmodels/CameraViewModel.kt
 index 2fc11c2..5163ddd 100644
 --- a/app/src/main/java/org/lineageos/aperture/viewmodels/CameraViewModel.kt
@@ -287,7 +465,7 @@ index c3791ad..e0ec33e 100644
 +    <corners android:radius="20dp" />
  </shape>
 diff --git a/app/src/main/res/layout/activity_camera.xml b/app/src/main/res/layout/activity_camera.xml
-index d5f291f..cb96af6 100644
+index d5f291f..1036120 100644
 --- a/app/src/main/res/layout/activity_camera.xml
 +++ b/app/src/main/res/layout/activity_camera.xml
 @@ -122,7 +122,10 @@
@@ -426,6 +604,15 @@ index d5f291f..cb96af6 100644
              android:src="@drawable/ic_flip_camera"
              app:layout_constraintBottom_toBottomOf="parent"
              app:layout_constraintEnd_toEndOf="parent"
+@@ -361,7 +360,7 @@
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toStartOf="parent" />
+ 
+-    <androidx.camera.view.ScreenFlashView
++    <org.lineageos.aperture.ui.views.OxygenScreenFlashView
+         android:id="@+id/screenFlashView"
+         android:layout_width="0dp"
+         android:layout_height="0dp"
 diff --git a/app/src/main/res/layout/camera_mode_button.xml b/app/src/main/res/layout/camera_mode_button.xml
 index ce5f072..347442d 100644
 --- a/app/src/main/res/layout/camera_mode_button.xml

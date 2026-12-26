@@ -1,3 +1,34 @@
+diff --git a/core/java/android/hardware/camera2/impl/CameraAdvancedExtensionSessionImpl.java b/core/java/android/hardware/camera2/impl/CameraAdvancedExtensionSessionImpl.java
+index b244b1c5a3eb..10de42d31916 100644
+--- a/core/java/android/hardware/camera2/impl/CameraAdvancedExtensionSessionImpl.java
++++ b/core/java/android/hardware/camera2/impl/CameraAdvancedExtensionSessionImpl.java
+@@ -77,6 +77,7 @@ import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.concurrent.Executor;
++import java.util.concurrent.atomic.AtomicLong;
+ 
+ public final class CameraAdvancedExtensionSessionImpl extends CameraExtensionSession {
+     private static final String TAG = "CameraAdvancedExtensionSessionImpl";
+@@ -109,6 +110,8 @@ public final class CameraAdvancedExtensionSessionImpl extends CameraExtensionSes
+     private final CaptureRequest mSessionParameters;
+ 
+     private boolean mInitialized;
++    // Clients measure waits in frames, so results need a real frame count, not the timestamp.
++    private final AtomicLong mResultFrameNumber = new AtomicLong();
+     private boolean mSessionClosed;
+     private int mExtensionType;
+ 
+@@ -939,7 +942,8 @@ public final class CameraAdvancedExtensionSessionImpl extends CameraExtensionSes
+ 
+             result.set(CaptureResult.SENSOR_TIMESTAMP, timestamp);
+             TotalCaptureResult totalResult = new TotalCaptureResult(mCameraId, result,
+-                    mClientRequest, requestId, timestamp, new ArrayList<>(), mSessionId,
++                    mClientRequest, requestId, mResultFrameNumber.incrementAndGet(),
++                    new ArrayList<>(), mSessionId,
+                     new PhysicalCaptureResultInfo[0]);
+             final long ident = Binder.clearCallingIdentity();
+             try {
 diff --git a/core/java/com/android/internal/content/MicrogUtils.java b/core/java/com/android/internal/content/MicrogUtils.java
 index 71b32ff6bb24..867ece2d80af 100644
 --- a/core/java/com/android/internal/content/MicrogUtils.java
@@ -641,6 +672,170 @@ index af069676ce6a..8a872ab8a2bd 100644
                  }
              }
          }
+diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/ui/viewmodel/DeviceEntryUdfpsTouchOverlayViewModel.kt b/packages/SystemUI/src/com/android/systemui/biometrics/ui/viewmodel/DeviceEntryUdfpsTouchOverlayViewModel.kt
+index 707350e19d18..c3c1097c90cd 100644
+--- a/packages/SystemUI/src/com/android/systemui/biometrics/ui/viewmodel/DeviceEntryUdfpsTouchOverlayViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/biometrics/ui/viewmodel/DeviceEntryUdfpsTouchOverlayViewModel.kt
+@@ -20,6 +20,7 @@ import android.security.Flags.secureLockDevice
+ import com.android.compose.animation.scene.ObservableTransitionState
+ import com.android.keyguard.logging.DeviceEntryIconLogger
+ import com.android.systemui.bouncer.domain.interactor.AlternateBouncerInteractor
++import com.android.systemui.bouncer.domain.interactor.PrimaryBouncerInteractor
+ import com.android.systemui.keyguard.ui.viewmodel.DeviceEntryIconViewModel
+ import com.android.systemui.scene.domain.interactor.SceneInteractor
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag
+@@ -47,6 +48,7 @@ class DeviceEntryUdfpsTouchOverlayViewModel
+ constructor(
+     deviceEntryIconViewModel: DeviceEntryIconViewModel,
+     alternateBouncerInteractor: AlternateBouncerInteractor,
++    primaryBouncerInteractor: PrimaryBouncerInteractor,
+     secureLockDeviceInteractor: Lazy<SecureLockDeviceInteractor>,
+     systemUIDialogManager: SystemUIDialogManager,
+     sceneInteractor: Lazy<SceneInteractor>,
+@@ -92,7 +94,12 @@ constructor(
+ 
+     override val shouldHandleTouches: Flow<Boolean> =
+         combine(
+-                deviceEntryViewAlphaIsMostlyVisible,
++                combine(
++                    deviceEntryViewAlphaIsMostlyVisible,
++                    primaryBouncerInteractor.isUdfpsUsable,
++                ) { deviceEntryViewVisible, usableOnBouncer ->
++                    deviceEntryViewVisible || usableOnBouncer
++                },
+                 alternateBouncerInteractor.isVisible,
+                 systemUIDialogManager.hideAffordancesRequest,
+                 deviceEntryIconViewModel.transitioningToDozing,
+diff --git a/packages/SystemUI/src/com/android/systemui/bouncer/domain/interactor/PrimaryBouncerInteractor.kt b/packages/SystemUI/src/com/android/systemui/bouncer/domain/interactor/PrimaryBouncerInteractor.kt
+index 86903ca1b765..62a5032a9390 100644
+--- a/packages/SystemUI/src/com/android/systemui/bouncer/domain/interactor/PrimaryBouncerInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/bouncer/domain/interactor/PrimaryBouncerInteractor.kt
+@@ -52,6 +52,7 @@ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.flow.Flow
+ import kotlinx.coroutines.flow.StateFlow
+ import kotlinx.coroutines.flow.combine
++import kotlinx.coroutines.flow.distinctUntilChanged
+ import kotlinx.coroutines.flow.filter
+ import kotlinx.coroutines.flow.filterNotNull
+ import kotlinx.coroutines.flow.map
+@@ -122,6 +123,18 @@ constructor(
+ 
+     /** Allow for interaction when just about fully visible */
+     val isInteractable: Flow<Boolean> = bouncerExpansion.map { it > 0.9 }
++
++    /**
++     * OxygenRR: whether the under-display fingerprint sensor can be used on the bouncer. The PIN pad
++     * and the pattern are laid out above the sensor; the password keyboard covers it.
++     */
++    val isUdfpsUsable: Flow<Boolean> =
++        combine(isInteractable, repository.lastShownSecurityMode) { interactable, mode ->
++                interactable &&
++                    (mode == KeyguardSecurityModel.SecurityMode.PIN ||
++                        mode == KeyguardSecurityModel.SecurityMode.Pattern)
++            }
++            .distinctUntilChanged()
+     private var currentUserActiveUnlockRunning = false
+ 
+     init {
+diff --git a/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/KeyguardBouncerViewBinder.kt b/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/KeyguardBouncerViewBinder.kt
+index 753f31fd4259..190ab661bd46 100644
+--- a/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/KeyguardBouncerViewBinder.kt
++++ b/packages/SystemUI/src/com/android/systemui/bouncer/ui/binder/KeyguardBouncerViewBinder.kt
+@@ -16,12 +16,17 @@
+ 
+ package com.android.systemui.bouncer.ui.binder
+ 
++import android.content.res.ColorStateList
++import android.graphics.Color
+ import android.security.Flags.secureLockDevice
+ import android.util.Log
+ import android.view.KeyEvent
+ import android.view.View
+ import android.view.ViewGroup
++import android.widget.FrameLayout
++import android.widget.ImageView
+ import android.window.OnBackAnimationCallback
++import androidx.core.view.updateLayoutParams
+ import androidx.lifecycle.Lifecycle
+ import androidx.lifecycle.repeatOnLifecycle
+ import com.android.app.tracing.coroutines.launchTraced as launch
+@@ -42,6 +47,7 @@ import com.android.systemui.lifecycle.repeatWhenAttached
+ import com.android.systemui.log.BouncerLogger
+ import com.android.systemui.plugins.ActivityStarter
+ import com.android.systemui.plugins.AuthContextPlugin
++import com.android.systemui.res.R
+ import com.android.systemui.scene.shared.flag.SceneContainerFlag
+ import com.android.systemui.user.domain.interactor.SelectedUserInteractor
+ import com.android.systemui.util.kotlin.sample
+@@ -130,8 +136,31 @@ object KeyguardBouncerViewBinder {
+                 }
+             }
+ 
++        val fingerprintIcon =
++            ImageView(view.context).apply {
++                setImageResource(R.drawable.ic_kg_fingerprint)
++                imageTintList = ColorStateList.valueOf(Color.WHITE)
++                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
++                visibility = View.GONE
++            }
++        view.addView(fingerprintIcon, FrameLayout.LayoutParams(0, 0))
++
+         view.repeatWhenAttached(mainImmediateDispatcher) {
+             repeatOnLifecycle(Lifecycle.State.CREATED) {
++                launch {
++                    viewModel.udfpsIconLocation.collect { location ->
++                        fingerprintIcon.visibility = if (location != null) View.VISIBLE else View.GONE
++                        location?.let {
++                            fingerprintIcon.updateLayoutParams<FrameLayout.LayoutParams> {
++                                width = (it.radius * 2).toInt()
++                                height = width
++                                leftMargin = (it.centerX - it.radius).toInt()
++                                topMargin = (it.centerY - it.radius).toInt()
++                            }
++                        }
++                    }
++                }
++
+                 launch {
+                     viewModel.bouncerExpansionAmount.collect { expansion ->
+                         securityContainerController.setExpansion(expansion)
+diff --git a/packages/SystemUI/src/com/android/systemui/bouncer/ui/viewmodel/KeyguardBouncerViewModel.kt b/packages/SystemUI/src/com/android/systemui/bouncer/ui/viewmodel/KeyguardBouncerViewModel.kt
+index 1a85b1527245..de66d54a399e 100644
+--- a/packages/SystemUI/src/com/android/systemui/bouncer/ui/viewmodel/KeyguardBouncerViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/bouncer/ui/viewmodel/KeyguardBouncerViewModel.kt
+@@ -30,8 +30,12 @@ import com.android.systemui.scene.shared.model.Scenes
+ import com.android.systemui.securelockdevice.domain.interactor.SecureLockDeviceInteractor
+ import dagger.Lazy
+ import javax.inject.Inject
++import com.android.systemui.deviceentry.domain.interactor.DeviceEntryUdfpsInteractor
++import com.android.systemui.shared.customization.data.SensorLocation
+ import kotlinx.coroutines.flow.Flow
+ import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.flow.combine
++import kotlinx.coroutines.flow.distinctUntilChanged
+ import kotlinx.coroutines.flow.flowOf
+ import kotlinx.coroutines.flow.map
+ 
+@@ -43,7 +47,19 @@ constructor(
+     private val interactor: PrimaryBouncerInteractor,
+     secureLockDeviceInteractor: Lazy<SecureLockDeviceInteractor>,
+     keyguardTransitionInteractor: Lazy<KeyguardTransitionInteractor>,
++    deviceEntryUdfpsInteractor: DeviceEntryUdfpsInteractor,
+ ) : ViewModel() {
++    /** OxygenRR: where to draw the fingerprint icon on the bouncer, null when it can't be used. */
++    val udfpsIconLocation: Flow<SensorLocation?> =
++        combine(
++                deviceEntryUdfpsInteractor.isListeningForUdfps,
++                deviceEntryUdfpsInteractor.udfpsLocation,
++                interactor.isUdfpsUsable,
++            ) { listening, location, usable ->
++                location.takeIf { listening && usable }
++            }
++            .distinctUntilChanged()
++
+     /** Observe on bouncer expansion amount. */
+     val bouncerExpansionAmount: Flow<Float> = interactor.panelExpansionAmount
+ 
 diff --git a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
 index 9f143740c78a..56f3b5c20555 100644
 --- a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt

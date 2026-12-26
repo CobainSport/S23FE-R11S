@@ -3,17 +3,21 @@
 Bu repo, Windows'ta Claude Code ile yapılan bir sohbetin Linux'a (CachyOS) devri için açıldı.
 Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şeydir. Baştan araştırma.
 
-## Güncel durum (23 Aralık 2026) — aşağıdaki eski notlarla çelişirse bu bölüm geçerlidir
+## Güncel durum (26 Aralık 2026) — aşağıdaki eski notlarla çelişirse bu bölüm geçerlidir
 
-- **Telefonda: build6** (23 Ara 2026 02:24, build1 üstüne veri silmeden; `user` + `release-keys`, MindTheGapps 17.0.0). Açıldı; banka
-  çalışıyor (kullanıcı doğruladı, 23 Ara). root, Magisk, KernelSU, keybox, PIF ve `userdebug` yok ve önerilmez.
-- **Geri dönüş:** build6, build5, sonra build4; bankalar bozulursa build1. Düzeltmeler kaynakta birikir, tam derleme yalnız kullanıcı "build al" deyince
+- **Telefonda: build10** (25 Ara 2026 02:35, Güncelleyici ile, veri silmeden; `user` + `release-keys`, MindTheGapps 17.0.0 kaldı).
+  Yapı Kredi açılıyor. root, Magisk, KernelSU, keybox, PIF ve `userdebug` yok ve önerilmez.
+- **Geri dönüş:** build9, build8, build7, build6, build5, sonra build4; bankalar bozulursa build1. Düzeltmeler kaynakta birikir, tam derleme yalnız kullanıcı "build al" deyince
   başlar. Kurulum ayrı onaydır.
-- **build7 derlendi, denetimi temiz, KURULMADI** (23 Ara 04:51): karanlıkta parmak izi ışığı, "Üstte" parlaklık çubuğu, kamera donması/çökmesi ve
-  eksik motor kütüphanesi, kameranın arka ışık sensörü izni, kamera ipucu kutusu ve çeviriler. Ayrıntı: `docs/oxygenrr-user-build7-2026-12-23.md`.
-- **build6'da telefonda bilinenler:** pil sayacı doğru; karanlıkta parmak izi çoğunlukla tanımıyor; kamera "Otomatik" efektte donuyor ("Efekt yok"
-  çalışıyor). Denenmeyenler: mikrofon süzgeci, üç RR ayarı, build6'nın kendi recovery ekranı.
-- **Güncelleme:** Güncelleyici'de dosyadan kurma var, telefon kendi imzamıza güveniyor, GApps yedek betiği duruyor; henüz denenmedi.
+- **build7'de doğrulanan:** karanlıkta parmak izi, "Üstte" parlaklık çubuğu, "Otomatik" ile çekim ve ön/arka kamera geçişi (donma yok), video sesi (süzgeç, temiz). Ayrıntı:
+  `docs/oxygenrr-user-build7-2026-12-23.md`.
+- **build8-9'da doğrulanan:** kamera sürücüsü motoru tanıyor, arka ışık sensörü açılıyor, "Otomatik"te çoklu kare çalışıyor (arka 3, ön 4 kare).
+- **build10'da doğrulanan:** şifre ekranında parmak izi, launcher'da çoklu kaldırma, "Otomatik" çekim süresi (flaşsız 0,77 sn, flaşlı ~1,15 sn).
+- **build10'da açık:** arka flaş yanıyor ama foto flaşlı kareyi yakalamıyor (Aperture ve WhatsApp, 26 Ara; asama32 yetmedi, sebep bilinmiyor).
+  Aramada karşı taraf sesi kesik duyuyor. Ön kamerada karanlıkta köşeler gri parlıyor. Üç RR ayarı denenmedi.
+- **build11 için kaynakta, telefonda DENENMEDİ:** 3x6 düzenine geçiş (asama41), aramayı cevaplayınca siyah ekran yerine "Bağlanıyor…" (asama42),
+  arama ses yolu bilgisi ve gürültü bastırma komutu (asama43). Tam derleme "build al" bekliyor.
+- **Güncelleme:** ROM zip'i telefona kopyalanır, Güncelleyici > "Install local update" ile kurulur; 23 Ara'da çalıştı, GApps ve veriler kaldı.
 - **Yamalar:** `scripts/gen_patches.sh` ile `patches/` güncellenir.
 - **Sonraki işe:** stok yazılımla madde madde karşılaştırma.
 - **Dokunma:** AOSP klavyesi (LatinIME), Updater, Jelly, NTFS (Windows) diskleri.

@@ -260,10 +260,18 @@ index e0a0ec4..934bcf7 100644
          },
          {
 diff --git a/device-common.mk b/device-common.mk
-index fea7fb9..955f769 100644
+index fea7fb9..dda687e 100644
 --- a/device-common.mk
 +++ b/device-common.mk
-@@ -181,12 +181,26 @@ endif
+@@ -57,6 +57,7 @@ $(call soong_config_set_bool,exynos_audio,support_direct_multi_channel_stream,tr
+ $(call soong_config_set_bool,exynos_audio,use_camcorder_quad_mic,true)
+ $(call soong_config_set_bool,exynos_audio,use_offload_effect_library,true)
+ $(call soong_config_set_bool,exynos_audio,use_quad_mic,true)
++$(call soong_config_set_bool,exynos_audio,use_sec_audio_dynamic_nrec,true)
+ $(call soong_config_set_bool,exynos_audio,use_sec_audio_samsungrecord,true)
+ $(call soong_config_set_bool,exynos_audio,use_sec_audio_support_gamechat_spk_aec,true)
+ $(call soong_config_set_bool,exynos_audio,use_usb_offload,true)
+@@ -181,12 +182,26 @@ endif
  
  # Overlays
  PRODUCT_PACKAGES += \
@@ -290,7 +298,7 @@ index fea7fb9..955f769 100644
  PRODUCT_ENFORCE_RRO_TARGETS := *
  
  # OTA
-@@ -197,7 +211,8 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
+@@ -197,7 +212,8 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
  
  # Permissions
  PRODUCT_PACKAGES += \
@@ -300,7 +308,7 @@ index fea7fb9..955f769 100644
  
  PRODUCT_COPY_FILES += \
      frameworks/native/data/etc/android.hardware.audio.pro.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.pro.xml \
-@@ -213,6 +228,7 @@ PRODUCT_PACKAGES += \
+@@ -213,6 +229,7 @@ PRODUCT_PACKAGES += \
      android.hardware.audio.low_latency.prebuilt.xml \
      android.hardware.bluetooth_le.prebuilt.xml \
      android.hardware.camera.flash-autofocus.prebuilt.xml \
@@ -308,7 +316,7 @@ index fea7fb9..955f769 100644
      android.hardware.camera.full.prebuilt.xml \
      android.hardware.camera.raw.prebuilt.xml \
      android.hardware.fingerprint.prebuilt.xml \
-@@ -279,7 +295,8 @@ $(call soong_config_set,cbd,protocol,sipc)
+@@ -279,7 +296,8 @@ $(call soong_config_set,cbd,protocol,sipc)
  # Sensors
  PRODUCT_PACKAGES += \
      android.hardware.sensors-service.samsung-multihal \
@@ -318,6 +326,19 @@ index fea7fb9..955f769 100644
  
  # Soong namespaces
  PRODUCT_SOONG_NAMESPACES += \
+diff --git a/include/audio_mixer.h b/include/audio_mixer.h
+index ce60395..aed642c 100644
+--- a/include/audio_mixer.h
++++ b/include/audio_mixer.h
+@@ -93,7 +93,7 @@ typedef enum {
+ #define OFFLOAD_UPSCALE_CONTROL_NAME "ABOX ComprTx0 Format"
+ 
+ //AEC_Control
+-#define ABOX_DNN_CONTROL_NAME "ABOX DNN PROCESS" // 1 : off / 0 : on
++#define ABOX_DNN_CONTROL_NAME "ABOX OEM PROCESS" // 1 : off / 0 : on
+ #define ABOX_DVTX_CONTROL_NAME "ABOX DVTx PROCESS"
+ #define MIXER_CTL_ABOX_NREC_CONTROL_PARAMS_CNT 1
+ 
 diff --git a/proprietary-files-device.txt b/proprietary-files-device.txt
 index 25e1bf9..b6cfe03 100644
 --- a/proprietary-files-device.txt
@@ -733,6 +754,18 @@ index da0d812..a7ef6f2 100644
  # GPS
  type sysfs_gps_chipid, sysfs_type, r_fs_type, fs_type;
  
+diff --git a/sepolicy/vendor/file_contexts b/sepolicy/vendor/file_contexts
+index 7f03062..cf603f9 100644
+--- a/sepolicy/vendor/file_contexts
++++ b/sepolicy/vendor/file_contexts
+@@ -43,6 +43,7 @@
+ /sys/devices/platform/(14cc0000\.contexthub|shub)/iio:device[0-9]*/buffer/length                u:object_r:sysfs_sensors_writable:s0
+ /sys/devices/platform/(14cc0000\.contexthub|shub)/iio:device[0-9]*/name                         u:object_r:sysfs_iio:s0
+ /sys/devices/platform/(14cc0000\.contexthub|shub)/iio:device[0-9]*/poll_delay                   u:object_r:sysfs_sensors_writable:s0
++/sys/devices/virtual/input/input[0-9]+/(enable|poll_delay)                                      u:object_r:sysfs_sensors_writable:s0
+ 
+ # Sensors
+ /dev/range_sensor                                                                               u:object_r:range_sensor_device:s0
 diff --git a/sepolicy/vendor/genfs_contexts b/sepolicy/vendor/genfs_contexts
 index f49a9f9..137d6ab 100644
 --- a/sepolicy/vendor/genfs_contexts

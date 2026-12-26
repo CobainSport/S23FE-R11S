@@ -1,0 +1,49 @@
+diff --git a/thermal/thermal-helper.cpp b/thermal/thermal-helper.cpp
+index e5aa437a..225c0f5f 100644
+--- a/thermal/thermal-helper.cpp
++++ b/thermal/thermal-helper.cpp
+@@ -1017,7 +1017,10 @@ bool ThermalHelperImpl::initializeThrottlingMap(
+ }
+ 
+ void ThermalHelperImpl::setMinTimeout(SensorInfo *sensor_info) {
+-    sensor_info->polling_delay = kMinPollIntervalMs;
++    // Keep a polling delay set in the config. Only the default one relies on uevents.
++    if (sensor_info->polling_delay == kUeventPollTimeoutMs) {
++        sensor_info->polling_delay = kMinPollIntervalMs;
++    }
+     sensor_info->passive_delay = kMinPollIntervalMs;
+ }
+ 
+diff --git a/thermal/utils/thermal_stats_helper.cpp b/thermal/utils/thermal_stats_helper.cpp
+index 05a3548e..3f5ae20a 100644
+--- a/thermal/utils/thermal_stats_helper.cpp
++++ b/thermal/utils/thermal_stats_helper.cpp
+@@ -406,8 +406,10 @@ int ThermalStatsHelper::reportStats() {
+ 
+     const std::shared_ptr<IStats> stats_client = getStatsService();
+     if (!stats_client) {
+-        LOG(ERROR) << "Unable to get AIDL Stats service";
+-        return -1;
++        // Try again after the next interval instead of on every polling cycle.
++        LOG(WARNING) << "Unable to get AIDL Stats service";
++        last_total_stats_report_time = curTime;
++        return 0;
+     }
+     int count_failed_reporting =
+             reportAllSensorTempStats(stats_client) + reportAllSensorCdevRequestStats(stats_client);
+diff --git a/thermal/utils/thermal_throttling.cpp b/thermal/utils/thermal_throttling.cpp
+index 98b918b5..0ee3f669 100644
+--- a/thermal/utils/thermal_throttling.cpp
++++ b/thermal/utils/thermal_throttling.cpp
+@@ -911,8 +911,9 @@ bool ThermalThrottling::updateCdevMaxRequestAndNotifyIfChange(std::string_view c
+ bool ThermalThrottling::getCdevMaxRequest(std::string_view cdev_name, int *max_state) {
+     std::shared_lock<std::shared_mutex> _lock(cdev_all_request_map_mutex_);
+     if (!cdev_all_request_map_.count(cdev_name.data())) {
+-        LOG(ERROR) << "Cooling device [" << cdev_name.data()
+-                   << "] not present in cooling device request map";
++        // Expected for cooling devices that no sensor is bound to.
++        LOG(VERBOSE) << "Cooling device [" << cdev_name.data()
++                     << "] not present in cooling device request map";
+         return false;
+     }
+     *max_state = *cdev_all_request_map_.at(cdev_name.data()).begin();

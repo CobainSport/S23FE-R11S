@@ -1,0 +1,34 @@
+diff --git a/src/com/android/wallpaper/customization/ui/viewmodel/ThemePickerCustomizationOptionsViewModel.kt b/src/com/android/wallpaper/customization/ui/viewmodel/ThemePickerCustomizationOptionsViewModel.kt
+index 9cba76da..4168bc86 100644
+--- a/src/com/android/wallpaper/customization/ui/viewmodel/ThemePickerCustomizationOptionsViewModel.kt
++++ b/src/com/android/wallpaper/customization/ui/viewmodel/ThemePickerCustomizationOptionsViewModel.kt
+@@ -43,7 +43,6 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOpti
+ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOptionsViewModelFactory
+ import com.android.wallpaper.picker.customization.ui.viewmodel.DefaultCustomizationOptionsViewModel
+ import com.android.wallpaper.picker.preview.ui.util.AccessibilityUtil
+-import com.android.wallpaper.util.ActivityUtils
+ import dagger.assisted.Assisted
+ import dagger.assisted.AssistedFactory
+ import dagger.assisted.AssistedInject
+@@ -116,7 +115,9 @@ constructor(
+                     isGridCustomizationAvailable = isGridCustomizationAvailable,
+                     isIconStyleAvailable = isIconStyleAvailable,
+                     isShapeAvailable = isShapeOptionsAvailable,
+-                    isColorCustomizationAvailable = !ActivityUtils.isSUWMode(appContext),
++                    // OxygenRR: the accent is chosen in Settings > OxygenRR; the black theme
++                    // overrides the colors picked here.
++                    isColorCustomizationAvailable = false,
+                 )
+             }
+         } else {
+@@ -129,7 +130,9 @@ constructor(
+                     isGridCustomizationAvailable = isGridCustomizationAvailable,
+                     isIconStyleAvailable = isThemedIconAvailable,
+                     isShapeAvailable = isShapeOptionsAvailable,
+-                    isColorCustomizationAvailable = !ActivityUtils.isSUWMode(appContext),
++                    // OxygenRR: the accent is chosen in Settings > OxygenRR; the black theme
++                    // overrides the colors picked here.
++                    isColorCustomizationAvailable = false,
+                 )
+             }
+         }

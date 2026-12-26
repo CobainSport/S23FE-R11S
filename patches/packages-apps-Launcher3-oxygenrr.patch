@@ -1,3 +1,27 @@
+diff --git a/AndroidManifest-common.xml b/AndroidManifest-common.xml
+index 384a217f5a..006bdeeaa7 100644
+--- a/AndroidManifest-common.xml
++++ b/AndroidManifest-common.xml
+@@ -38,6 +38,8 @@
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
++    <!-- Uninstalls the apps the user selected after a single confirmation. -->
++    <uses-permission android:name="android.permission.DELETE_PACKAGES" />
+     <uses-permission android:name="android.permission.READ_DEVICE_CONFIG" />
+     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+     <uses-permission android:name="android.permission.VIBRATE"/>
+diff --git a/com.android.launcher3-extra.xml b/com.android.launcher3-extra.xml
+index 55468deb3b..9289d6e49c 100644
+--- a/com.android.launcher3-extra.xml
++++ b/com.android.launcher3-extra.xml
+@@ -17,5 +17,6 @@
+ <permissions>
+     <privapp-permissions package="com.android.launcher3">
+         <permission name="android.permission.ACCESS_CONTEXTUAL_SEARCH" />
++        <permission name="android.permission.DELETE_PACKAGES" />
+     </privapp-permissions>
+ </permissions>
 diff --git a/quickstep/res/layout/overview_actions_container.xml b/quickstep/res/layout/overview_actions_container.xml
 index ce54028256..54a1a1db1d 100644
 --- a/quickstep/res/layout/overview_actions_container.xml
@@ -154,6 +178,26 @@ index 0000000000..33c1fdcacb
 +    <color name="themed_icon_stroke_color">#00000000</color>
 +    <dimen name="themed_icon_stroke_width">0dp</dimen>
 +</resources>
+diff --git a/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java b/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java
+index ea1949b625..654d4f274e 100644
+--- a/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java
++++ b/quickstep/src/com/android/launcher3/uioverrides/QuickstepLauncher.java
+@@ -151,6 +151,7 @@ import com.android.launcher3.model.WellbeingModel;
+ import com.android.launcher3.model.data.ItemInfo;
+ import com.android.launcher3.model.data.ItemInfoWithIcon;
+ import com.android.launcher3.model.data.PredictedContainerInfo;
++import com.android.launcher3.oxygenrr.OxygenSelectionBar;
+ import com.android.launcher3.popup.SystemShortcut;
+ import com.android.launcher3.proxy.ProxyActivityStarter;
+ import com.android.launcher3.statehandlers.DesktopVisibilityController;
+@@ -540,6 +541,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
+         shortcuts.addAll(getSplitShortcuts());
+         shortcuts.add(WIDGETS);
+         shortcuts.add(INSTALL);
++        shortcuts.add(OxygenSelectionBar.SHORTCUT);
+         // TODO(b/444744861): Update private space apps to have its own container.
+         boolean isPinnable = itemInfo instanceof ItemInfoWithIcon info
+                 && (info.runtimeStatusFlags & FLAG_NOT_PINNABLE) == 0;
 diff --git a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewDismissTouchController.kt b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewDismissTouchController.kt
 index cb9e9976e8..6d89d215f1 100644
 --- a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/TaskViewDismissTouchController.kt
@@ -1504,6 +1548,29 @@ index 0000000000..ac4b67edcb
 +        assertThat(sut.getTaskLaunchLength(secondaryDimension = 1080, bounds)).isEqualTo(200)
 +    }
 +}
+diff --git a/res/drawable/ic_oxygenrr_select.xml b/res/drawable/ic_oxygenrr_select.xml
+new file mode 100644
+index 0000000000..4b6ec8ae25
+--- /dev/null
++++ b/res/drawable/ic_oxygenrr_select.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++  <path
++      android:pathData="M12,3.5a8.5,8.5 0,1 1,0 17a8.5,8.5 0,1 1,0 -17M8.2,12.2l2.6,2.6l5,-5.2"
++      android:strokeColor="#FFFFFF"
++      android:strokeWidth="1.75"
++      android:strokeLineCap="round"
++      android:strokeLineJoin="round" />
++</vector>
 diff --git a/res/values-night/colors.xml b/res/values-night/colors.xml
 index 475d613397..51f7b104f6 100644
 --- a/res/values-night/colors.xml
@@ -1518,18 +1585,38 @@ index 475d613397..51f7b104f6 100644
  </resources>
 diff --git a/res/values-tr/oxygenrr_strings.xml b/res/values-tr/oxygenrr_strings.xml
 new file mode 100644
-index 0000000000..58e33b3fa4
+index 0000000000..1b4489f12b
 --- /dev/null
 +++ b/res/values-tr/oxygenrr_strings.xml
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,29 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 +     SPDX-License-Identifier: Apache-2.0
 +-->
-+<resources>
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 +    <string name="oxygenrr_telemetry_battery">Pil</string>
 +    <string name="oxygenrr_dummy_all_apps">Tüm uygulamalar</string>
++
++    <!-- Home settings -->
++    <string name="oxygenrr_grid_title">Ana ekran düzeni</string>
++    <string name="oxygenrr_grid_entry"><xliff:g id="columns">%1$d</xliff:g> sütun, <xliff:g id="rows">%2$d</xliff:g> satır</string>
++    <string name="oxygenrr_hotseat_title">Alt sıradaki simge sayısı</string>
++    <string name="oxygenrr_hotseat_auto">Ana ekran düzenine göre</string>
++    <string name="oxygenrr_hotseat_entry"><xliff:g id="count">%1$d</xliff:g> simge</string>
++
++    <!-- Selecting several icons -->
++    <string name="oxygenrr_select">Seç</string>
++    <string name="oxygenrr_select_cancel">Vazgeç</string>
++    <string name="oxygenrr_select_count"><xliff:g id="count">%1$d</xliff:g> seçili</string>
++    <string name="oxygenrr_select_remove">Kaldır</string>
++    <string name="oxygenrr_select_uninstall">Telefondan sil</string>
++    <string name="oxygenrr_items_removed"><xliff:g id="count">%1$d</xliff:g> simge kaldırıldı</string>
++    <string name="oxygenrr_uninstall_title"><xliff:g id="count">%1$d</xliff:g> uygulama silinsin mi?</string>
++    <string name="oxygenrr_uninstall_message">Uygulamalar ve verileri telefondan silinir. Bu işlem geri alınamaz.</string>
++    <string name="oxygenrr_uninstall_kept">Bunlar kalır (sistem uygulaması ya da kısayol):</string>
++    <string name="oxygenrr_uninstall_none">Seçilenler sistem uygulaması ya da kısayol, telefondan silinemez.</string>
++    <string name="oxygenrr_uninstall_failed">Silinemedi: <xliff:g id="apps">%1$s</xliff:g></string>
 +</resources>
 diff --git a/res/values/lineage_strings.xml b/res/values/lineage_strings.xml
 index f223b4c384..de2f5f4a3b 100644
@@ -1582,20 +1669,40 @@ index 0000000000..3406f2882b
 +</resources>
 diff --git a/res/values/oxygenrr_strings.xml b/res/values/oxygenrr_strings.xml
 new file mode 100644
-index 0000000000..1a3de0215c
+index 0000000000..381b344be3
 --- /dev/null
 +++ b/res/values/oxygenrr_strings.xml
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 +     SPDX-License-Identifier: Apache-2.0
 +-->
-+<resources>
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 +    <string name="oxygenrr_clock_widget_label" translatable="false">OxygenRR Clock</string>
 +    <string name="oxygenrr_telemetry_ram">RAM</string>
 +    <string name="oxygenrr_telemetry_battery">Battery</string>
 +    <string name="oxygenrr_dummy_all_apps">All apps</string>
++
++    <!-- Home settings -->
++    <string name="oxygenrr_grid_title">Home screen grid</string>
++    <string name="oxygenrr_grid_entry"><xliff:g id="columns">%1$d</xliff:g> columns, <xliff:g id="rows">%2$d</xliff:g> rows</string>
++    <string name="oxygenrr_hotseat_title">Bottom row icons</string>
++    <string name="oxygenrr_hotseat_auto">Follow the grid</string>
++    <string name="oxygenrr_hotseat_entry"><xliff:g id="count">%1$d</xliff:g> icons</string>
++
++    <!-- Selecting several icons -->
++    <string name="oxygenrr_select">Select</string>
++    <string name="oxygenrr_select_cancel">Cancel</string>
++    <string name="oxygenrr_select_count"><xliff:g id="count">%1$d</xliff:g> selected</string>
++    <string name="oxygenrr_select_remove">Remove</string>
++    <string name="oxygenrr_select_uninstall">Uninstall</string>
++    <string name="oxygenrr_items_removed"><xliff:g id="count">%1$d</xliff:g> icons removed</string>
++    <string name="oxygenrr_uninstall_title">Uninstall <xliff:g id="count">%1$d</xliff:g> apps?</string>
++    <string name="oxygenrr_uninstall_message">The apps and their data are deleted from the phone. This cannot be undone.</string>
++    <string name="oxygenrr_uninstall_kept">These stay (system apps or shortcuts):</string>
++    <string name="oxygenrr_uninstall_none">The selected items are system apps or shortcuts and cannot be uninstalled.</string>
++    <string name="oxygenrr_uninstall_failed">Could not uninstall: <xliff:g id="apps">%1$s</xliff:g></string>
 +</resources>
 diff --git a/res/values/styles.xml b/res/values/styles.xml
 index aaea321e1f..64f902ddf9 100644
@@ -1727,6 +1834,113 @@ index 3dc72e61fb..993cec0ab4 100644
  
      <!-- Google Folder -->
      <!-- Google, Gmail, Maps, YouTube, Drive, YouTube Music, Play Movies, Duo, Photos -->
+diff --git a/res/xml/device_profiles.xml b/res/xml/device_profiles.xml
+index 311d4bb337..9b65383df3 100644
+--- a/res/xml/device_profiles.xml
++++ b/res/xml/device_profiles.xml
+@@ -194,6 +194,33 @@
+ 
+     </grid-option>
+ 
++    <!-- OxygenRR: selectable in the home settings, never picked as a default. -->
++    <grid-option
++        launcher:name="4_by_6"
++        launcher:numRows="6"
++        launcher:numColumns="4"
++        launcher:numAllAppsColumns="4"
++        launcher:numFolderRows="3"
++        launcher:numFolderColumns="3"
++        launcher:numHotseatIcons="4"
++        launcher:dbFile="launcher_4_by_6.db"
++        launcher:defaultLayoutId="@xml/default_workspace_4x5"
++        launcher:deviceCategory="phone" >
++
++        <display-option
++            launcher:name="Narrow Tall"
++            launcher:minWidthDps="320"
++            launcher:minHeightDps="800"
++            launcher:iconImageSize="60"
++            launcher:iconTextSize="13.0"
++            launcher:allAppsIconSize="56"
++            launcher:allAppsIconTextSize="13.0"
++            launcher:allAppsBorderSpace="12"
++            launcher:allAppsCellHeight="96"
++            launcher:canBeDefault="false" />
++
++    </grid-option>
++
+     <grid-option
+         launcher:name="5_by_5"
+         launcher:numRows="5"
+diff --git a/res/xml/launcher_preferences.xml b/res/xml/launcher_preferences.xml
+index 3ef7795214..8273492c1c 100644
+--- a/res/xml/launcher_preferences.xml
++++ b/res/xml/launcher_preferences.xml
+@@ -26,6 +26,17 @@
+         android:summaryOn="@string/settings_lock_layout_summary_on"
+         android:summaryOff="@string/settings_lock_layout_summary_off" />
+ 
++    <!-- Filled in and stored by SettingsActivity. -->
++    <ListPreference
++        android:key="pref_oxygenrr_grid"
++        android:title="@string/oxygenrr_grid_title"
++        android:persistent="false" />
++
++    <ListPreference
++        android:key="pref_oxygenrr_hotseat"
++        android:title="@string/oxygenrr_hotseat_title"
++        android:persistent="false" />
++
+     <SwitchPreferenceCompat
+         android:defaultValue="false"
+         android:key="pref_sleep_gesture"
+@@ -70,7 +81,7 @@
+         android:key="pref_allapps_themed_icons"
+         android:title="@string/pref_themed_icons_title"
+         android:summary="@string/pref_themed_icons_summary"
+-        android:defaultValue="false"
++        android:defaultValue="true"
+         android:persistent="true" />
+ 
+     <androidx.preference.PreferenceScreen
+diff --git a/src/com/android/launcher3/AbstractFloatingView.java b/src/com/android/launcher3/AbstractFloatingView.java
+index 4fd40958fa..1047ba4ffd 100644
+--- a/src/com/android/launcher3/AbstractFloatingView.java
++++ b/src/com/android/launcher3/AbstractFloatingView.java
+@@ -79,6 +79,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
+             TYPE_NUDGE,
+             TYPE_TASKBAR_OVERFLOW,
+             TYPE_DIALOG_LISTENER,
++            TYPE_OXYGEN_SELECTION,
+     })
+     @Retention(RetentionPolicy.SOURCE)
+     public @interface FloatingViewType {}
+@@ -110,6 +111,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
+     public static final int TYPE_NUDGE = 1 << 24;
+     public static final int TYPE_TASKBAR_OVERFLOW = 1 << 25;
+     public static final int TYPE_DIALOG_LISTENER = 1 << 26;
++    public static final int TYPE_OXYGEN_SELECTION = 1 << 27;
+ 
+     public static final int TYPE_ALL = TYPE_FOLDER | TYPE_ACTION_POPUP
+             | TYPE_WIDGETS_BOTTOM_SHEET | TYPE_WIDGET_RESIZE_FRAME
+@@ -119,7 +121,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
+             | TYPE_TASKBAR_EDUCATION_DIALOG | TYPE_TASKBAR_ALL_APPS | TYPE_OPTIONS_POPUP_DIALOG
+             | TYPE_ADD_TO_HOME_CONFIRMATION | TYPE_TASKBAR_OVERLAY_PROXY
+             | TYPE_TASKBAR_PINNING_POPUP | TYPE_PIN_IME_POPUP | TYPE_ONE_GRID_MIGRATION_EDU
+-            | TYPE_NUDGE | TYPE_TASKBAR_OVERFLOW | TYPE_DIALOG_LISTENER;
++            | TYPE_NUDGE | TYPE_TASKBAR_OVERFLOW | TYPE_DIALOG_LISTENER | TYPE_OXYGEN_SELECTION;
+ 
+     // Type of popups which should be kept open during launcher rebind
+     public static final int TYPE_REBIND_SAFE = TYPE_WIDGETS_BOTTOM_SHEET
+@@ -132,7 +134,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
+     public static final int TYPE_ACCESSIBLE = TYPE_ALL & ~TYPE_DISCOVERY_BOUNCE & ~TYPE_LISTENER
+             & ~TYPE_ALL_APPS_EDU & ~TYPE_TASKBAR_ALL_APPS & ~TYPE_PIN_IME_POPUP
+             & ~TYPE_WIDGET_RESIZE_FRAME & ~TYPE_ONE_GRID_MIGRATION_EDU & ~TYPE_ON_BOARD_POPUP
+-            & ~TYPE_TASKBAR_OVERLAY_PROXY & ~TYPE_DIALOG_LISTENER;
++            & ~TYPE_TASKBAR_OVERLAY_PROXY & ~TYPE_DIALOG_LISTENER & ~TYPE_OXYGEN_SELECTION;
+ 
+     // These view all have particular operation associated with swipe down interaction.
+     public static final int TYPE_STATUS_BAR_SWIPE_DOWN_DISALLOW = TYPE_WIDGETS_BOTTOM_SHEET |
 diff --git a/src/com/android/launcher3/AutoInstallsLayout.java b/src/com/android/launcher3/AutoInstallsLayout.java
 index 5dc29b1799..4d2a63207c 100644
 --- a/src/com/android/launcher3/AutoInstallsLayout.java
@@ -1779,6 +1993,28 @@ index 5dc29b1799..4d2a63207c 100644
              mValues.put(Favorites.SPANX, element.get(ATTR_SPAN_X));
              mValues.put(Favorites.SPANY, element.get(ATTR_SPAN_Y));
              mValues.put(Favorites.ITEM_TYPE, Favorites.ITEM_TYPE_APPWIDGET);
+diff --git a/src/com/android/launcher3/BubbleTextView.java b/src/com/android/launcher3/BubbleTextView.java
+index 0def97e986..6052ce15ab 100644
+--- a/src/com/android/launcher3/BubbleTextView.java
++++ b/src/com/android/launcher3/BubbleTextView.java
+@@ -105,6 +105,7 @@ import com.android.launcher3.model.data.AppInfo;
+ import com.android.launcher3.model.data.ItemInfo;
+ import com.android.launcher3.model.data.ItemInfoWithIcon;
+ import com.android.launcher3.model.data.WorkspaceItemInfo;
++import com.android.launcher3.oxygenrr.OxygenSelectionBar;
+ import com.android.launcher3.popup.IconViewController;
+ import com.android.launcher3.popup.Poppable;
+ import com.android.launcher3.popup.PoppableType;
+@@ -601,6 +602,9 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
+ 
+     protected void setItemInfo(ItemInfoWithIcon itemInfo) {
+         setTag(itemInfo);
++        if (mActivity instanceof Launcher launcher) {
++            setSelected(OxygenSelectionBar.isSelected(launcher, itemInfo));
++        }
+     }
+ 
+     @VisibleForTesting
 diff --git a/src/com/android/launcher3/DefaultLayoutParser.java b/src/com/android/launcher3/DefaultLayoutParser.java
 index f7f7420ccf..efa5a49073 100644
 --- a/src/com/android/launcher3/DefaultLayoutParser.java
@@ -1799,19 +2035,135 @@ index f7f7420ccf..efa5a49073 100644
          parsers.put(TAG_SHORTCUT, new ShortcutParser());
          parsers.put(TAG_RESOLVE, new ResolveParser());
          parsers.put(TAG_FOLDER, new MyFolderParser());
+diff --git a/src/com/android/launcher3/DeviceProfile.java b/src/com/android/launcher3/DeviceProfile.java
+index fd203ab04c..2c296f200c 100644
+--- a/src/com/android/launcher3/DeviceProfile.java
++++ b/src/com/android/launcher3/DeviceProfile.java
+@@ -928,7 +928,9 @@ public class DeviceProfile {
+             float workspaceCellWidth = (float) mDeviceProperties.getWidthPx() / inv.numColumns;
+             float hotseatCellWidth = (float) mDeviceProperties.getWidthPx()
+                     / mHotseatProfile.getNumShownIcons();
+-            int hotseatAdjustment = Math.round((workspaceCellWidth - hotseatCellWidth) / 2);
++            // OxygenRR: phones let the user pick the row size, so use the full workspace width.
++            int hotseatAdjustment = inv.deviceType == InvariantDeviceProfile.TYPE_PHONE ? 0
++                    : Math.round((workspaceCellWidth - hotseatCellWidth) / 2);
+             hotseatBarPadding.set(
+                     hotseatAdjustment + mWorkspaceProfile.getWorkspacePadding().left
+                             + mWorkspaceProfile.getCellLayoutPaddingPx().left
+diff --git a/src/com/android/launcher3/DropTargetHandler.kt b/src/com/android/launcher3/DropTargetHandler.kt
+index 8287f07b67..06f4bdecb3 100644
+--- a/src/com/android/launcher3/DropTargetHandler.kt
++++ b/src/com/android/launcher3/DropTargetHandler.kt
+@@ -117,6 +117,27 @@ class DropTargetHandler(
+         Snackbar.show(launcher, R.string.item_removed, R.string.undo, onDismissed, onUndoClicked)
+     }
+ 
++    /** OxygenRR: removes several home screen icons at once, with a single undo. */
++    fun removeItems(ids: Set<Int>) {
++        val pageIds = launcher.workspace.currentPageScreenIds
++        undoDeleteController.prepareToUndoDelete()
++        launcher.workspace.persistRemoveItemsByMatcher(
++            { it != null && it.id in ids },
++            "user removed the selected icons",
++        )
++        AbstractFloatingView.closeOpenViews(launcher, false, AbstractFloatingView.TYPE_FOLDER)
++        Snackbar.show(
++            launcher,
++            launcher.getString(R.string.oxygenrr_items_removed, ids.size),
++            R.string.undo,
++            /*onDismissed=*/ { undoDeleteController.commit() },
++            /*onActionClicked=*/ {
++                launcher.setPagesToBindSynchronously(pageIds)
++                undoDeleteController.abort()
++            },
++        )
++    }
++
+     private fun onDeleteCompleteForHomeScreenFile(item: ItemInfo) {
+         val title = item.title.toString()
+         val restoreFromTrashResultHandler: (Boolean) -> Unit = { success ->
+diff --git a/src/com/android/launcher3/InvariantDeviceProfile.java b/src/com/android/launcher3/InvariantDeviceProfile.java
+index 92528c022f..d8c95041e6 100644
+--- a/src/com/android/launcher3/InvariantDeviceProfile.java
++++ b/src/com/android/launcher3/InvariantDeviceProfile.java
+@@ -22,6 +22,7 @@ import static com.android.launcher3.LauncherPrefs.DRAWER_OPEN_KEYBOARD;
+ import static com.android.launcher3.LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE;
+ import static com.android.launcher3.LauncherPrefs.FIXED_LANDSCAPE_MODE;
+ import static com.android.launcher3.LauncherPrefs.GRID_NAME;
++import static com.android.launcher3.LauncherPrefs.HOTSEAT_ICONS;
+ import static com.android.launcher3.LauncherPrefs.NON_FIXED_LANDSCAPE_GRID_NAME;
+ import static com.android.launcher3.LauncherPrefs.SHOW_DESKTOP_LABELS;
+ import static com.android.launcher3.LauncherPrefs.SHOW_DRAWER_LABELS;
+@@ -99,6 +100,9 @@ public class InvariantDeviceProfile {
+     public static final DaggerSingletonObject<InvariantDeviceProfile> INSTANCE =
+             new DaggerSingletonObject<>(LauncherAppComponent::getIDP);
+ 
++    /** OxygenRR: largest bottom row the user can pick. */
++    public static final int MAX_HOTSEAT_ICONS = 6;
++
+     public static final String GRID_NAME_PREFS_KEY = "idp_grid_name";
+     public static final String NON_FIXED_LANDSCAPE_GRID_NAME_PREFS_KEY =
+             "idp_non_fixed_landscape_grid_name";
+@@ -306,6 +310,8 @@ public class InvariantDeviceProfile {
+             } else if (WORKSPACE_ITEMS_LABEL_HIDDEN.getSharedPrefKey().equals(key)
+                     && com.android.systemui.shared.Flags.workspaceItemsLabelHidden()) {
+                 onConfigChanged();
++            } else if (HOTSEAT_ICONS.getSharedPrefKey().equals(key)) {
++                onConfigChanged();
+             } else if (ALLAPPS_THEMED_ICONS.getSharedPrefKey().equals(key) ||
+                     DRAWER_OPEN_KEYBOARD.getSharedPrefKey().equals(key) ||
+                     SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key) ||
+@@ -315,9 +321,10 @@ public class InvariantDeviceProfile {
+             }
+         };
+         prefs.addListener(prefListener, FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE,
+-                SHOW_HOTSEAT_QSB);
++                SHOW_HOTSEAT_QSB, HOTSEAT_ICONS);
+         lifeCycle.addCloseable(() -> prefs.removeListener(prefListener,
+-                FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE, SHOW_HOTSEAT_QSB));
++                FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE, SHOW_HOTSEAT_QSB,
++                HOTSEAT_ICONS));
+ 
+         SimpleBroadcastReceiver localeReceiver = new SimpleBroadcastReceiver(context,
+                 mMainExecutor, i -> onConfigChanged());
+@@ -461,6 +468,15 @@ public class InvariantDeviceProfile {
+         numShownHotseatIcons = closestProfile.numHotseatIcons;
+         numDatabaseHotseatIcons = deviceType == TYPE_MULTI_DISPLAY || deviceType == TYPE_DESKTOP
+                 ? closestProfile.numDatabaseHotseatIcons : closestProfile.numHotseatIcons;
++        if (deviceType == TYPE_PHONE && !closestProfile.isFixedLandscape) {
++            int userCount = mPrefs.get(HOTSEAT_ICONS);
++            if (userCount > 0) {
++                numShownHotseatIcons = Math.min(userCount, MAX_HOTSEAT_ICONS);
++            }
++            // Always keep every slot in the database: a shorter row only hides the extra icons,
++            // they come back when the row grows again.
++            numDatabaseHotseatIcons = Math.max(MAX_HOTSEAT_ICONS, numShownHotseatIcons);
++        }
+ 
+         hotseatBarBottomSpace = displayOption.hotseatBarBottomSpace;
+         hotseatQsbSpace = displayOption.hotseatQsbSpace;
+@@ -566,6 +582,7 @@ public class InvariantDeviceProfile {
+     private Object[] toModelState() {
+         return new Object[]{
+                 numColumns, numRows, numSearchContainerColumns, numDatabaseHotseatIcons,
++                numShownHotseatIcons,
+                 iconBitmapSize, fillResIconDpi, numDatabaseAllAppsColumns, dbFile, mLocale};
+     }
+ 
 diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
-index 9d3341aa30..bda58822e7 100644
+index 9d3341aa30..b63c39a8e3 100644
 --- a/src/com/android/launcher3/Launcher.java
 +++ b/src/com/android/launcher3/Launcher.java
-@@ -193,6 +193,7 @@ import com.android.launcher3.model.data.ItemInfoWithIcon;
+@@ -193,6 +193,8 @@ import com.android.launcher3.model.data.ItemInfoWithIcon;
  import com.android.launcher3.model.data.LauncherAppWidgetInfo;
  import com.android.launcher3.model.data.PredictedContainerInfo;
  import com.android.launcher3.model.data.WorkspaceItemInfo;
 +import com.android.launcher3.oxygenrr.OxygenDummyPhone;
++import com.android.launcher3.oxygenrr.OxygenSelectionBar;
  import com.android.launcher3.pm.PinRequestHelper;
  import com.android.launcher3.popup.PopupContainer;
  import com.android.launcher3.popup.PopupController;
-@@ -338,6 +339,9 @@ public class Launcher extends StatefulActivity<LauncherState>
+@@ -338,6 +340,9 @@ public class Launcher extends StatefulActivity<LauncherState>
      @Thunk
      ScrimView mScrimView;
  
@@ -1821,7 +2173,7 @@ index 9d3341aa30..bda58822e7 100644
      // UI and state for the overview panel
      private View mOverviewPanel;
  
-@@ -936,6 +940,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+@@ -936,6 +941,7 @@ public class Launcher extends StatefulActivity<LauncherState>
      protected void onStop() {
          super.onStop();
          hideKeyboard();
@@ -1829,7 +2181,7 @@ index 9d3341aa30..bda58822e7 100644
          logStopAndResume(false /* isResume */);
          mAppWidgetHolder.setActivityStarted(false);
          FloatingIconView.resetIconLoadResult();
-@@ -948,6 +953,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+@@ -948,6 +954,7 @@ public class Launcher extends StatefulActivity<LauncherState>
          TraceHelper.INSTANCE.beginSection(ON_START_EVT);
          super.onStart();
          mAppWidgetHolder.setActivityStarted(true);
@@ -1837,15 +2189,17 @@ index 9d3341aa30..bda58822e7 100644
          TraceHelper.INSTANCE.endSection();
      }
  
-@@ -1053,6 +1059,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+@@ -1053,6 +1060,9 @@ public class Launcher extends StatefulActivity<LauncherState>
                          .log(getAllAppsEntryEvent().get());
              }
          }
 +        mDummyPhone.onStateSetStart(state);
++        AbstractFloatingView.closeOpenViews(
++                this, false, AbstractFloatingView.TYPE_OXYGEN_SELECTION);
          updateDisallowBack();
      }
  
-@@ -1201,6 +1208,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+@@ -1201,6 +1211,7 @@ public class Launcher extends StatefulActivity<LauncherState>
  
          // Setup Scrim
          mScrimView = findViewById(R.id.scrim_view);
@@ -1853,7 +2207,7 @@ index 9d3341aa30..bda58822e7 100644
  
          // Setup the drag controller (drop targets have to be added in reverse order in priority)
          mDropTargetBar.setup(mDragController);
-@@ -1600,6 +1608,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+@@ -1600,6 +1611,7 @@ public class Launcher extends StatefulActivity<LauncherState>
          LauncherAppState.getIDP(this).removeOnChangeListener(this);
          mOverlayManager.onActivityDestroyed();
          PillColorProvider.getInstance(mWorkspace.getContext()).unregisterObserver();
@@ -1861,11 +2215,20 @@ index 9d3341aa30..bda58822e7 100644
      }
  
      public LauncherAccessibilityDelegate getAccessibilityDelegate() {
+@@ -2636,7 +2648,7 @@ public class Launcher extends StatefulActivity<LauncherState>
+     public boolean isDraggingEnabled() {
+         // We prevent dragging when we are loading the workspace as it is possible to pick up a view
+         // that is subsequently removed from the workspace in startBinding().
+-        return !isWorkspaceLoading();
++        return !isWorkspaceLoading() && !OxygenSelectionBar.isActive(this);
+     }
+ 
+     public boolean isNaturalScrollingEnabled() {
 diff --git a/src/com/android/launcher3/LauncherPrefs.kt b/src/com/android/launcher3/LauncherPrefs.kt
-index c624c3530d..d084354fe9 100644
+index c624c3530d..8f60c847dd 100644
 --- a/src/com/android/launcher3/LauncherPrefs.kt
 +++ b/src/com/android/launcher3/LauncherPrefs.kt
-@@ -261,7 +261,7 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
+@@ -261,12 +261,15 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
                  DefaultsValueProvider.get(context).enableTwoLineToggle
              }
  
@@ -1874,6 +2237,34 @@ index c624c3530d..d084354fe9 100644
          @JvmField val DRAWER_OPEN_KEYBOARD = backedUpItem("pref_drawer_open_keyboard", false)
          @JvmField val SHOW_DESKTOP_LABELS = backedUpItem("pref_desktop_show_labels", true)
          @JvmField val SHOW_DRAWER_LABELS = backedUpItem("pref_drawer_show_labels", true)
+         @JvmField val SLEEP_GESTURE = backedUpItem("pref_sleep_gesture", false)
+         @JvmField val WORKSPACE_LOCK = backedUpItem("pref_workspace_lock", false)
++
++        /** OxygenRR: icons shown in the bottom row, 0 to follow the grid. */
++        @JvmField val HOTSEAT_ICONS = backedUpItem("pref_oxygenrr_hotseat_icons", 0)
+         @JvmField
+         val PROMISE_ICON_IDS = nonRestorableItem(InstallSessionHelper.PROMISE_ICON_IDS, "")
+         @JvmField val WORK_EDU_STEP = backedUpItem("showed_work_profile_edu", 0)
+diff --git a/src/com/android/launcher3/Workspace.java b/src/com/android/launcher3/Workspace.java
+index 6e417053a9..f03dfa11a9 100644
+--- a/src/com/android/launcher3/Workspace.java
++++ b/src/com/android/launcher3/Workspace.java
+@@ -133,6 +133,7 @@ import com.android.launcher3.model.data.ItemInfoWithIcon;
+ import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+ import com.android.launcher3.model.data.WorkspaceItemCoordinates;
+ import com.android.launcher3.model.data.WorkspaceItemInfo;
++import com.android.launcher3.oxygenrr.OxygenSelectionBar;
+ import com.android.launcher3.pageindicators.PageIndicator;
+ import com.android.launcher3.pageindicators.PageIndicatorDotsWithArrows;
+ import com.android.launcher3.popup.Poppable;
+@@ -1358,6 +1359,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
+     protected void onPageEndTransition() {
+         super.onPageEndTransition();
+         updateChildrenLayersEnabled();
++        OxygenSelectionBar.onPageChanged(mLauncher);
+ 
+         if (mDragController.isDragging()) {
+             if (workspaceInModalState()) {
 diff --git a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java b/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
 index b5d4b5de84..25c10e2605 100644
 --- a/src/com/android/launcher3/allapps/ActivityAllAppsContainerView.java
@@ -2082,7 +2473,7 @@ index 6daba68102..f5144d278b 100644
      public boolean isInAllApps() {
          return mActivityContext.getStateManager().isInStableState(LauncherState.ALL_APPS);
 diff --git a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
-index 404943d13f..578bc6a98a 100644
+index 404943d13f..6f95c88820 100644
 --- a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
 +++ b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
 @@ -32,6 +32,7 @@ import android.util.AttributeSet;
@@ -2113,6 +2504,15 @@ index 404943d13f..578bc6a98a 100644
      public AppsSearchContainerLayout(Context context) {
          this(context, null);
      }
+@@ -108,7 +115,7 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+ 
+         int cellWidth = DeviceProfile.calculateCellWidth(rowWidth,
+                 dp.getWorkspaceProfile().getCellLayoutBorderSpacePx().x,
+-                dp.getHotseatProfile().getNumShownIcons());
++                dp.getAllAppsProfile().getNumShownAllAppsColumns());
+         int iconVisibleSize =
+                 Math.round(ICON_VISIBLE_AREA_FACTOR * dp.getWorkspaceProfile().getIconSizePx());
+         int iconPadding = cellWidth - iconVisibleSize;
 @@ -129,7 +136,9 @@ public class AppsSearchContainerLayout extends ExtendedEditText
          int shift = expectedLeft - left;
          setTranslationX(shift);
@@ -2218,6 +2618,43 @@ index 3f8f102fda..3cd4f914f8 100644
  
          @VisibleForTesting val LEGACY_MONO_THEME_ICON = backedUpItem("themed_icons", false)
  
+diff --git a/src/com/android/launcher3/model/GridMigrationOption.kt b/src/com/android/launcher3/model/GridMigrationOption.kt
+index a0fd812c28..5a037111b3 100644
+--- a/src/com/android/launcher3/model/GridMigrationOption.kt
++++ b/src/com/android/launcher3/model/GridMigrationOption.kt
+@@ -49,6 +49,7 @@ sealed class GridMigrationOption(val columns: Int, val rows: Int) {
+             when (this) {
+                 TwoByTwo,
+                 ThreeByThree,
++                ThreeBySix,
+                 FourByFour,
+                 FourByFive,
+                 FourBySix,
+@@ -64,6 +65,7 @@ sealed class GridMigrationOption(val columns: Int, val rows: Int) {
+             listOf(
+                 TwoByTwo,
+                 ThreeByThree,
++                ThreeBySix,
+                 FourByFour,
+                 FourByFive,
+                 FourBySix,
+@@ -80,6 +82,8 @@ sealed class GridMigrationOption(val columns: Int, val rows: Int) {
+ 
+     data object ThreeByThree : GridMigrationOption(columns = 3, rows = 3)
+ 
++    data object ThreeBySix : GridMigrationOption(columns = 3, rows = 6)
++
+     data object FourByFour : GridMigrationOption(columns = 4, rows = 4)
+ 
+     data object FourByFive : GridMigrationOption(columns = 4, rows = 5)
+@@ -107,6 +111,7 @@ sealed class GridMigrationOption(val columns: Int, val rows: Int) {
+             when {
+                 columns == 2 && rows == 2 -> TwoByTwo
+                 columns == 3 && rows == 3 -> ThreeByThree
++                columns == 3 && rows == 6 -> ThreeBySix
+                 columns == 4 && rows == 4 -> FourByFour
+                 columns == 4 && rows == 5 -> FourByFive
+                 columns == 4 && rows == 6 -> FourBySix
 diff --git a/src/com/android/launcher3/oxygenrr/OxygenClockView.kt b/src/com/android/launcher3/oxygenrr/OxygenClockView.kt
 new file mode 100644
 index 0000000000..dc85ce1a02
@@ -2787,3 +3224,488 @@ index 0000000000..20a7b3c3b1
 +    const val TEXT_SECONDARY = 0xFFD0D0D0.toInt()
 +    const val RED = 0xFFFF0030.toInt()
 +}
+diff --git a/src/com/android/launcher3/oxygenrr/OxygenSelectionBar.kt b/src/com/android/launcher3/oxygenrr/OxygenSelectionBar.kt
+new file mode 100644
+index 0000000000..bf628570b3
+--- /dev/null
++++ b/src/com/android/launcher3/oxygenrr/OxygenSelectionBar.kt
+@@ -0,0 +1,320 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.launcher3.oxygenrr
++
++import android.app.AlertDialog
++import android.app.PendingIntent
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import android.content.pm.PackageInstaller
++import android.graphics.drawable.GradientDrawable
++import android.net.Uri
++import android.os.Process
++import android.os.UserManager
++import android.util.Log
++import android.util.TypedValue
++import android.view.Gravity
++import android.view.MotionEvent
++import android.view.View
++import android.view.ViewGroup.LayoutParams.MATCH_PARENT
++import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
++import android.widget.TextView
++import android.widget.Toast
++import androidx.core.view.descendants
++import com.android.launcher3.AbstractFloatingView
++import com.android.launcher3.BubbleTextView
++import com.android.launcher3.CellLayout
++import com.android.launcher3.Launcher
++import com.android.launcher3.LauncherSettings.Favorites
++import com.android.launcher3.LauncherState
++import com.android.launcher3.R
++import com.android.launcher3.SecondaryDropTarget
++import com.android.launcher3.Utilities
++import com.android.launcher3.folder.Folder
++import com.android.launcher3.model.data.AppInfo
++import com.android.launcher3.model.data.ItemInfo
++import com.android.launcher3.model.data.WorkspaceItemInfo
++import com.android.launcher3.popup.SystemShortcut
++import com.android.launcher3.util.ComponentKey
++import com.android.launcher3.views.BaseDragLayer
++
++/**
++ * Bar shown while several icons are being selected. The mode is on exactly while this view is
++ * open: Back, Home, a state change or a workspace rebind closes it like any floating view.
++ */
++class OxygenSelectionBar private constructor(private val launcher: Launcher) :
++    AbstractFloatingView(launcher, null) {
++
++    private val inDrawer = launcher.isInState(LauncherState.ALL_APPS)
++    // Home icons are keyed by database id, drawer icons by component: views get recycled.
++    private val selected = LinkedHashMap<Any, ItemInfo>()
++    private val countView = label(R.color.oxygenrr_text_primary)
++
++    init {
++        orientation = HORIZONTAL
++        gravity = Gravity.CENTER_VERTICAL
++        setPadding(dp(8), 0, dp(8), 0)
++        elevation = dp(6).toFloat()
++        background =
++            GradientDrawable().apply {
++                cornerRadius = dp(28).toFloat()
++                setColor(context.getColor(R.color.oxygenrr_obsidian))
++            }
++        addView(action(R.string.oxygenrr_select_cancel, R.color.oxygenrr_text_secondary) {
++            close(true)
++        })
++        addView(countView, LayoutParams(0, WRAP_CONTENT, 1f))
++        if (!inDrawer) {
++            addView(action(R.string.oxygenrr_select_remove, R.color.oxygenrr_text_primary) {
++                removeFromHome()
++            })
++        }
++        addView(action(R.string.oxygenrr_select_uninstall, R.color.oxygenrr_red) {
++            confirmUninstall()
++        })
++    }
++
++    /** An open folder below the bar still has to close when the user taps outside of it. */
++    override fun onControllerInterceptTouchEvent(ev: MotionEvent): Boolean =
++        !launcher.dragLayer.isEventOverView(this, ev) &&
++            Folder.getOpen(launcher)?.onControllerInterceptTouchEvent(ev) == true
++
++    override fun isOfType(type: Int) = type and TYPE_OXYGEN_SELECTION != 0
++
++    override fun handleClose(animate: Boolean) {
++        selected.clear()
++        refreshIcons()
++        // Rows kept by the list just outside the screen are not attached: bind them again.
++        if (inDrawer) launcher.appsView.activeRecyclerView.adapter?.notifyDataSetChanged()
++        launcher.dragLayer.removeView(this)
++    }
++
++    private fun show() {
++        // The drag layer adds the system bar insets to these margins.
++        layoutParams =
++            BaseDragLayer.LayoutParams(MATCH_PARENT, dp(56)).apply {
++                setMargins(dp(12), dp(4), dp(12), dp(12))
++            }
++        updatePosition()
++        mIsOpen = true
++        launcher.dragLayer.addView(this)
++    }
++
++    /** Stays on top unless that would cover icons in the first row of the current page. */
++    private fun updatePosition() {
++        val page = launcher.workspace.getPageAt(launcher.workspace.nextPage) as? CellLayout
++        val icons = page?.shortcutsAndWidgets
++        val topRowUsed =
++            icons != null &&
++                (0 until icons.childCount).any {
++                    val info = icons.getChildAt(it).tag as? ItemInfo
++                    info != null &&
++                        info.cellY == 0 &&
++                        info.itemType != Favorites.ITEM_TYPE_APPWIDGET
++                }
++        val lp = layoutParams as BaseDragLayer.LayoutParams
++        lp.gravity = if (inDrawer || topRowUsed) Gravity.BOTTOM else Gravity.TOP
++        layoutParams = lp
++    }
++
++    private fun keyOf(info: ItemInfo?): Any? =
++        when {
++            !isSelectable(info) -> null
++            inDrawer && info is AppInfo -> ComponentKey(info.componentName, info.user)
++            !inDrawer && info is WorkspaceItemInfo && info.id != ItemInfo.NO_ID -> info.id
++            else -> null
++        }
++
++    private fun toggle(info: ItemInfo) {
++        val key = keyOf(info) ?: return
++        if (selected.remove(key) == null) selected[key] = info
++        if (selected.isEmpty()) {
++            close(true)
++            return
++        }
++        countView.text = resources.getString(R.string.oxygenrr_select_count, selected.size)
++        refreshIcons()
++    }
++
++    private fun refreshIcons() {
++        launcher.dragLayer.descendants.filterIsInstance<BubbleTextView>().forEach {
++            it.isSelected = has(it.tag as? ItemInfo)
++        }
++    }
++
++    private fun has(info: ItemInfo?) = keyOf(info)?.let { selected.containsKey(it) } ?: false
++
++    private fun removeFromHome() {
++        val ids = selected.keys.filterIsInstance<Int>().toSet()
++        close(false)
++        launcher.dropTargetHandler.removeItems(ids)
++    }
++
++    private fun confirmUninstall() {
++        val allowed =
++            !launcher
++                .getSystemService(UserManager::class.java)!!
++                .hasUserRestriction(UserManager.DISALLOW_UNINSTALL_APPS)
++        val (removable, kept) =
++            selected.values.partition {
++                allowed &&
++                    it.user == Process.myUserHandle() &&
++                    SecondaryDropTarget.getUninstallTarget(launcher, it) != null
++            }
++        val apps = removable.associate { it.targetPackage!! to it.title.toString() }
++        if (apps.isEmpty()) {
++            Toast.makeText(launcher, R.string.oxygenrr_uninstall_none, Toast.LENGTH_LONG).show()
++            return
++        }
++        val message = StringBuilder(resources.getString(R.string.oxygenrr_uninstall_message))
++        message.append("\n\n").append(apps.values.joinToString("\n"))
++        if (kept.isNotEmpty()) {
++            message.append("\n\n").append(resources.getString(R.string.oxygenrr_uninstall_kept))
++            message.append("\n").append(kept.joinToString("\n") { it.title.toString() })
++        }
++        AlertDialog.Builder(launcher)
++            .setTitle(resources.getString(R.string.oxygenrr_uninstall_title, apps.size))
++            .setMessage(message)
++            .setNegativeButton(android.R.string.cancel, null)
++            .setPositiveButton(R.string.oxygenrr_select_uninstall) { _, _ ->
++                close(true)
++                uninstall(launcher.applicationContext, apps)
++            }
++            .show()
++    }
++
++    private fun label(color: Int) =
++        TextView(context).apply {
++            setTextColor(context.getColor(color))
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
++            maxLines = 1
++        }
++
++    private fun action(text: Int, color: Int, onClick: () -> Unit) =
++        label(color).apply {
++            setText(text)
++            gravity = Gravity.CENTER
++            minimumHeight = dp(48)
++            setPadding(dp(12), 0, dp(12), 0)
++            setOnClickListener { onClick() }
++        }
++
++    private fun dp(value: Int) = Utilities.dpToPx(value.toFloat())
++
++    private class SelectShortcut(launcher: Launcher, info: ItemInfo, view: View) :
++        SystemShortcut<Launcher>(
++            R.drawable.ic_oxygenrr_select,
++            R.string.oxygenrr_select,
++            launcher,
++            info,
++            view,
++        ) {
++        override fun onClick(view: View) {
++            closeAllOpenViewsExcept(mTarget, TYPE_FOLDER)
++            OxygenSelectionBar(mTarget).run {
++                show()
++                toggle(mItemInfo)
++            }
++        }
++    }
++
++    companion object {
++        private const val TAG = "OxygenSelectionBar"
++        private const val ACTION_UNINSTALLED = "com.android.launcher3.oxygenrr.UNINSTALLED"
++
++        @JvmField
++        val SHORTCUT =
++            SystemShortcut.Factory<Launcher> { launcher, info, view ->
++                val drawer = launcher.isInState(LauncherState.ALL_APPS)
++                val offered =
++                    isSelectable(info) &&
++                        (if (drawer) info is AppInfo
++                        else info is WorkspaceItemInfo && Utilities.isWorkspaceEditAllowed(launcher))
++                if (offered) SelectShortcut(launcher, info, view) else null
++            }
++
++        private fun isSelectable(info: ItemInfo?) =
++            info != null &&
++                (info.itemType == Favorites.ITEM_TYPE_APPLICATION ||
++                    info.itemType == Favorites.ITEM_TYPE_DEEP_SHORTCUT) &&
++                info.container != Favorites.CONTAINER_HOTSEAT_PREDICTION
++
++        private fun get(launcher: Launcher): OxygenSelectionBar? =
++            getOpenView(launcher, TYPE_OXYGEN_SELECTION)
++
++        @JvmStatic fun isActive(launcher: Launcher) = get(launcher) != null
++
++        /** Returns true if the tap was used to select an icon. Folders still open. */
++        @JvmStatic
++        fun handleClick(launcher: Launcher, tag: Any?): Boolean {
++            val bar = get(launcher) ?: return false
++            if (tag !is AppInfo && tag !is WorkspaceItemInfo) return false
++            bar.toggle(tag as ItemInfo)
++            return true
++        }
++
++        /** Restores the highlight of a drawer icon whose view was recycled. */
++        @JvmStatic
++        fun isSelected(launcher: Launcher, info: ItemInfo): Boolean {
++            val bar = get(launcher) ?: return false
++            return bar.has(info)
++        }
++
++        @JvmStatic
++        fun onPageChanged(launcher: Launcher) {
++            get(launcher)?.updatePosition()
++        }
++
++        private fun uninstall(context: Context, apps: Map<String, String>) {
++            val pending = apps.keys.toMutableSet()
++            val failed = mutableListOf<String>()
++            val receiver =
++                object : BroadcastReceiver() {
++                    override fun onReceive(receiverContext: Context, intent: Intent) {
++                        val pkg = intent.data?.schemeSpecificPart ?: return
++                        if (!pending.remove(pkg)) return
++                        val status =
++                            intent.getIntExtra(
++                                PackageInstaller.EXTRA_STATUS,
++                                PackageInstaller.STATUS_FAILURE,
++                            )
++                        if (status != PackageInstaller.STATUS_SUCCESS) {
++                            Log.w(TAG, "Uninstall failed for $pkg, status $status")
++                            failed.add(apps.getValue(pkg))
++                        }
++                        if (pending.isNotEmpty()) return
++                        context.unregisterReceiver(this)
++                        if (failed.isNotEmpty()) {
++                            val text =
++                                context.getString(
++                                    R.string.oxygenrr_uninstall_failed,
++                                    failed.joinToString(),
++                                )
++                            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
++                        }
++                    }
++                }
++            val filter = IntentFilter(ACTION_UNINSTALLED).apply { addDataScheme("package") }
++            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
++            val installer = context.packageManager.packageInstaller
++            apps.keys.forEach { pkg ->
++                val intent =
++                    Intent(ACTION_UNINSTALLED, Uri.fromParts("package", pkg, null))
++                        .setPackage(context.packageName)
++                val result =
++                    PendingIntent.getBroadcast(
++                        context,
++                        0,
++                        intent,
++                        PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
++                    )
++                installer.uninstall(pkg, result.intentSender)
++            }
++        }
++    }
++}
+diff --git a/src/com/android/launcher3/settings/SettingsActivity.java b/src/com/android/launcher3/settings/SettingsActivity.java
+index fdcdfda2de..e727f93722 100644
+--- a/src/com/android/launcher3/settings/SettingsActivity.java
++++ b/src/com/android/launcher3/settings/SettingsActivity.java
+@@ -23,6 +23,7 @@ import static androidx.preference.PreferenceFragmentCompat.ARG_PREFERENCE_ROOT;
+ 
+ import static com.android.launcher3.BuildConfig.IS_STUDIO_BUILD;
+ import static com.android.launcher3.InvariantDeviceProfile.TYPE_MULTI_DISPLAY;
++import static com.android.launcher3.InvariantDeviceProfile.TYPE_PHONE;
+ import static com.android.launcher3.InvariantDeviceProfile.TYPE_TABLET;
+ import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
+ 
+@@ -48,6 +49,7 @@ import androidx.fragment.app.DialogFragment;
+ import androidx.fragment.app.Fragment;
+ import androidx.fragment.app.FragmentActivity;
+ import androidx.fragment.app.FragmentManager;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.PreferenceFragmentCompat;
+ import androidx.preference.PreferenceFragmentCompat.OnPreferenceStartFragmentCallback;
+@@ -60,7 +62,9 @@ import androidx.recyclerview.widget.RecyclerView;
+ import com.android.launcher3.BuildConfig;
+ import com.android.launcher3.InvariantDeviceProfile;
+ import com.android.launcher3.LauncherFiles;
++import com.android.launcher3.LauncherPrefs;
+ import com.android.launcher3.R;
++import com.android.launcher3.deviceprofile.parser.GridOption;
+ import com.android.launcher3.display.DisplayController;
+ import com.android.launcher3.display.LauncherDisplayInfo;
+ import com.android.launcher3.lineage.LineageUtils;
+@@ -70,6 +74,10 @@ import com.android.launcher3.util.SettingsCache;
+ import com.android.settingslib.widget.SettingsBasePreferenceFragment;
+ import com.android.settingslib.widget.SettingsThemeHelper;
+ 
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++
+ /**
+  * Settings activity for Launcher.
+  */
+@@ -95,6 +103,9 @@ public class SettingsActivity extends FragmentActivity
+     private static final int DELAY_HIGHLIGHT_DURATION_MILLIS = 600;
+     public static final String SAVE_HIGHLIGHTED_KEY = "android:preference_highlighted";
+ 
++    private static final String KEY_GRID = "pref_oxygenrr_grid";
++    private static final String KEY_HOTSEAT = "pref_oxygenrr_hotseat";
++
+     private static final String KEY_MINUS_ONE = "pref_enable_minus_one";
+     private static final String SEARCH_PACKAGE = "com.google.android.googlequicksearchbox";
+     public static final String KEY_TRUST_APPS = "pref_trust_apps";
+@@ -331,6 +342,52 @@ public class SettingsActivity extends FragmentActivity
+             outState.putBoolean(SAVE_HIGHLIGHTED_KEY, mPreferenceHighlighted);
+         }
+ 
++        private boolean initGridPreference(ListPreference preference) {
++            InvariantDeviceProfile idp = InvariantDeviceProfile.INSTANCE.get(getContext());
++            if (idp.deviceType != TYPE_PHONE || idp.isFixedLandscape) return false;
++            // The clock needs three columns.
++            List<GridOption> grids = idp.parseAllGridOptions(getContext()).stream()
++                    .filter(grid -> grid.numColumns >= 3 && grid.numRows >= 5)
++                    .sorted(Comparator.<GridOption>comparingInt(grid -> grid.numColumns)
++                            .thenComparingInt(grid -> grid.numRows))
++                    .toList();
++            preference.setEntries(grids.stream().map(grid -> getString(
++                    R.string.oxygenrr_grid_entry, grid.numColumns, grid.numRows))
++                    .toArray(CharSequence[]::new));
++            preference.setEntryValues(
++                    grids.stream().map(grid -> grid.name).toArray(CharSequence[]::new));
++            preference.setValue(LauncherPrefs.get(getContext()).get(LauncherPrefs.GRID_NAME));
++            preference.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
++            preference.setOnPreferenceChangeListener((pref, newValue) -> {
++                idp.setCurrentGrid((String) newValue);
++                return true;
++            });
++            return true;
++        }
++
++        private boolean initHotseatPreference(ListPreference preference) {
++            InvariantDeviceProfile idp = InvariantDeviceProfile.INSTANCE.get(getContext());
++            if (idp.deviceType != TYPE_PHONE || idp.isFixedLandscape) return false;
++            List<String> entries = new ArrayList<>();
++            List<String> values = new ArrayList<>();
++            entries.add(getString(R.string.oxygenrr_hotseat_auto));
++            values.add("0");
++            for (int i = 3; i <= InvariantDeviceProfile.MAX_HOTSEAT_ICONS; i++) {
++                entries.add(getString(R.string.oxygenrr_hotseat_entry, i));
++                values.add(String.valueOf(i));
++            }
++            preference.setEntries(entries.toArray(new CharSequence[0]));
++            preference.setEntryValues(values.toArray(new CharSequence[0]));
++            LauncherPrefs prefs = LauncherPrefs.get(getContext());
++            preference.setValue(String.valueOf(prefs.get(LauncherPrefs.HOTSEAT_ICONS)));
++            preference.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
++            preference.setOnPreferenceChangeListener((pref, newValue) -> {
++                prefs.put(LauncherPrefs.HOTSEAT_ICONS, Integer.parseInt((String) newValue));
++                return true;
++            });
++            return true;
++        }
++
+         /**
+          * Initializes a preference. This is called for every preference. Returning false here
+          * will remove that preference from the list.
+@@ -341,6 +398,10 @@ public class SettingsActivity extends FragmentActivity
+             switch (preference.getKey()) {
+                 case NOTIFICATION_DOTS_PREFERENCE_KEY:
+                     return BuildConfig.NOTIFICATION_DOTS_ENABLED;
++                case KEY_GRID:
++                    return initGridPreference((ListPreference) preference);
++                case KEY_HOTSEAT:
++                    return initHotseatPreference((ListPreference) preference);
+                 case DEVELOPER_OPTIONS_KEY:
+                     if (IS_STUDIO_BUILD) {
+                         preference.setOrder(0);
+diff --git a/src/com/android/launcher3/touch/ItemClickHandler.java b/src/com/android/launcher3/touch/ItemClickHandler.java
+index 9d7c2de765..e237c8908b 100644
+--- a/src/com/android/launcher3/touch/ItemClickHandler.java
++++ b/src/com/android/launcher3/touch/ItemClickHandler.java
+@@ -63,6 +63,7 @@ import com.android.launcher3.model.data.ItemInfo;
+ import com.android.launcher3.model.data.ItemInfoWithIcon;
+ import com.android.launcher3.model.data.LauncherAppWidgetInfo;
+ import com.android.launcher3.model.data.WorkspaceItemInfo;
++import com.android.launcher3.oxygenrr.OxygenSelectionBar;
+ import com.android.launcher3.pm.InstallSessionHelper;
+ import com.android.launcher3.shortcuts.ShortcutKey;
+ import com.android.launcher3.testing.TestLogging;
+@@ -100,8 +101,10 @@ public class ItemClickHandler {
+         Launcher launcher = Launcher.getLauncher(v.getContext());
+         if (!launcher.getWorkspace().isFinishedSwitchingState()) return;
+ 
+-        Trace.beginSection("ItemClickHandler#onClick");
+         Object tag = v.getTag();
++        if (OxygenSelectionBar.handleClick(launcher, tag)) return;
++
++        Trace.beginSection("ItemClickHandler#onClick");
+         if (tag instanceof WorkspaceItemInfo) {
+             onClickAppShortcut(v, (WorkspaceItemInfo) tag, launcher);
+         } else if (tag instanceof FolderInfo) {
+diff --git a/src/com/android/launcher3/touch/ItemLongClickListener.java b/src/com/android/launcher3/touch/ItemLongClickListener.java
+index 2c2fccc46e..48aff49d93 100644
+--- a/src/com/android/launcher3/touch/ItemLongClickListener.java
++++ b/src/com/android/launcher3/touch/ItemLongClickListener.java
+@@ -36,6 +36,7 @@ import com.android.launcher3.folder.Folder;
+ import com.android.launcher3.logging.StatsLogManager.StatsLogger;
+ import com.android.launcher3.model.data.ItemInfo;
+ import com.android.launcher3.model.data.PrivateSpaceInstallAppButtonInfo;
++import com.android.launcher3.oxygenrr.OxygenSelectionBar;
+ import com.android.launcher3.testing.TestLogging;
+ import com.android.launcher3.testing.shared.TestProtocol;
+ import com.android.launcher3.views.BubbleTextHolder;
+@@ -145,6 +146,7 @@ public class ItemLongClickListener {
+         if (launcher.isWorkspaceLocked()) return false;
+         // Return early if an item is already being dragged (e.g. when long-pressing two shortcuts)
+         if (launcher.getDragController().isDragging()) return false;
++        if (OxygenSelectionBar.isActive(launcher)) return false;
+         // Return early if user is in the middle of selecting split-screen apps
+         if (launcher.isSplitSelectionActive()) {
+             return false;

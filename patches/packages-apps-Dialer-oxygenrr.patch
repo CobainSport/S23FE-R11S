@@ -27,6 +27,149 @@ index 41b308d20..ddeca8c86 100644
 -  <color name="dialer_call_icon_color">@android:color/black</color>
 +  <color name="dialer_call_icon_color">@android:color/white</color>
  </resources>
+diff --git a/java/com/android/incallui/AnswerScreenPresenter.java b/java/com/android/incallui/AnswerScreenPresenter.java
+index b2df1f094..50b4ff65d 100644
+--- a/java/com/android/incallui/AnswerScreenPresenter.java
++++ b/java/com/android/incallui/AnswerScreenPresenter.java
+@@ -72,9 +72,16 @@ public class AnswerScreenPresenter
+     }
+   }
+ 
++  @Override
++  public boolean isConnectingAfterAnswer() {
++    return call.isConnectingAfterAnswer();
++  }
++
+   @Override
+   public boolean isActionTimeout() {
+-    return actionPerformedTimeMillis != 0
++    // An answered call keeps its connecting screen; offering to answer again does nothing.
++    return !call.isConnectingAfterAnswer()
++        && actionPerformedTimeMillis != 0
+         && SystemClock.elapsedRealtime() - actionPerformedTimeMillis
+             >= ACCEPT_REJECT_CALL_TIME_OUT_IN_MILLIS;
+   }
+diff --git a/java/com/android/incallui/AnswerScreenPresenterStub.java b/java/com/android/incallui/AnswerScreenPresenterStub.java
+index 15ebb4f92..487f78efd 100644
+--- a/java/com/android/incallui/AnswerScreenPresenterStub.java
++++ b/java/com/android/incallui/AnswerScreenPresenterStub.java
+@@ -51,6 +51,11 @@ public class AnswerScreenPresenterStub implements AnswerScreenDelegate {
+   @Override
+   public void updateWindowBackgroundColor(@FloatRange(from = -1f, to = 1.0f) float progress) {}
+ 
++  @Override
++  public boolean isConnectingAfterAnswer() {
++    return false;
++  }
++
+   @Override
+   public boolean isActionTimeout() {
+     return false;
+diff --git a/java/com/android/incallui/StatusBarNotifier.java b/java/com/android/incallui/StatusBarNotifier.java
+index 8c6aa125d..6d7bbde2a 100644
+--- a/java/com/android/incallui/StatusBarNotifier.java
++++ b/java/com/android/incallui/StatusBarNotifier.java
+@@ -434,6 +434,11 @@ public class StatusBarNotifier
+                   person, createNotificationPendingIntent(context, ACTION_HANG_UP_ONGOING_CALL))
+               .setIsVideo(call.isVideoCall()));
+       addSpeakerAction(builder, callAudioState);
++    } else if (call.isConnectingAfterAnswer()) {
++      builder.setStyle(
++          Notification.CallStyle.forOngoingCall(
++                  person, createNotificationPendingIntent(context, ACTION_DECLINE_INCOMING_CALL))
++              .setIsVideo(call.isVideoCall()));
+     } else if (state == DialerCallState.INCOMING || state == DialerCallState.CALL_WAITING) {
+       LogUtil.d("StatusBarNotifier.createCallNotification", "using incoming CallStyle");
+       PendingIntent declineIntent =
+@@ -676,6 +681,10 @@ public class StatusBarNotifier
+         call.getState() == DialerCallState.INCOMING
+             || call.getState() == DialerCallState.CALL_WAITING;
+ 
++    if (call.isConnectingAfterAnswer()) {
++      return context.getString(R.string.call_incoming_connecting);
++    }
++
+     // Is the call placed through work connection service.
+     boolean isWorkCall = call.hasProperty(PROPERTY_ENTERPRISE_CALL)
+             || userType == ContactsUtils.USER_TYPE_WORK;
+diff --git a/java/com/android/incallui/answer/impl/AnswerFragment.java b/java/com/android/incallui/answer/impl/AnswerFragment.java
+index d3ce392e4..cd295dc4b 100644
+--- a/java/com/android/incallui/answer/impl/AnswerFragment.java
++++ b/java/com/android/incallui/answer/impl/AnswerFragment.java
+@@ -116,6 +116,7 @@ public class AnswerFragment extends Fragment
+   private static final String ARG_IS_SELF_MANAGED_CAMERA = "is_self_managed_camera";
+ 
+   private static final String STATE_HAS_ANIMATED_ENTRY = "hasAnimated";
++  private static final long CONNECTING_UI_DELAY_MILLIS = 1000;
+ 
+   private static final int HINT_SECONDARY_SHOW_DURATION_MILLIS = 5000;
+   private static final float ANIMATE_LERP_PROGRESS = 0.5f;
+@@ -157,6 +158,7 @@ public class AnswerFragment extends Fragment
+   private ContactGridManager contactGridManager;
+   private VideoCallScreen answerVideoCallScreen;
+   private final Handler handler = new Handler(Looper.getMainLooper());
++  private final Runnable showConnectingUi = this::showConnectingUi;
+ 
+   private enum SecondaryBehavior {
+     REJECT_WITH_SMS(
+@@ -743,6 +745,8 @@ public class AnswerFragment extends Fragment
+     super.onResume();
+     LogUtil.i("AnswerFragment.onResume", null);
+     restoreSwipeHintTexts();
++    // The call may have been answered from the notification.
++    scheduleConnectingUi();
+     inCallScreenDelegate.onInCallScreenResumed();
+     Trace.endSection();
+   }
+@@ -767,6 +771,7 @@ public class AnswerFragment extends Fragment
+     LogUtil.i("AnswerFragment.onStop", null);
+ 
+     handler.removeCallbacks(swipeHintRestoreTimer);
++    handler.removeCallbacks(showConnectingUi);
+     if (answerVideoCallScreen != null) {
+       answerVideoCallScreen.onVideoScreenStop();
+     }
+@@ -908,11 +913,40 @@ public class AnswerFragment extends Fragment
+     return animator;
+   }
+ 
++  private void scheduleConnectingUi() {
++    handler.removeCallbacks(showConnectingUi);
++    if (answerScreenDelegate.isConnectingAfterAnswer()) {
++      handler.postDelayed(showConnectingUi, CONNECTING_UI_DELAY_MILLIS);
++    }
++  }
++
++  private void showConnectingUi() {
++    View view = getView();
++    if (view == null || !answerScreenDelegate.isConnectingAfterAnswer()) {
++      return;
++    }
++    View connecting = view.findViewById(R.id.incoming_connecting_container);
++    if (connecting.getVisibility() == View.VISIBLE) {
++      return;
++    }
++    LogUtil.i("AnswerFragment.showConnectingUi", null);
++    view.findViewById(R.id.answer_method_container).setVisibility(View.GONE);
++    secondaryButton.setVisibility(View.INVISIBLE);
++    answerAndReleaseButton.setVisibility(View.INVISIBLE);
++    contactGridManager.getContainerView().animate().alpha(1f).scaleX(1f).scaleY(1f);
++    restoreBackgroundMaskColor();
++    view.findViewById(R.id.incoming_connecting_end_call)
++        .setOnClickListener(v -> answerScreenDelegate.onReject());
++    connecting.setVisibility(View.VISIBLE);
++  }
++
+   private void acceptCallByUser(boolean answerVideoAsAudio) {
+     LogUtil.i("AnswerFragment.acceptCallByUser", answerVideoAsAudio ? " answerVideoAsAudio" : "");
+     if (!buttonAcceptClicked) {
+       answerScreenDelegate.onAnswer(answerVideoAsAudio);
+       buttonAcceptClicked = true;
++      // The answer is delivered through a posted callback, so check again when the delay ends.
++      handler.postDelayed(showConnectingUi, CONNECTING_UI_DELAY_MILLIS);
+     }
+   }
+ 
 diff --git a/java/com/android/incallui/answer/impl/answermethod/res/values/values.xml b/java/com/android/incallui/answer/impl/answermethod/res/values/values.xml
 index cc1718306..22775750c 100644
 --- a/java/com/android/incallui/answer/impl/answermethod/res/values/values.xml
@@ -43,6 +186,106 @@ index cc1718306..22775750c 100644
 +  <color name="incoming_answer_icon">#0E8A4A</color>
    <bool name="two_button_show_button_labels">false</bool>
  </resources>
+diff --git a/java/com/android/incallui/answer/impl/res/layout/fragment_incoming_call.xml b/java/com/android/incallui/answer/impl/res/layout/fragment_incoming_call.xml
+index 19ebf5d8d..30e27791e 100644
+--- a/java/com/android/incallui/answer/impl/res/layout/fragment_incoming_call.xml
++++ b/java/com/android/incallui/answer/impl/res/layout/fragment_incoming_call.xml
+@@ -171,6 +171,28 @@
+           android:layout_height="220dp"/>
+ 
+     </LinearLayout>
++
++    <LinearLayout
++        android:id="@+id/incoming_connecting_container"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_gravity="bottom"
++        android:layout_marginBottom="48dp"
++        android:accessibilityLiveRegion="polite"
++        android:gravity="center_horizontal"
++        android:orientation="vertical"
++        android:visibility="gone">
++      <TextView
++          android:layout_width="wrap_content"
++          android:layout_height="wrap_content"
++          android:layout_marginBottom="24dp"
++          android:text="@string/call_incoming_connecting"
++          android:textAppearance="@style/Dialer.Incall.TextAppearance"/>
++      <ImageButton
++          android:id="@+id/incoming_connecting_end_call"
++          style="@style/Incall.Button.End"
++          android:contentDescription="@string/incall_content_description_end_call"/>
++    </LinearLayout>
+   </FrameLayout>
+ 
+   <com.android.incallui.answer.impl.affordance.SwipeButtonView
+diff --git a/java/com/android/incallui/answer/impl/res/values-tr/strings.xml b/java/com/android/incallui/answer/impl/res/values-tr/strings.xml
+index a3211b33c..a54f24edd 100644
+--- a/java/com/android/incallui/answer/impl/res/values-tr/strings.xml
++++ b/java/com/android/incallui/answer/impl/res/values-tr/strings.xml
+@@ -18,4 +18,5 @@
+   <string name="call_incoming_video_is_off">Video kapalı</string>
+   <string name="a11y_incoming_call_swipe_gesture_prompt">Cevaplamak için iki parmağınızla hızlıca yukarı kaydırın. Reddetmek içinse iki parmağınızla hızlıca aşağı kaydırın.</string>
+   <string name="call_incoming_important">Önemli</string>
++  <string name="call_incoming_connecting">Bağlanıyor…</string>
+ </resources>
+diff --git a/java/com/android/incallui/answer/impl/res/values/strings.xml b/java/com/android/incallui/answer/impl/res/values/strings.xml
+index 2bc9ca09f..69b19ec42 100644
+--- a/java/com/android/incallui/answer/impl/res/values/strings.xml
++++ b/java/com/android/incallui/answer/impl/res/values/strings.xml
+@@ -40,4 +40,5 @@
+   <string description="The message announced to accessibility assistance on incoming call."
+     name="a11y_incoming_call_swipe_gesture_prompt">Two finger swipe up to answer. Two finger swipe down to decline.</string>
+   <string name="call_incoming_important">Important</string>
++  <string name="call_incoming_connecting">Connecting…</string>
+ </resources>
+diff --git a/java/com/android/incallui/answer/protocol/AnswerScreenDelegate.java b/java/com/android/incallui/answer/protocol/AnswerScreenDelegate.java
+index 2daf03d21..e76c6f567 100644
+--- a/java/com/android/incallui/answer/protocol/AnswerScreenDelegate.java
++++ b/java/com/android/incallui/answer/protocol/AnswerScreenDelegate.java
+@@ -47,6 +47,9 @@ public interface AnswerScreenDelegate {
+    */
+   void updateWindowBackgroundColor(@FloatRange(from = -1f, to = 1.0f) float progress);
+ 
++  /** Returns true if the call was answered but is not connected yet. */
++  boolean isConnectingAfterAnswer();
++
+   /** Returns true if any answer/reject action timed out. */
+   boolean isActionTimeout();
+ 
+diff --git a/java/com/android/incallui/call/DialerCall.java b/java/com/android/incallui/call/DialerCall.java
+index b4ea597a7..b3db18db1 100644
+--- a/java/com/android/incallui/call/DialerCall.java
++++ b/java/com/android/incallui/call/DialerCall.java
+@@ -149,6 +149,7 @@ public class DialerCall implements VideoTechListener {
+ 
+   private boolean isBlocked;
+   private boolean isOutgoing;
++  private boolean answerRequested;
+ 
+   private boolean didShowCameraPermission;
+   private boolean didDismissVideoChargesAlertDialog;
+@@ -1299,6 +1300,12 @@ public class DialerCall implements VideoTechListener {
+     telecomCall.phoneAccountSelected(accountHandle, setDefault);
+   }
+ 
++  /** True after the user answered, while the network has not confirmed the call yet. */
++  public boolean isConnectingAfterAnswer() {
++    return answerRequested
++        && (getState() == DialerCallState.INCOMING || getState() == DialerCallState.CALL_WAITING);
++  }
++
+   public void disconnect() {
+     LogUtil.i("DialerCall.disconnect", "");
+     setState(DialerCallState.DISCONNECTING);
+@@ -1325,6 +1332,7 @@ public class DialerCall implements VideoTechListener {
+ 
+   public void answer(int videoState) {
+     LogUtil.i("DialerCall.answer", "videoState: " + videoState);
++    answerRequested = true;
+     telecomCall.answer(videoState);
+   }
+ 
 diff --git a/java/com/android/incallui/commontheme/res/values-night/colors.xml b/java/com/android/incallui/commontheme/res/values-night/colors.xml
 index c3f722851..03cc32fc0 100644
 --- a/java/com/android/incallui/commontheme/res/values-night/colors.xml
