@@ -10,18 +10,19 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
 - **31 Ara işleri (kaynakta, build12 derlenmedi):** kamera elle ayar paneli ve belge tarama, Telefon'da çevrimdışı numara türü ve kurum
   numaraları, arama sesi düzeltmesi (asama47), ses modülü (JamesDSP, `src/`), Bluetooth bit hızı, FLAC offload, dört güç modu ve OC,
   yedi parçanın çıkarılması, OxygenRR ayar sayfası, Ayarlar görünümü, açık tema. Hangisinin telefonda olduğu:
-  `docs/oxygenrr-2026-12-31.md`. Kısaca: kamera, Telefon (kurum numaraları hariç), arama sesi düzeltmesi ve ses modülü telefonda;
-  gerisi yalnız derlendi.
+  `docs/oxygenrr-2026-12-31.md`. Kısaca: kamera ve Telefon'un numara türü uygulama güncellemesiyle, arama sesi düzeltmesi ve ses modülü
+  Magisk deneme modülüyle telefonda; kurum numaraları, arayan etiketleri ve gerisi telefonda değil.
 - **Geri dönüş:** build10, build9, build8, build7, build6, build5, sonra build4; bankalar bozulursa build1. Düzeltmeler kaynakta birikir, tam derleme yalnız kullanıcı "build al" deyince
   başlar. Kurulum ayrı onaydır.
 - **build7'de doğrulanan:** karanlıkta parmak izi, "Üstte" parlaklık çubuğu, "Otomatik" ile çekim ve ön/arka kamera geçişi (donma yok), video sesi (süzgeç, temiz). Ayrıntı:
   `docs/oxygenrr-user-build7-2026-12-23.md`.
 - **build8-9'da doğrulanan:** kamera sürücüsü motoru tanıyor, arka ışık sensörü açılıyor, "Otomatik"te çoklu kare çalışıyor (arka 3, ön 4 kare).
 - **build10'da doğrulanan:** şifre ekranında parmak izi, launcher'da çoklu kaldırma, "Otomatik" çekim süresi (flaşsız 0,77 sn, flaşlı ~1,15 sn).
-- **build10'da açık:** arka flaş yanıyor ama foto flaşlı kareyi yakalamıyor (Aperture ve WhatsApp, 26 Ara; asama32 yetmedi, sebep bilinmiyor).
-  Aramada karşı taraf sesi kesik duyuyor. Ön kamerada karanlıkta köşeler gri parlıyor. Üç RR ayarı denenmedi.
-- **build11 için kaynakta, telefonda DENENMEDİ:** 3x6 düzenine geçiş (asama41), aramayı cevaplayınca siyah ekran yerine "Bağlanıyor…" (asama42),
-  arama ses yolu bilgisi ve gürültü bastırma komutu (asama43). Tam derleme "build al" bekliyor.
+- **build11'de doğrulanan (27 Ara):** arka flaş düzeldi (asama44; test 12/12, Aperture 5/5), Yapı Kredi açılıyor.
+- **build11'de kurulu, denenmedi:** 3x6 düzenine geçiş (asama41), aramayı cevaplayınca "Bağlanıyor…" (asama42),
+  arama ses yolu bilgisi ve gürültü bastırma komutu (asama43), WhatsApp kamerasında flaş.
+- **Açık:** aramada karşı taraf sesi bozuk duyuyor (asama47 Magisk ile denemede). Ön ölçümsüz çekimde flaş yok (Samsung HAL davranışı).
+  Flaşlı karelerde renk bazen yeşile ya da mora kaçıyor. Ön kamerada karanlıkta köşeler gri parlıyor.
 - **Güncelleme:** ROM zip'i telefona kopyalanır, Güncelleyici > "Install local update" ile kurulur; 23 Ara'da çalıştı, GApps ve veriler kaldı.
 - **Yamalar:** `scripts/gen_patches.sh` ile `patches/` güncellenir. Git deposu olmayan yeni kaynaklar (`vendor/oxygenrr/jamesdsp`,
   `packages/apps/OxygenSound`) `src/` altında ağaçtaki yollarıyla durur.
