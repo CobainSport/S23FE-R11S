@@ -13,10 +13,15 @@ commit `558baad362af1352fb24c7998d758ba15ed8d581` (28 Dec 2026), under the MIT l
 | handoff | skills/productivity/handoff | none |
 | writing-for-agents | skills/productivity/writing-for-agents | none |
 
-Claude Code reads skills from `.claude/skills/`, which holds symlinks to these folders.
+This folder is the repo's copy and is not loaded by Claude Code from here (no `.claude/skills/`),
+so a local session does not see each skill twice. To use them, copy the folders to `~/.claude/skills/`:
+
+    cp -r skills/{diagnosing-bugs,research,retro,grilling,grill-me,handoff,writing-for-agents} ~/.claude/skills/
+
 `agents/openai.yaml` files are Codex metadata and are kept as upstream ships them.
 
-To update: clone upstream, copy the folders over, re-apply the local section in diagnosing-bugs.
+To update: clone upstream, copy the folders over, re-apply the local section in diagnosing-bugs,
+then copy them to `~/.claude/skills/` again.
 
 ---
 
