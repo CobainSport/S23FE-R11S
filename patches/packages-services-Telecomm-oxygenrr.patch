@@ -1,0 +1,17 @@
+diff --git a/src/com/android/server/telecom/CallAudioManager.java b/src/com/android/server/telecom/CallAudioManager.java
+index e538fb1a1..acdf00fbd 100644
+--- a/src/com/android/server/telecom/CallAudioManager.java
++++ b/src/com/android/server/telecom/CallAudioManager.java
+@@ -1170,7 +1170,11 @@ public class CallAudioManager extends CallsManagerListenerBase {
+                     toneToPlay = InCallTonePlayer.TONE_UNOBTAINABLE_NUMBER;
+                     break;
+                 case ToneGenerator.TONE_PROP_PROMPT:
+-                    toneToPlay = InCallTonePlayer.TONE_CALL_ENDED;
++                    // OxygenRR: no "call ended" tone. On r11s it is played while the Exynos
++                    // audio HAL tears down the communication route (PCM close/reopen, gain 0)
++                    // and comes out distorted through the earpiece. Leaving TONE_INVALID takes
++                    // the same no-tone path as missed calls (completeDisconnectToneFuture).
++                    // Busy/congestion/error tones above are kept: they carry information.
+                     break;
+             }
+ 

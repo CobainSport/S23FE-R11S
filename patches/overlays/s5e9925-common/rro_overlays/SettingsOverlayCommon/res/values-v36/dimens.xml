@@ -5,5 +5,5 @@
 -->
 <resources>
     <!-- Override SettingsLib values-v36/dimens.xml (20dp -> 8dp) on Android 17 -->
-    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
+    <dimen name="settingslib_preference_corner_radius">20dp</dimen>
 </resources>

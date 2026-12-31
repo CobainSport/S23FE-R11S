@@ -1,0 +1,12 @@
+diff --git a/s5e9925-common-vendor.mk b/s5e9925-common-vendor.mk
+index 6a9d770..dd6fcb7 100644
+--- a/s5e9925-common-vendor.mk
++++ b/s5e9925-common-vendor.mk
+@@ -112,7 +112,6 @@ PRODUCT_PACKAGES += \
+     libwvhidl \
+     sensors.flicker \
+     libaudioeffectoffload \
+-    libmyspace \
+     vendor.samsung.hardware.radio-V1-ndk \
+     vendor.samsung.hardware.radio.bridge-V1-ndk \
+     vendor.samsung.hardware.radio.channel-V1-ndk \

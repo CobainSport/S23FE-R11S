@@ -1,8 +1,19 @@
 diff --git a/aidl/camera/device/CameraDevice.cpp b/aidl/camera/device/CameraDevice.cpp
-index b8764a6..24c08a1 100644
+index b8764a6..1186243 100644
 --- a/aidl/camera/device/CameraDevice.cpp
 +++ b/aidl/camera/device/CameraDevice.cpp
-@@ -66,8 +66,8 @@ ndk::ScopedAStatus CameraDevice::getCameraCharacteristics(CameraMetadata* _aidl_
+@@ -55,6 +55,10 @@ Status CameraDevice::initStatus() const {
+     return status;
+ }
+ 
++// samsung.android.control.cameraClient and samsung.android.request.availableSessionKeys
++constexpr uint32_t kSamsungCameraClientTag = 0x8000004e;
++constexpr uint32_t kSamsungAvailableSessionKeysTag = 0x80080000;
++
+ ndk::ScopedAStatus CameraDevice::getCameraCharacteristics(CameraMetadata* _aidl_return) {
+     if (_aidl_return == nullptr) {
+         return fromStatus(Status::ILLEGAL_ARGUMENT);
+@@ -66,8 +70,8 @@ ndk::ScopedAStatus CameraDevice::getCameraCharacteristics(CameraMetadata* _aidl_
          struct camera_info info;
          int ret = mModule->getCameraInfo(mCameraIdInt, &info);
          if (ret == OK && info.static_camera_characteristics != NULL) {
@@ -13,18 +24,31 @@ index b8764a6..24c08a1 100644
              camera_metadata_entry_t entry = metadata.find(ANDROID_FLASH_INFO_AVAILABLE);
              if (entry.count > 0 && *entry.data.u8 != 0 &&
                  mModule->isSetTorchModeStrengthSupported()) {
-@@ -79,7 +79,9 @@ ndk::ScopedAStatus CameraDevice::getCameraCharacteristics(CameraMetadata* _aidl_
+@@ -79,7 +83,22 @@ ndk::ScopedAStatus CameraDevice::getCameraCharacteristics(CameraMetadata* _aidl_
                  metadata.update(ANDROID_FLASH_INFO_STRENGTH_MAXIMUM_LEVEL, &torchStrengthLevels, 1);
              }
  
 -            convertToAidl(metadata.release(), _aidl_return);
++            // The HAL lists its session keys only under a Samsung tag, so the framework drops
++            // cameraClient and the HAL cannot recognize the CameraX extension engine.
++            if (!metadata.exists(ANDROID_REQUEST_AVAILABLE_SESSION_KEYS)) {
++                entry = metadata.find(kSamsungAvailableSessionKeysTag);
++                for (size_t i = 0; i < entry.count; i++) {
++                    if (entry.data.i32[i] == static_cast<int32_t>(kSamsungCameraClientTag)) {
++                        const int32_t sessionKey = entry.data.i32[i];
++                        metadata.update(ANDROID_REQUEST_AVAILABLE_SESSION_KEYS, &sessionKey, 1);
++                        break;
++                    }
++                }
++            }
++
 +            const camera_metadata_t* locked = metadata.getAndLock();
 +            convertToAidl(locked, _aidl_return);
 +            metadata.unlock(locked);
          } else {
              ALOGE("%s: get camera info failed!", __FUNCTION__);
              status = Status::INTERNAL_ERROR;
-@@ -224,7 +226,7 @@ ndk::ScopedAStatus CameraDevice::isStreamCombinationSupported(const StreamConfig
+@@ -224,7 +243,7 @@ ndk::ScopedAStatus CameraDevice::isStreamCombinationSupported(const StreamConfig
          camera_stream_combination_t streamComb{};
          streamComb.operation_mode = static_cast<uint32_t>(in_streams.operationMode);
          streamComb.num_streams = in_streams.streams.size();

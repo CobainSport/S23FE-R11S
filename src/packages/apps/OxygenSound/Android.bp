@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
+// SPDX-License-Identifier: Apache-2.0
+
+android_app {
+    name: "OxygenSound",
+    defaults: ["SettingsLibDefaults"],
+    srcs: ["src/**/*.kt"],
+    certificate: "platform",
+    platform_apis: true,
+    system_ext_specific: true,
+    static_libs: ["androidx.preference_preference"],
+    // One equalizer in the system: music apps' "Equalizer" button opens this screen.
+    overrides: ["MusicFX"],
+    optimize: {
+        optimize: true,
+        shrink_resources: true,
+    },
+}
+

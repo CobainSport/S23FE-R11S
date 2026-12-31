@@ -1,0 +1,21 @@
+diff --git a/res/values/arrays.xml b/res/values/arrays.xml
+index f62a077..f784ddd 100644
+--- a/res/values/arrays.xml
++++ b/res/values/arrays.xml
+@@ -5,6 +5,16 @@
+ -->
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+     <array name="partner_wallpapers" translatable="false">
++        <item>oxygenrr_wave_red</item>
++        <item>oxygenrr_wave_purple</item>
++        <item>oxygenrr_wave_orange</item>
++        <item>oxygenrr_wave_green</item>
++        <item>oxygenrr_wave_blue</item>
++        <item>oxygenrr_wave_teal</item>
++        <item>oxygenrr_wave_silver</item>
++        <item>oxygenrr_curve</item>
++        <item>oxygenrr_ring</item>
++        <item>oxygenrr_ridge</item>
+         <item>ascension_blaze</item>
+         <item>ascension_ice</item>
+         <item>ascension_mist</item>

@@ -5,15 +5,15 @@
 -->
 <resources>
     <!-- OxygenRR sharp classic geometry & compact QS -->
-    <dimen name="overlay_shade_panel_shape_radius">10dp</dimen>
-    <dimen name="common_tile_default_active_icon_corner_radius">6dp</dimen>
-    <dimen name="common_tile_default_active_tile_corner_radius">8dp</dimen>
-    <dimen name="common_tile_default_inactive_icon_corner_radius">8dp</dimen>
-    <dimen name="common_tile_default_inactive_tile_corner_radius">8dp</dimen>
+    <dimen name="overlay_shade_panel_shape_radius">28dp</dimen>
+    <dimen name="common_tile_default_active_icon_corner_radius">20dp</dimen>
+    <dimen name="common_tile_default_active_tile_corner_radius">20dp</dimen>
+    <dimen name="common_tile_default_inactive_icon_corner_radius">20dp</dimen>
+    <dimen name="common_tile_default_inactive_tile_corner_radius">20dp</dimen>
     <dimen name="common_tile_default_tile_height">62dp</dimen>
-    <dimen name="overlay_qs_layout_brightness_track_height">28dp</dimen>
-    <dimen name="overlay_qs_layout_brightness_rounded_corner">6dp</dimen>
-    <dimen name="qs_corner_radius">8dp</dimen>
-    <dimen name="notification_corner_radius">8dp</dimen>
+    <dimen name="overlay_qs_layout_brightness_track_height">44dp</dimen>
+    <dimen name="overlay_qs_layout_brightness_rounded_corner">28dp</dimen>
+    <dimen name="qs_corner_radius">28dp</dimen>
+    <dimen name="notification_corner_radius">20dp</dimen>
     <dimen name="qs_tile_margin_horizontal">6dp</dimen>
 </resources>

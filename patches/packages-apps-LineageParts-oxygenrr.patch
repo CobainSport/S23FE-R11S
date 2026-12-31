@@ -1,0 +1,81 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 410dfee..31bbe58 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -202,38 +202,6 @@
+ 
+         <activity android:name=".gestures.KeyHandler" />
+ 
+-        <!-- Profiles settings (System category) -->
+-        <activity-alias
+-            android:name=".profiles.ProfilesSettings"
+-            android:exported="true"
+-            android:label="@string/profiles_settings_title"
+-            android:targetActivity="PartsActivity">
+-            <intent-filter>
+-                <action android:name="com.android.settings.action.IA_SETTINGS" />
+-                <action android:name="org.lineageos.lineageparts.PROFILES_SETTINGS" />
+-                <category android:name="android.intent.category.DEFAULT" />
+-            </intent-filter>
+-
+-            <meta-data
+-                android:name="com.android.settings.category"
+-                android:value="com.android.settings.category.ia.system" />
+-            <meta-data
+-                android:name="com.android.settings.icon"
+-                android:resource="@drawable/ic_settings_profiles" />
+-            <meta-data
+-                android:name="com.android.settings.icon_tintable"
+-                android:value="true" />
+-            <meta-data
+-                android:name="com.android.settings.order"
+-                android:value="-255" />
+-            <meta-data
+-                android:name="com.android.settings.profile"
+-                android:value="primary_profile_only" />
+-            <meta-data
+-                android:name="com.android.settings.summary"
+-                android:resource="@string/summary_empty" />
+-        </activity-alias>
+-
+         <!-- Rotation settings -->
+         <activity-alias
+             android:name=".hardware.DisplayRotation"
+@@ -380,21 +348,6 @@
+             android:name=".lineagestats.StatsUploadJobService"
+             android:permission="android.permission.BIND_JOB_SERVICE" />
+ 
+-        <activity
+-            android:name=".profiles.NFCProfile"
+-            android:exported="true">
+-            <intent-filter>
+-                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+-                <category android:name="android.intent.category.DEFAULT" />
+-                <data android:mimeType="lineage/profile" />
+-            </intent-filter>
+-        </activity>
+-
+-        <activity
+-            android:name=".profiles.NFCProfileSelect"
+-            android:excludeFromRecents="true"
+-            android:label="@string/profile_select" />
+-
+         <activity
+             android:name=".logo.PlatLogoActivity"
+             android:configChanges="orientation|keyboardHidden"
+diff --git a/res/xml/parts_catalog.xml b/res/xml/parts_catalog.xml
+index aed9849..50316a7 100644
+--- a/res/xml/parts_catalog.xml
++++ b/res/xml/parts_catalog.xml
+@@ -54,11 +54,6 @@
+           android:fragment="org.lineageos.lineageparts.notificationlight.NotificationLightSettings"
+           lineage:xmlRes="@xml/notification_light_settings" />
+ 
+-    <part android:key="profiles_settings"
+-          android:title="@string/profiles_settings_title"
+-          android:fragment="org.lineageos.lineageparts.profiles.ProfilesSettings"
+-          lineage:xmlRes="@xml/profiles_settings" />
+-
+     <part android:key="rotation"
+           android:title="@string/display_rotation_title"
+           android:fragment="org.lineageos.lineageparts.hardware.DisplayRotation"

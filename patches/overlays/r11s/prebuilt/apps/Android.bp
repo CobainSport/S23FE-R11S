@@ -1,0 +1,40 @@
+//
+// OxygenRR: open-source replacements for Lineage default apps.
+//
+// APKs are not in git. Fetch the pinned, SHA-256 checked versions with
+// S23FE-R11S/scripts/fetch_prebuilt_apps.sh before building.
+//
+// - presigned: keeps Fossify's own signature, so updates from GitHub/F-Droid
+//   (same key) install over the system copy.
+// - not privileged: no privapp-permissions needed.
+// - overrides: the replaced Lineage app is not installed (one app per job).
+// - preprocessed + no dexpreopt: install the APK byte-for-byte.
+//   Without this Soong stores dex/JNI uncompressed, which breaks Fossify's
+//   v2-only signature ("DOES NOT VERIFY") and PackageManager rejects the app.
+//   Both upstream APKs already pass the preprocessed checks (uncompressed,
+//   aligned); Soong rejects skip_preprocessed_apk_checks when not needed.
+//
+
+android_app_import {
+    name: "OxygenFossifyGallery",
+    apk: "FossifyGallery/gallery-52-foss-arm64-v8a-release.apk",
+    presigned: true,
+    preprocessed: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    product_specific: true,
+    overrides: ["Glimpse"],
+}
+
+android_app_import {
+    name: "OxygenFossifyMessages",
+    apk: "FossifyMessages/messages-27-foss-release.apk",
+    presigned: true,
+    preprocessed: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    product_specific: true,
+    overrides: ["messaging"],
+}

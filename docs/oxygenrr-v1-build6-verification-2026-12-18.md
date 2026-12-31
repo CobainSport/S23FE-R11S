@@ -32,7 +32,7 @@
 
 ## 3. Telephony, HALs & UI Visual QA
 
-- **VoLTE / IMS:** Turk Telekom LTE Band 3 `IN_SERVICE`, `mVopsSupport=2`, `imsvoice.dedicated_bearer_wait_timer_millis_int = -1` active via `CarrierSettingsOverlayCommon`.
+- **VoLTE / IMS:** LTE Band 3 `IN_SERVICE`, `mVopsSupport=2`, `imsvoice.dedicated_bearer_wait_timer_millis_int = -1` active via `CarrierSettingsOverlayCommon`.
 - **HALs Verified Online:** Camera2 (`ICameraProvider/internal/0`, 7 devices), Fingerprint (`IFingerprint/default`), Bluetooth Audio (`IBluetoothAudioProviderFactory/default`), NFC (`INfc/default`), Audio (`IAudioFlingerService`), Sensors (`28/28` running).
 - **OxygenLauncher (`/product/app/OxygenLauncher/OxygenLauncher.apk`):** R8-shrunk `4.8 MB` (`versionCode=2`), universal Android 17 `AdaptiveIconDrawable.monochrome` silhouette engine + 28 bespoke Obsidian × OnePlus Red vector icons, `NestedScrollConnection` swipe-down drawer dismiss verified, auto + manual Dummy Phone Mode verified.
 - **Stealth OxygenRR Settings (`SettingsOverlayCommon`):** Pure `#000000` background, `#F2F2F2` pure white icons in `#141414` obsidian badges (`Battery` / `System` in `#EB0028`), sharp `8–10dp` cards & search bar.

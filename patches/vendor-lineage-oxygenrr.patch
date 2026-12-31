@@ -1,0 +1,157 @@
+diff --git a/config/common.mk b/config/common.mk
+index c3a9eedf..49903f3e 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -265,8 +265,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
+     debug.sf.enable_transaction_tracing=false
+ endif
+ 
+-# Audio files
+-$(call inherit-product, vendor/lineage/audio/audio.mk)
++# Audio files: Plasma Mobile ses paketi OxygenRR'da yok (sade liste: config/oxygenrr_audio.mk)
+ 
+ # SetupWizard
+ PRODUCT_PRODUCT_PROPERTIES += \
+diff --git a/config/common_mobile.mk b/config/common_mobile.mk
+index 83ad397c..524585d0 100644
+--- a/config/common_mobile.mk
++++ b/config/common_mobile.mk
+@@ -1,12 +1,8 @@
+ # Inherit common mobile Lineage stuff
+ $(call inherit-product, vendor/lineage/config/common.mk)
+ 
+-# Include AOSP audio files
+-$(call inherit-product-if-exists, frameworks/base/data/sounds/AudioPackage14.mk)
+-include vendor/lineage/config/aosp_audio.mk
+-
+-# Include Lineage audio files
+-include vendor/lineage/config/lineage_audio.mk
++# OxygenRR: sade ses listesi (hazır AOSP/Lineage ses yığını yerine)
++include vendor/lineage/config/oxygenrr_audio.mk
+ 
+ # Default notification/alarm sounds
+ PRODUCT_PRODUCT_PROPERTIES += \
+@@ -16,7 +12,6 @@ PRODUCT_PRODUCT_PROPERTIES += \
+ # Apps
+ PRODUCT_PACKAGES += \
+     AvatarPicker \
+-    Backgrounds \
+     Canvas \
+     Glimpse \
+     LatinIME
+diff --git a/config/common_mobile_full.mk b/config/common_mobile_full.mk
+index 4de1d42f..ee9caa22 100644
+--- a/config/common_mobile_full.mk
++++ b/config/common_mobile_full.mk
+@@ -10,7 +10,6 @@ $(call inherit-product-if-exists, external/google-fonts/google-sans-flex/fonts.m
+ PRODUCT_PACKAGES += \
+     Camelot \
+     Etar \
+-    Profiles \
+     Recorder \
+     Seedvault \
+     Twelve
+diff --git a/config/lineage_sdk_common.mk b/config/lineage_sdk_common.mk
+index 933b69e7..99818868 100644
+--- a/config/lineage_sdk_common.mk
++++ b/config/lineage_sdk_common.mk
+@@ -5,7 +5,6 @@ PRODUCT_COPY_FILES += \
+     vendor/lineage/config/permissions/org.lineageos.hardware.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.hardware.xml \
+     vendor/lineage/config/permissions/org.lineageos.health.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.health.xml \
+     vendor/lineage/config/permissions/org.lineageos.livedisplay.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.livedisplay.xml \
+-    vendor/lineage/config/permissions/org.lineageos.profiles.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.profiles.xml \
+     vendor/lineage/config/permissions/org.lineageos.settings.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.settings.xml \
+     vendor/lineage/config/permissions/org.lineageos.trust.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.trust.xml
+ 
+diff --git a/config/oxygenrr_audio.mk b/config/oxygenrr_audio.mk
+new file mode 100644
+index 00000000..5801cb82
+--- /dev/null
++++ b/config/oxygenrr_audio.mk
+@@ -0,0 +1,59 @@
++#
++# OxygenRR ses listesi
++#
++# Zil, bildirim ve alarm: her türden yalnız 3 sade ses (varsayılanlar dahil:
++# ro.config.ringtone=Orion, ro.config.notification_sound=Argon, ro.config.alarm_alert=Hassium).
++# Arayüz sesleri AudioPackage14 ile aynen kalır.
++#
++
++LOCAL_PATH := frameworks/base/data/sounds
++
++# Zil sesleri
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/ringtones/ogg/Orion.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Orion.ogg \
++    $(LOCAL_PATH)/ringtones/material/ogg/Titania.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Titania.ogg \
++    $(LOCAL_PATH)/ringtones/material/ogg/Pyxis.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/Pyxis.ogg
++
++# Bildirim sesleri
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/notifications/ogg/Argon.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Argon.ogg \
++    $(LOCAL_PATH)/notifications/ogg/Antimony.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Antimony.ogg \
++    $(LOCAL_PATH)/notifications/material/ogg/Tethys.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/Tethys.ogg
++
++# Alarm sesleri
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/alarms/ogg/Hassium.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Hassium.ogg \
++    $(LOCAL_PATH)/alarms/material/ogg/Oxygen.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Oxygen.ogg \
++    $(LOCAL_PATH)/alarms/material/ogg/Helium.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/Helium.ogg
++
++# OxygenRR seti (31 Ara 2026, geçici; CC0 örneklerden, ayrıntı: prebuilt/.../oxygenrr/README.md)
++OXYGENRR_SES_PATH := vendor/lineage/prebuilt/common/media/audio/oxygenrr
++PRODUCT_COPY_FILES += \
++    $(OXYGENRR_SES_PATH)/OxygenRR_ringtone.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ringtones/OxygenRR.ogg \
++    $(OXYGENRR_SES_PATH)/OxygenRR_notification.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/OxygenRR.ogg \
++    $(OXYGENRR_SES_PATH)/OxygenRR_message.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/notifications/OxygenRR_Mesaj.ogg \
++    $(OXYGENRR_SES_PATH)/OxygenRR_alarm.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/alarms/OxygenRR.ogg
++
++# OxygenRR arayüz sesleri: AOSP'deki aynı adlı dosyaların yerine geçer
++PRODUCT_COPY_FILES += \
++    $(OXYGENRR_SES_PATH)/OxygenRR_lock.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/Lock.ogg \
++    $(OXYGENRR_SES_PATH)/OxygenRR_unlock.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/Unlock.ogg \
++    $(OXYGENRR_SES_PATH)/OxygenRR_charging.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/ChargingStarted.ogg \
++    $(OXYGENRR_SES_PATH)/OxygenRR_charging.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/WirelessChargingStarted.ogg \
++    $(OXYGENRR_SES_PATH)/OxygenRR_low_battery.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/LowBattery.ogg
++# Ekran görüntüsü sesi şimdilik bağlı değil: SystemUI kamera deklanşörüyle aynı camera_click.ogg'u çalıyor.
++
++# Arayüz sesleri (AudioPackage14 ile aynı)
++EFFECT_FILES := KeypressReturn KeypressInvalid KeypressDelete KeypressSpacebar KeypressStandard \
++	camera_focus Dock Undock Trusted InCallNotification \
++	NFCFailure NFCInitiated NFCSuccess NFCTransferComplete NFCTransferInitiated
++MATERIAL_EFFECT_FILES := camera_click VideoRecord VideoStop
++
++PRODUCT_COPY_FILES += $(foreach fn,$(EFFECT_FILES),\
++	$(LOCAL_PATH)/effects/ogg/$(fn).ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/$(fn).ogg)
++PRODUCT_COPY_FILES += $(foreach fn,$(MATERIAL_EFFECT_FILES),\
++	$(LOCAL_PATH)/effects/material/ogg/$(fn).ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/$(fn).ogg)
++
++# Dokunma sesi: aosp_audio.mk'deki gibi 48 kHz sürümü
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/effects/ogg/Effect_Tick_48k.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/Effect_Tick.ogg
+diff --git a/prebuilt/common/media/audio/oxygenrr/README.md b/prebuilt/common/media/audio/oxygenrr/README.md
+new file mode 100644
+index 00000000..5ec1aaa1
+--- /dev/null
++++ b/prebuilt/common/media/audio/oxygenrr/README.md
+@@ -0,0 +1,21 @@
++# OxygenRR ses seti (geçici, 31 Ara 2026)
++
++İmza motifi: B4 - F#5 - G5 - E5 (Mi minör, 100 BPM). Bütün sesler bu motiften türer.
++
++## Kaynak ve lisans
++Sesler gerçek kayıtlı tek notalardan karıştırıldı. Kullanılan örneklerin hepsi CC0 1.0 (kamu malı):
++- Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE): https://github.com/sgossner/VSCO-2-CE (LICENSE: CC0-1.0)
++  arp, çello pizzicato, flüt
++- Versilian Community Sample Library (VCSL): https://github.com/sgossner/VCSL (LICENSE: CC0-1.0)
++  kuyruklu piyano (Kawai), yaylı vibrafon, davul/shaker/trampet vuruşları
++Yapay zekâ ile ses üretim servisi (ElevenLabs vb.) çıktısı yoktur.
++
++## Dosyalar
++- OxygenRR_ringtone.ogg: zil (döngü)
++- OxygenRR_notification.ogg: bildirim
++- OxygenRR_message.ogg: mesaj
++- OxygenRR_alarm.ogg: alarm (döngü)
++- OxygenRR_charging.ogg: şarj başladı (kablolu ve kablosuz)
++- OxygenRR_low_battery.ogg: düşük pil
++- OxygenRR_unlock.ogg, OxygenRR_lock.ogg: kilit açma ve kilitleme
++- OxygenRR_screenshot.ogg: ekran görüntüsü (henüz bağlı değil; SystemUI kamera deklanşörüyle aynı sesi kullanıyor)

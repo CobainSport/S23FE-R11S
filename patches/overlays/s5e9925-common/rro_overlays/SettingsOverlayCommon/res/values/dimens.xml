@@ -5,13 +5,13 @@
 -->
 <resources>
     <!-- OxygenRR sharp architectural corners across Settings cards and search bar -->
-    <dimen name="search_bar_corner_radius">10dp</dimen>
-    <dimen name="settingslib_preference_corner_radius">8dp</dimen>
-    <dimen name="settingslib_expressive_radius_medium">8dp</dimen>
-    <dimen name="settingslib_expressive_radius_large1">8dp</dimen>
-    <dimen name="settingslib_expressive_radius_large2">8dp</dimen>
-    <dimen name="settingslib_expressive_radius_large3">10dp</dimen>
-    <dimen name="settingslib_expressive_radius_extralarge1">10dp</dimen>
-    <dimen name="settingslib_expressive_radius_extralarge2">10dp</dimen>
-    <dimen name="settingslib_expressive_radius_extralarge3">10dp</dimen>
+    <dimen name="search_bar_corner_radius">28dp</dimen>
+    <dimen name="settingslib_preference_corner_radius">20dp</dimen>
+    <dimen name="settingslib_expressive_radius_medium">12dp</dimen>
+    <dimen name="settingslib_expressive_radius_large1">20dp</dimen>
+    <dimen name="settingslib_expressive_radius_large2">20dp</dimen>
+    <dimen name="settingslib_expressive_radius_large3">20dp</dimen>
+    <dimen name="settingslib_expressive_radius_extralarge1">28dp</dimen>
+    <dimen name="settingslib_expressive_radius_extralarge2">28dp</dimen>
+    <dimen name="settingslib_expressive_radius_extralarge3">28dp</dimen>
 </resources>

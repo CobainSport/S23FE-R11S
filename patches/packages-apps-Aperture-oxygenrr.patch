@@ -1,5 +1,23 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 639a85e..e63cfbf 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -148,6 +148,13 @@
+             </intent-filter>
+         </activity>
+ 
++        <activity
++            android:name=".scan.DocumentScanActivity"
++            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboardHidden"
++            android:exported="false"
++            android:screenOrientation="nosensor"
++            android:theme="@style/Theme.Aperture.Camera" />
++
+         <activity
+             android:name=".SettingsActivity"
+             android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboardHidden"
 diff --git a/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt b/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt
-index d64c48a..1f8d2d8 100644
+index d64c48a..1b62b6e 100644
 --- a/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt
 +++ b/app/src/main/java/org/lineageos/aperture/ApertureApplication.kt
 @@ -9,6 +9,7 @@ import android.annotation.SuppressLint
@@ -16,7 +34,7 @@ index d64c48a..1f8d2d8 100644
  
 -        // Observe dynamic colors changes
 -        DynamicColors.applyToActivitiesIfAvailable(this)
-+        // Observe dynamic colors changes (camera UI keeps fixed OxygenRR #000000 x #EB0028 palette)
++        // Observe dynamic colors changes (camera UI keeps fixed OxygenRR #000000 x #FF0030 palette)
 +        DynamicColors.applyToActivitiesIfAvailable(
 +            this,
 +            DynamicColorsOptions.Builder()
@@ -26,11 +44,1761 @@ index d64c48a..1f8d2d8 100644
  
          // Set backward compatible camera ids
          CameraCompatibilityFilter.setBackwardCompatibleCameraIds(
+diff --git a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+index 5d3c6fa..d91c8fc 100644
+--- a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
++++ b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+@@ -10,6 +10,7 @@ import android.app.KeyguardManager
+ import android.content.ClipData
+ import android.content.Intent
+ import android.content.pm.ActivityInfo
++import android.graphics.Bitmap
+ import android.graphics.BitmapFactory
+ import android.graphics.Color
+ import android.graphics.Rect
+@@ -37,11 +38,14 @@ import android.widget.Toast
+ import androidx.activity.enableEdgeToEdge
+ import androidx.activity.viewModels
+ import androidx.appcompat.app.AppCompatActivity
++import android.hardware.camera2.CaptureRequest
+ import androidx.camera.camera2.interop.CaptureRequestOptions
+ import androidx.camera.camera2.interop.ExperimentalCamera2Interop
+ import androidx.camera.core.AspectRatio
+ import androidx.camera.core.ExperimentalZeroShutterLag
+ import androidx.camera.core.ImageCapture
++import androidx.camera.core.ImageCaptureException
++import androidx.camera.core.ImageProxy
+ import androidx.camera.core.MirrorMode
+ import androidx.camera.core.resolutionselector.AspectRatioStrategy
+ import androidx.camera.core.resolutionselector.ResolutionSelector
+@@ -51,7 +55,6 @@ import androidx.camera.video.QualitySelector
+ import androidx.camera.video.VideoRecordEvent
+ import androidx.camera.view.CameraController
+ import androidx.camera.view.PreviewView
+-import androidx.camera.view.ScreenFlashView
+ import androidx.camera.viewfinder.core.ZoomGestureDetector
+ import androidx.cardview.widget.CardView
+ import androidx.constraintlayout.widget.ConstraintLayout
+@@ -102,6 +105,9 @@ import org.lineageos.aperture.ext.transform
+ import org.lineageos.aperture.ext.updateBarsVisibility
+ import org.lineageos.aperture.models.AssistantIntent
+ import org.lineageos.aperture.models.CameraConfiguration
++import org.lineageos.aperture.scan.DocumentScan
++import org.lineageos.aperture.scan.DocumentScanActivity
++import org.lineageos.aperture.ui.views.OxygenManualPanel
+ import org.lineageos.aperture.models.CameraFacing
+ import org.lineageos.aperture.models.CameraMode
+ import org.lineageos.aperture.models.CameraState
+@@ -110,6 +116,7 @@ import org.lineageos.aperture.models.FlashMode
+ import org.lineageos.aperture.models.GestureAction
+ import org.lineageos.aperture.models.GridMode
+ import org.lineageos.aperture.models.HardwareKey
++import org.lineageos.aperture.models.ManualSettings
+ import org.lineageos.aperture.models.MediaType
+ import org.lineageos.aperture.models.Permission
+ import org.lineageos.aperture.models.PermissionState
+@@ -130,6 +137,7 @@ import org.lineageos.aperture.ui.views.HorizontalSlider
+ import org.lineageos.aperture.ui.views.IslandView
+ import org.lineageos.aperture.ui.views.LensSelectorLayout
+ import org.lineageos.aperture.ui.views.LevelerView
++import org.lineageos.aperture.ui.views.OxygenScreenFlashView
+ import org.lineageos.aperture.ui.views.PreviewBlurView
+ import org.lineageos.aperture.ui.views.VerticalSlider
+ import org.lineageos.aperture.utils.ExifUtils
+@@ -168,10 +176,12 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+     private val lensSelectorLayout by lazy { findViewById<LensSelectorLayout>(R.id.lensSelectorLayout) }
+     private val levelerView by lazy { findViewById<LevelerView>(R.id.levelerView) }
+     private val mainLayout by lazy { findViewById<ConstraintLayout>(R.id.mainLayout) }
++    private val manualButton by lazy { findViewById<Button>(R.id.manualButton) }
++    private val manualPanel by lazy { findViewById<OxygenManualPanel>(R.id.manualPanel) }
+     private val micButton by lazy { findViewById<Button>(R.id.micButton) }
+     private val previewBlurView by lazy { findViewById<PreviewBlurView>(R.id.previewBlurView) }
+     private val proButton by lazy { findViewById<ImageButton>(R.id.proButton) }
+-    private val screenFlashView by lazy { findViewById<ScreenFlashView>(R.id.screenFlashView) }
++    private val screenFlashView by lazy { findViewById<OxygenScreenFlashView>(R.id.screenFlashView) }
+     private val secondaryBottomBarLayout by lazy { findViewById<ConstraintLayout>(R.id.secondaryBottomBarLayout) }
+     private val secondaryTopBarLayout by lazy { findViewById<HorizontalScrollView>(R.id.secondaryTopBarLayout) }
+     private val settingsButton by lazy { findViewById<Button>(R.id.settingsButton) }
+@@ -188,6 +198,8 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+     // System services
+     private val keyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
+ 
++    private var boundConfiguration: CameraConfiguration? = null
++
+     /**
+      * The currently shown URI.
+      */
+@@ -435,6 +447,17 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+         videoFrameRateButton.setOnClickListener { viewModel.cycleVideoFrameRate() }
+         videoDynamicRangeButton.setOnClickListener { viewModel.cycleVideoDynamicRange() }
+         effectButton.setOnClickListener { viewModel.cycleExtensionMode() }
++        manualButton.setOnClickListener {
++            secondaryTopBarLayout.slideDown()
++            manualPanel.isVisible = !manualPanel.isVisible
++            if (manualPanel.isVisible) {
++                // Extensions run their own pipeline and ignore manual sensor values
++                viewModel.disablePhotoEffect()
++                bindManualPanel()
++            }
++        }
++        manualPanel.onSettingsChanged = { viewModel.manualSettings.value = it }
++        manualPanel.onExposureLevelChanged = { viewModel.setExposureCompensationLevel(it) }
+         gridButton.setOnClickListener { viewModel.cycleGridMode() }
+         timerButton.setOnClickListener { viewModel.toggleTimerMode() }
+         micButton.setOnClickListener { viewModel.toggleVideoMicrophoneEnabled() }
+@@ -442,6 +465,7 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+ 
+         // Set secondary bottom bar button callbacks
+         proButton.setOnClickListener {
++            manualPanel.isVisible = false
+             secondaryTopBarLayout.slide()
+         }
+         googleLensButton.setOnClickListener {
+@@ -518,7 +542,9 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+         shutterButton.setOnClickListener {
+             // Shutter animation
+             when (viewModel.cameraMode.value) {
+-                CameraMode.PHOTO -> startShutterAnimation(ShutterAnimation.PhotoCapture)
++                CameraMode.PHOTO, CameraMode.QR -> startShutterAnimation(
++                    ShutterAnimation.PhotoCapture
++                )
+                 CameraMode.VIDEO -> {
+                     if (countDownView.cancelCountDown()) {
+                         viewModel.cameraState.value = CameraState.IDLE
+@@ -537,6 +563,7 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                 when (viewModel.cameraMode.value) {
+                     CameraMode.PHOTO -> viewModel.takePhoto()
+                     CameraMode.VIDEO -> viewModel.captureVideo()
++                    CameraMode.QR -> captureDocumentPage()
+                     else -> {}
+                 }
+             }
+@@ -633,8 +660,8 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+     }
+ 
+     override fun onDestroy() {
+-        // Detach CameraController from ScreenFlashView
+-        screenFlashView.setController(null)
++        // Detach CameraController from the screen flash
++        screenFlashView.detach()
+ 
+         // Detach CameraController from PreviewView
+         viewFinder.controller = null
+@@ -708,7 +735,24 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+ 
+         launch {
+             viewModel.cameraConfiguration.collectLatest { cameraConfiguration ->
++                // Rebinding drops a capture that never finished, so its state must not outlive it
++                viewModel.cameraState.compareAndSet(CameraState.TAKING_PHOTO, CameraState.IDLE)
++                if (cameraConfiguration.camera != boundConfiguration?.camera) {
++                    viewModel.manualSettings.value = ManualSettings()
++                }
+                 bindCameraUseCases(cameraConfiguration)
++                if (manualPanel.isVisible) {
++                    bindManualPanel()
++                }
++            }
++        }
++
++        launch {
++            viewModel.manualSettings.collectLatest { manualSettings ->
++                applyCaptureRequestOptions()
++                manualSettings.torchLevel?.let {
++                    viewModel.cameraController.cameraControl?.setTorchStrengthLevel(it)
++                }
+             }
+         }
+ 
+@@ -723,13 +767,17 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                 videoFrameRateButton.isVisible = cameraMode == CameraMode.VIDEO
+                 videoDynamicRangeButton.isVisible = cameraMode == CameraMode.VIDEO
+                 micButton.isVisible = cameraMode == CameraMode.VIDEO
++                manualButton.isVisible = cameraMode == CameraMode.PHOTO
++                if (cameraMode != CameraMode.PHOTO) {
++                    manualPanel.isVisible = false
++                    viewModel.manualSettings.value = ManualSettings()
++                }
+ 
+                 // Update secondary bottom bar buttons
+                 proButton.isVisible = cameraMode != CameraMode.QR
+                 googleLensButton.isVisible = cameraMode == CameraMode.QR && isGoogleLensAvailable
+ 
+                 // Update primary bar buttons
+-                shutterButton.isInvisible = cameraMode == CameraMode.QR
+ 
+                 // Update camera mode selector
+                 cameraModeSelectorLayout.setCurrentCameraMode(cameraMode)
+@@ -745,16 +793,18 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                     }
+ 
+                     CameraMode.VIDEO -> when (newCameraMode) {
+-                        CameraMode.PHOTO -> startShutterAnimation(ShutterAnimation.VideoToPhoto)
++                        CameraMode.PHOTO, CameraMode.QR -> startShutterAnimation(
++                            ShutterAnimation.VideoToPhoto
++                        )
+                         else -> startShutterAnimation(ShutterAnimation.InitVideo)
+                     }
+ 
+                     CameraMode.QR, null -> when (newCameraMode) {
+-                        CameraMode.PHOTO -> startShutterAnimation(ShutterAnimation.InitPhoto)
++                        CameraMode.PHOTO, CameraMode.QR -> startShutterAnimation(
++                            ShutterAnimation.InitPhoto
++                        )
+ 
+                         CameraMode.VIDEO -> startShutterAnimation(ShutterAnimation.InitVideo)
+-
+-                        CameraMode.QR -> {}
+                     }
+                 }
+             }
+@@ -1405,9 +1455,8 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                 // Attach CameraController to PreviewView
+                 viewFinder.controller = viewModel.cameraController
+ 
+-                // Attach CameraController to ScreenFlashView
+-                screenFlashView.setController(viewModel.cameraController)
+-                screenFlashView.setScreenFlashWindow(window)
++                // Attach CameraController to the screen flash
++                screenFlashView.attach(viewModel.cameraController, window)
+ 
+                 val videoRecordingAvailable = viewModel.isVideoRecordingAvailable()
+                 if (viewModel.initialCameraMode == CameraMode.VIDEO && !videoRecordingAvailable) {
+@@ -1472,6 +1521,8 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+      * Rebind cameraProvider use cases
+      */
+     private fun bindCameraUseCases(cameraConfiguration: CameraConfiguration) {
++        boundConfiguration = cameraConfiguration
++
+         require(viewModel.cameraState.value == CameraState.IDLE) {
+             "Trying to rebind camera while camera is not in IDLE state"
+         }
+@@ -1524,7 +1575,16 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                     } not supported by camera ${cameraConfiguration.camera.cameraId})"
+                 }
+ 
+-                viewModel.cameraController.imageCaptureMode = cameraConfiguration.photoCaptureMode
++                // In quality mode CameraX repeats exposure metering before every shot, even without
++                // flash. With an extension the quality comes from merging frames, so skip that wait.
++                viewModel.cameraController.imageCaptureMode = if (
++                    cameraConfiguration.extensionMode != ExtensionMode.NONE &&
++                    cameraConfiguration.photoCaptureMode == ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY
++                ) {
++                    ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
++                } else {
++                    cameraConfiguration.photoCaptureMode
++                }
+ 
+                 viewModel.cameraController.imageOutputFormat = when (
+                     cameraConfiguration.photoOutputFormat
+@@ -1606,7 +1666,18 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+                     viewModel.cameraExecutor, viewModel.qrImageAnalyzer
+                 )
+ 
+-                CameraController.IMAGE_ANALYSIS
++                // The shutter here scans a document page; codes are still read on their own
++                viewModel.cameraController.imageCaptureMode =
++                    ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
++                viewModel.cameraController.imageOutputFormat = ImageCapture.OUTPUT_FORMAT_JPEG
++                viewModel.cameraController.imageCaptureResolutionSelector =
++                    ResolutionSelector.Builder()
++                        .setAspectRatioStrategy(
++                            AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY
++                        )
++                        .build()
++
++                CameraController.IMAGE_ANALYSIS or CameraController.IMAGE_CAPTURE
+             }
+         }
+ 
+@@ -1634,41 +1705,12 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+         lifecycleScope.launch {
+             viewModel.cameraController.initializationFuture.await()
+ 
+-            val camera2CameraControl = viewModel.cameraController.camera2CameraControl ?: run {
++            if (viewModel.cameraController.camera2CameraControl == null) {
+                 Log.wtf(LOG_TAG, "Camera2CameraControl not available even with camera ready?")
+                 return@launch
+             }
+ 
+-            val camera2Options = cameraConfiguration.camera2Options
+-
+-            // Set Camera2 CaptureRequest options
+-            camera2CameraControl.setCaptureRequestOptions(CaptureRequestOptions.Builder()
+-                .setFrameRate(
+-                    when (cameraConfiguration) {
+-                        is CameraConfiguration.Video -> cameraConfiguration.videoFrameRate
+-                        else -> null
+-                    }
+-                )
+-                .setVideoStabilizationMode(
+-                    when (cameraConfiguration) {
+-                        is CameraConfiguration.Video -> when (
+-                            cameraConfiguration.enableVideoStabilization
+-                        ) {
+-                            true -> VideoStabilizationMode.getMode(cameraConfiguration.camera)
+-                            false -> null
+-                        }
+-
+-                        else -> null
+-                    } ?: VideoStabilizationMode.OFF
+-                )
+-                .setEdgeMode(camera2Options.edgeMode)
+-                .setNoiseReductionMode(camera2Options.noiseReductionMode)
+-                .setShadingMode(camera2Options.shadingMode)
+-                .setColorCorrectionAberrationMode(camera2Options.colorCorrectionAberrationMode)
+-                .setDistortionCorrectionMode(camera2Options.distortionCorrectionMode)
+-                .setHotPixelMode(camera2Options.hotPixelMode)
+-                .build()
+-            )
++            applyCaptureRequestOptions()
+         }
+ 
+         // Restore settings that can be set on the fly
+@@ -1678,6 +1720,118 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+         viewModel.setExposureCompensationLevel(0.5f)
+     }
+ 
++    /** Captures a page for the document scanner and hands it over for cropping. */
++    private fun captureDocumentPage() {
++        viewModel.cameraState.value = CameraState.TAKING_PHOTO
++        viewModel.cameraController.takePicture(
++            viewModel.cameraExecutor,
++            object : ImageCapture.OnImageCapturedCallback() {
++                override fun onCaptureSuccess(image: ImageProxy) {
++                    try {
++                        val rotation = image.imageInfo.rotationDegrees
++                        var bitmap = image.toBitmap()
++                        if (rotation != 0) {
++                            val rotated = Bitmap.createBitmap(
++                                bitmap, 0, 0, bitmap.width, bitmap.height,
++                                android.graphics.Matrix().apply {
++                                    postRotate(rotation.toFloat())
++                                },
++                                true
++                            )
++                            bitmap.recycle()
++                            bitmap = rotated
++                        }
++                        DocumentScan.rawPage(this@CameraActivity).outputStream().use {
++                            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)
++                        }
++                        bitmap.recycle()
++                    } finally {
++                        image.close()
++                    }
++                    runOnUiThread {
++                        viewModel.cameraState.value = CameraState.IDLE
++                        startActivity(Intent(this@CameraActivity, DocumentScanActivity::class.java))
++                    }
++                }
++
++                override fun onError(exception: ImageCaptureException) {
++                    Log.e(LOG_TAG, "Document page capture failed", exception)
++                    runOnUiThread { viewModel.cameraState.value = CameraState.IDLE }
++                }
++            }
++        )
++    }
++
++    private fun applyCaptureRequestOptions() {
++        val cameraConfiguration = boundConfiguration ?: return
++        val camera2CameraControl = viewModel.cameraController.camera2CameraControl ?: return
++        val camera2Options = cameraConfiguration.camera2Options
++
++        // Set Camera2 CaptureRequest options
++        val builder = CaptureRequestOptions.Builder()
++            .setFrameRate(
++                when (cameraConfiguration) {
++                    is CameraConfiguration.Video -> cameraConfiguration.videoFrameRate
++                    else -> null
++                }
++            )
++            .setVideoStabilizationMode(
++                when (cameraConfiguration) {
++                    is CameraConfiguration.Video -> when (
++                        cameraConfiguration.enableVideoStabilization
++                    ) {
++                        true -> VideoStabilizationMode.getMode(cameraConfiguration.camera)
++                        false -> null
++                    }
++
++                    else -> null
++                } ?: VideoStabilizationMode.OFF
++            )
++            .setEdgeMode(camera2Options.edgeMode)
++            .setNoiseReductionMode(camera2Options.noiseReductionMode)
++            .setShadingMode(camera2Options.shadingMode)
++            .setColorCorrectionAberrationMode(camera2Options.colorCorrectionAberrationMode)
++            .setDistortionCorrectionMode(camera2Options.distortionCorrectionMode)
++            .setHotPixelMode(camera2Options.hotPixelMode)
++
++        val manual = viewModel.manualSettings.value
++        if (manual.iso != null && manual.exposureTimeNs != null) {
++            builder.setCaptureRequestOption(
++                CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF
++            )
++            builder.setCaptureRequestOption(CaptureRequest.SENSOR_SENSITIVITY, manual.iso)
++            builder.setCaptureRequestOption(
++                CaptureRequest.SENSOR_EXPOSURE_TIME, manual.exposureTimeNs
++            )
++            builder.setCaptureRequestOption(
++                CaptureRequest.SENSOR_FRAME_DURATION,
++                maxOf(manual.exposureTimeNs, MIN_FRAME_DURATION_NS)
++            )
++        }
++        manual.focusDiopters?.let {
++            builder.setCaptureRequestOption(
++                CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF
++            )
++            builder.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, it)
++        }
++        if (manual.awbMode != CaptureRequest.CONTROL_AWB_MODE_AUTO) {
++            builder.setCaptureRequestOption(CaptureRequest.CONTROL_AWB_MODE, manual.awbMode)
++        }
++
++        camera2CameraControl.setCaptureRequestOptions(builder.build())
++    }
++
++    private fun bindManualPanel() {
++        val camera = boundConfiguration?.camera ?: return
++        manualPanel.bind(
++            camera.manualCaps,
++            camera.exposureCompensationRange.let { it.start..it.endInclusive },
++            camera.exposureCompensationStep,
++            viewModel.manualSettings.value,
++            0.5f,
++        )
++    }
++
+     private fun updateGalleryButton(uri: Uri?, fromCapture: Boolean) {
+         runOnUiThread {
+             val keyguardLocked = keyguardManager.isKeyguardLocked
+@@ -2043,9 +2197,7 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+ 
+         when (gestureAction) {
+             GestureAction.SHUTTER -> {
+-                if (viewModel.cameraMode.value != CameraMode.QR
+-                    && viewModel.isShutterButtonEnabled.value
+-                ) {
++                if (viewModel.isShutterButtonEnabled.value) {
+                     shutterButton.performClick()
+                 }
+                 true
+@@ -2098,6 +2250,9 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+         // https://developer.android.com/guide/components/activities/parcelables-and-bundles#sdbp
+         private const val SINGLE_CAPTURE_INLINE_MAX_SIDE_LEN_PIXELS = 256
+ 
++        // 1/30 s keeps the preview moving when a shorter shutter is chosen
++        private const val MIN_FRAME_DURATION_NS = 33_333_333L
++
+         private val EXPOSURE_LEVEL_FORMATTER = DecimalFormat("+#;-#")
+     }
+ }
+diff --git a/app/src/main/java/org/lineageos/aperture/models/Camera.kt b/app/src/main/java/org/lineageos/aperture/models/Camera.kt
+index 0847e6f..8887e42 100644
+--- a/app/src/main/java/org/lineageos/aperture/models/Camera.kt
++++ b/app/src/main/java/org/lineageos/aperture/models/Camera.kt
+@@ -69,9 +69,34 @@ class Camera private constructor(
+ 
+     val exposureCompensationRange =
+         cameraInfo.exposureState.exposureCompensationRange.toClosedRange<Int>()
++    val exposureCompensationStep =
++        cameraInfo.exposureState.exposureCompensationStep.toFloat()
+ 
+     val intrinsicZoomRatio = cameraInfo.intrinsicZoomRatio
+ 
++    private val manualSensor = camera2CameraInfo.getCameraCharacteristic(
++        CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES
++    )?.contains(CameraMetadata.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR) == true
++
++    val manualCaps = ManualCaps(
++        isoRange = camera2CameraInfo.getCameraCharacteristic(
++            CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE
++        )?.takeIf { manualSensor }?.let { it.lower..it.upper },
++        exposureTimeRange = camera2CameraInfo.getCameraCharacteristic(
++            CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE
++        )?.takeIf { manualSensor }?.let { it.lower..it.upper },
++        minFocusDiopters = camera2CameraInfo.getCameraCharacteristic(
++            CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE
++        ) ?: 0f,
++        awbModes = camera2CameraInfo.getCameraCharacteristic(
++            CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES
++        )?.toSet() ?: setOf(),
++        torchMaxLevel = when (cameraInfo.isTorchStrengthSupported) {
++            true -> cameraInfo.maxTorchStrengthLevel
++            false -> 0
++        },
++    )
++
+     private val imageCaptureCapabilities = ImageCapture.getImageCaptureCapabilities(cameraInfo)
+ 
+     val supportedPhotoOutputFormats = imageCaptureCapabilities.supportedOutputFormats.map {
+diff --git a/app/src/main/java/org/lineageos/aperture/models/ManualSettings.kt b/app/src/main/java/org/lineageos/aperture/models/ManualSettings.kt
+new file mode 100644
+index 0000000..f81cf25
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/aperture/models/ManualSettings.kt
+@@ -0,0 +1,31 @@
++/*
++ * SPDX-FileCopyrightText: OxygenRR
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.aperture.models
++
++import android.hardware.camera2.CaptureRequest
++
++/**
++ * Manual photo settings, null = the camera decides.
++ * ISO and shutter speed always go together: with AE off the sensor needs both.
++ */
++data class ManualSettings(
++    val iso: Int? = null,
++    val exposureTimeNs: Long? = null,
++    val focusDiopters: Float? = null,
++    val awbMode: Int = CaptureRequest.CONTROL_AWB_MODE_AUTO,
++    val torchLevel: Int? = null,
++)
++
++/**
++ * What one camera reports it can do manually.
++ */
++data class ManualCaps(
++    val isoRange: IntRange?,
++    val exposureTimeRange: LongRange?,
++    val minFocusDiopters: Float,
++    val awbModes: Set<Int>,
++    val torchMaxLevel: Int,
++)
+diff --git a/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt b/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
+index 0d249b8..a1dc812 100644
+--- a/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
++++ b/app/src/main/java/org/lineageos/aperture/repositories/PreferencesRepository.kt
+@@ -210,7 +210,7 @@ class PreferencesRepository(
+      */
+     val photoEffect = enumPreference(
+         key = "photo_effect",
+-        defaultValue = ExtensionMode.NONE,
++        defaultValue = ExtensionMode.AUTO,
+         enumToPreferenceValue = mapOf(
+             ExtensionMode.NONE to "none",
+             ExtensionMode.BOKEH to "bokeh",
+diff --git a/app/src/main/java/org/lineageos/aperture/scan/DocumentCropView.kt b/app/src/main/java/org/lineageos/aperture/scan/DocumentCropView.kt
+new file mode 100644
+index 0000000..9bc5c65
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/aperture/scan/DocumentCropView.kt
+@@ -0,0 +1,135 @@
++/*
++ * SPDX-FileCopyrightText: OxygenRR
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.aperture.scan
++
++import android.content.Context
++import android.graphics.Bitmap
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Matrix
++import android.graphics.Paint
++import android.graphics.Path
++import android.graphics.PointF
++import android.util.AttributeSet
++import android.view.MotionEvent
++import android.view.View
++import kotlin.math.hypot
++
++/** Shows a captured page with four corner handles the user can drag. */
++class DocumentCropView @JvmOverloads constructor(
++    context: Context, attrs: AttributeSet? = null
++) : View(context, attrs) {
++    private var bitmap: Bitmap? = null
++    private var corners = mutableListOf<PointF>()
++    private val toView = Matrix()
++    private val toBitmap = Matrix()
++    private var dragging = -1
++
++    private val density = resources.displayMetrics.density
++    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
++        color = ACCENT
++        style = Paint.Style.STROKE
++        strokeWidth = 2 * density
++    }
++    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ACCENT }
++    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99000000.toInt() }
++    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
++
++    /** Corners in bitmap coordinates: top-left, top-right, bottom-right, bottom-left. */
++    val selectedCorners: List<PointF> get() = corners.map { PointF(it.x, it.y) }
++
++    fun setPage(bitmap: Bitmap, corners: List<PointF>) {
++        this.bitmap = bitmap
++        this.corners = corners.map { PointF(it.x, it.y) }.toMutableList()
++        updateMatrix()
++        invalidate()
++    }
++
++    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
++        updateMatrix()
++    }
++
++    private fun updateMatrix() {
++        val b = bitmap ?: return
++        if (width == 0 || height == 0) return
++        val pad = HANDLE_RADIUS_DP * density
++        val fit = minOf((width - 2 * pad) / b.width, (height - 2 * pad) / b.height)
++        toView.setScale(fit, fit)
++        toView.postTranslate((width - b.width * fit) / 2, (height - b.height * fit) / 2)
++        toView.invert(toBitmap)
++    }
++
++    private fun viewPoints(): List<PointF> = corners.map {
++        val p = floatArrayOf(it.x, it.y)
++        toView.mapPoints(p)
++        PointF(p[0], p[1])
++    }
++
++    override fun onDraw(canvas: Canvas) {
++        val b = bitmap ?: return
++        canvas.drawBitmap(b, toView, bitmapPaint)
++        val pts = viewPoints()
++        val path = Path().apply {
++            moveTo(pts[0].x, pts[0].y)
++            pts.drop(1).forEach { lineTo(it.x, it.y) }
++            close()
++        }
++        canvas.save()
++        canvas.clipOutPath(path)
++        val frame = floatArrayOf(0f, 0f, b.width.toFloat(), b.height.toFloat())
++        toView.mapPoints(frame)
++        canvas.drawRect(frame[0], frame[1], frame[2], frame[3], shadePaint)
++        canvas.restore()
++        canvas.drawPath(path, linePaint)
++        pts.forEach { canvas.drawCircle(it.x, it.y, HANDLE_RADIUS_DP / 2 * density, handlePaint) }
++    }
++
++    override fun onTouchEvent(event: MotionEvent): Boolean {
++        val b = bitmap ?: return false
++        when (event.actionMasked) {
++            MotionEvent.ACTION_DOWN -> {
++                val pts = viewPoints()
++                val nearest = pts.indices.minByOrNull { hypot(pts[it].x - event.x, pts[it].y - event.y) }
++                dragging = nearest?.takeIf {
++                    hypot(pts[it].x - event.x, pts[it].y - event.y) < TOUCH_RADIUS_DP * density
++                } ?: -1
++                parent?.requestDisallowInterceptTouchEvent(dragging >= 0)
++                return dragging >= 0
++            }
++
++            MotionEvent.ACTION_MOVE -> {
++                if (dragging < 0) return false
++                val p = floatArrayOf(event.x, event.y)
++                toBitmap.mapPoints(p)
++                corners[dragging].set(
++                    p[0].coerceIn(0f, b.width.toFloat()),
++                    p[1].coerceIn(0f, b.height.toFloat())
++                )
++                invalidate()
++                return true
++            }
++
++            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
++                val wasDragging = dragging >= 0
++                dragging = -1
++                if (wasDragging) performClick()
++                return wasDragging
++            }
++        }
++        return false
++    }
++
++    override fun performClick(): Boolean {
++        super.performClick()
++        return true
++    }
++
++    private companion object {
++        val ACCENT = Color.parseColor("#FF0030")
++        const val HANDLE_RADIUS_DP = 24f
++        const val TOUCH_RADIUS_DP = 48f
++    }
++}
+diff --git a/app/src/main/java/org/lineageos/aperture/scan/DocumentScan.kt b/app/src/main/java/org/lineageos/aperture/scan/DocumentScan.kt
+new file mode 100644
+index 0000000..547aa78
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/aperture/scan/DocumentScan.kt
+@@ -0,0 +1,279 @@
++/*
++ * SPDX-FileCopyrightText: OxygenRR
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.aperture.scan
++
++import android.content.ContentValues
++import android.content.Context
++import android.graphics.Bitmap
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Matrix
++import android.graphics.Paint
++import android.graphics.PointF
++import android.graphics.BitmapFactory
++import android.net.Uri
++import android.os.Environment
++import android.provider.MediaStore
++import java.io.File
++import java.io.OutputStream
++import java.text.SimpleDateFormat
++import java.util.Date
++import java.util.Locale
++import kotlin.math.hypot
++import kotlin.math.max
++import kotlin.math.roundToInt
++
++/** Finding, straightening and saving document pages, with the platform's own graphics only. */
++object DocumentScan {
++    /** Pages of the scan in progress; a new scan starts when the last one is saved. */
++    fun sessionDir(context: Context) = File(context.cacheDir, "scan").apply { mkdirs() }
++
++    fun rawPage(context: Context) = File(sessionDir(context), "raw.jpg")
++
++    fun pages(context: Context) = sessionDir(context)
++        .listFiles { f -> f.name.startsWith("page-") }
++        .orEmpty()
++        .sortedBy { it.name }
++
++    fun clearSession(context: Context) {
++        sessionDir(context).listFiles()?.forEach { it.delete() }
++    }
++
++    /**
++     * Guesses the paper's corners (top-left, top-right, bottom-right, bottom-left) in
++     * [bitmap] coordinates: paper is usually the largest bright area, so the image is
++     * thresholded (Otsu), the biggest bright region is kept and its extreme points are taken.
++     * Falls back to a slightly inset frame when nothing paper-like is found.
++     */
++    fun detectCorners(bitmap: Bitmap): List<PointF> {
++        val scale = DETECT_SIDE.toFloat() / max(bitmap.width, bitmap.height)
++        val w = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
++        val h = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
++        val small = Bitmap.createScaledBitmap(bitmap, w, h, true)
++        val px = IntArray(w * h)
++        small.getPixels(px, 0, w, 0, 0, w, h)
++        if (small !== bitmap) small.recycle()
++
++        val gray = IntArray(w * h) {
++            val c = px[it]
++            (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000
++        }
++        val threshold = otsu(gray)
++
++        val seen = BooleanArray(w * h)
++        val queue = IntArray(w * h)
++        var best: IntArray? = null
++        var bestSize = 0
++        for (start in gray.indices) {
++            if (seen[start] || gray[start] <= threshold) continue
++            var head = 0
++            var tail = 0
++            queue[tail++] = start
++            seen[start] = true
++            while (head < tail) {
++                val i = queue[head++]
++                val x = i % w
++                val y = i / w
++                for (n in intArrayOf(
++                    if (x > 0) i - 1 else -1,
++                    if (x < w - 1) i + 1 else -1,
++                    if (y > 0) i - w else -1,
++                    if (y < h - 1) i + w else -1,
++                )) {
++                    if (n >= 0 && !seen[n] && gray[n] > threshold) {
++                        seen[n] = true
++                        queue[tail++] = n
++                    }
++                }
++            }
++            if (tail > bestSize) {
++                bestSize = tail
++                best = queue.copyOf(tail)
++            }
++        }
++
++        val area = w * h
++        if (best == null || bestSize < area * MIN_PAPER_SHARE || bestSize > area * MAX_PAPER_SHARE) {
++            return insetFrame(bitmap.width, bitmap.height)
++        }
++
++        // Corners are where x+y and x-y reach their extremes
++        var tl = best[0]; var br = best[0]; var tr = best[0]; var bl = best[0]
++        fun sum(i: Int) = i % w + i / w
++        fun diff(i: Int) = i % w - i / w
++        for (i in best) {
++            if (sum(i) < sum(tl)) tl = i
++            if (sum(i) > sum(br)) br = i
++            if (diff(i) > diff(tr)) tr = i
++            if (diff(i) < diff(bl)) bl = i
++        }
++        return listOf(tl, tr, br, bl).map { PointF((it % w) / scale, (it / w) / scale) }
++    }
++
++    /** Straightens the area inside [corners] into an upright page. */
++    fun warp(bitmap: Bitmap, corners: List<PointF>): Bitmap {
++        val (tl, tr, br, bl) = corners
++        val outW = max(dist(tl, tr), dist(bl, br)).roundToInt().coerceAtLeast(1)
++        val outH = max(dist(tl, bl), dist(tr, br)).roundToInt().coerceAtLeast(1)
++        val src = floatArrayOf(tl.x, tl.y, tr.x, tr.y, br.x, br.y, bl.x, bl.y)
++        val dst = floatArrayOf(0f, 0f, outW.toFloat(), 0f, outW.toFloat(), outH.toFloat(), 0f, outH.toFloat())
++        val matrix = Matrix().apply { setPolyToPoly(src, 0, dst, 0, 4) }
++        val out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
++        Canvas(out).apply {
++            drawColor(Color.WHITE)
++            drawBitmap(bitmap, matrix, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
++        }
++        return out
++    }
++
++    /**
++     * Writes [pages] as one A4 PDF into Documents/Tarama and returns its address. The JPEG
++     * pages are embedded as they are (DCTDecode), so a page stays a few hundred KB;
++     * PdfDocument would store them uncompressed.
++     */
++    fun savePdf(context: Context, pages: List<File>): Uri {
++        val name = "Tarama_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".pdf"
++        val values = ContentValues().apply {
++            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
++            put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
++            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOCUMENTS}/Tarama")
++        }
++        val resolver = context.contentResolver
++        val uri = requireNotNull(
++            resolver.insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values)
++        ) { "MediaStore refused the PDF" }
++        try {
++            resolver.openOutputStream(uri)!!.use { writeJpegPdf(it, pages) }
++        } catch (e: Exception) {
++            resolver.delete(uri, null, null)
++            throw e
++        }
++        return uri
++    }
++
++    private fun writeJpegPdf(stream: OutputStream, pages: List<File>) {
++        val out = CountingStream(stream)
++        val offsets = mutableListOf<Long>()
++        fun obj(body: () -> Unit) {
++            offsets += out.count
++            out.text("${offsets.size} 0 obj\n")
++            body()
++            out.text("\nendobj\n")
++        }
++
++        // Objects: 1 catalog, 2 page tree, then page, contents and image for each page
++        val pageObj = { i: Int -> 3 + i * 3 }
++        out.text("%PDF-1.4\n")
++        obj { out.text("<< /Type /Catalog /Pages 2 0 R >>") }
++        obj {
++            out.text("<< /Type /Pages /Count ${pages.size} /Kids [")
++            out.text(pages.indices.joinToString(" ") { "${pageObj(it)} 0 R" })
++            out.text("] >>")
++        }
++        pages.forEachIndexed { i, file ->
++            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
++            BitmapFactory.decodeFile(file.path, bounds)
++            val w = bounds.outWidth
++            val h = bounds.outHeight
++            val landscape = w > h
++            val pageW = if (landscape) A4_LONG else A4_SHORT
++            val pageH = if (landscape) A4_SHORT else A4_LONG
++            val fit = minOf(pageW.toFloat() / w, pageH.toFloat() / h)
++            val drawW = w * fit
++            val drawH = h * fit
++            val content = String.format(
++                Locale.US, "q %.2f 0 0 %.2f %.2f %.2f cm /Im0 Do Q",
++                drawW, drawH, (pageW - drawW) / 2, (pageH - drawH) / 2
++            )
++            obj {
++                out.text(
++                    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 $pageW $pageH] " +
++                        "/Resources << /XObject << /Im0 ${pageObj(i) + 2} 0 R >> >> " +
++                        "/Contents ${pageObj(i) + 1} 0 R >>"
++                )
++            }
++            obj {
++                out.text("<< /Length ${content.length} >>\nstream\n$content\nendstream")
++            }
++            obj {
++                out.text(
++                    "<< /Type /XObject /Subtype /Image /Width $w /Height $h " +
++                        "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode " +
++                        "/Length ${file.length()} >>\nstream\n"
++                )
++                file.inputStream().use { it.copyTo(out) }
++                out.text("\nendstream")
++            }
++        }
++
++        val xref = out.count
++        out.text("xref\n0 ${offsets.size + 1}\n0000000000 65535 f \n")
++        offsets.forEach { out.text("%010d 00000 n \n".format(it)) }
++        out.text("trailer\n<< /Size ${offsets.size + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
++        out.flush()
++    }
++
++    private class CountingStream(private val target: OutputStream) : OutputStream() {
++        var count = 0L
++            private set
++
++        fun text(value: String) = write(value.toByteArray(Charsets.US_ASCII))
++
++        override fun write(b: Int) {
++            target.write(b)
++            count++
++        }
++
++        override fun write(b: ByteArray, off: Int, len: Int) {
++            target.write(b, off, len)
++            count += len
++        }
++
++        override fun flush() = target.flush()
++    }
++
++    private fun otsu(gray: IntArray): Int {
++        val hist = IntArray(256)
++        gray.forEach { hist[it]++ }
++        val total = gray.size
++        val sumAll = hist.indices.sumOf { it.toLong() * hist[it] }
++        var sumB = 0L
++        var wB = 0
++        var bestT = 127
++        var bestVar = -1.0
++        for (t in 0 until 256) {
++            wB += hist[t]
++            if (wB == 0) continue
++            val wF = total - wB
++            if (wF == 0) break
++            sumB += t.toLong() * hist[t]
++            val mB = sumB.toDouble() / wB
++            val mF = (sumAll - sumB).toDouble() / wF
++            val between = wB.toDouble() * wF * (mB - mF) * (mB - mF)
++            if (between > bestVar) {
++                bestVar = between
++                bestT = t
++            }
++        }
++        return bestT
++    }
++
++    private fun insetFrame(w: Int, h: Int): List<PointF> {
++        val dx = w * 0.08f
++        val dy = h * 0.08f
++        return listOf(PointF(dx, dy), PointF(w - dx, dy), PointF(w - dx, h - dy), PointF(dx, h - dy))
++    }
++
++    private fun dist(a: PointF, b: PointF) = hypot(a.x - b.x, a.y - b.y)
++
++    private const val DETECT_SIDE = 256
++    private const val MIN_PAPER_SHARE = 0.12f
++    private const val MAX_PAPER_SHARE = 0.97f
++
++    // A4 in PDF points (1/72 inch)
++    private const val A4_SHORT = 595
++    private const val A4_LONG = 842
++}
+diff --git a/app/src/main/java/org/lineageos/aperture/scan/DocumentScanActivity.kt b/app/src/main/java/org/lineageos/aperture/scan/DocumentScanActivity.kt
+new file mode 100644
+index 0000000..6455393
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/aperture/scan/DocumentScanActivity.kt
+@@ -0,0 +1,167 @@
++/*
++ * SPDX-FileCopyrightText: OxygenRR
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.aperture.scan
++
++import android.content.ActivityNotFoundException
++import android.content.Intent
++import android.graphics.Bitmap
++import android.graphics.BitmapFactory
++import android.os.Bundle
++import android.util.Log
++import android.widget.Button
++import android.widget.TextView
++import android.widget.Toast
++import androidx.activity.enableEdgeToEdge
++import androidx.appcompat.app.AppCompatActivity
++import androidx.core.view.ViewCompat
++import androidx.core.view.WindowInsetsCompat
++import androidx.core.view.updatePadding
++import androidx.lifecycle.lifecycleScope
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
++import kotlinx.coroutines.withContext
++import org.lineageos.aperture.R
++import java.io.File
++import kotlin.math.max
++
++/** Lets the user fix the corners of a captured page, then adds it to the scan or saves a PDF. */
++class DocumentScanActivity : AppCompatActivity(R.layout.activity_document_scan) {
++    private val cropView by lazy { findViewById<DocumentCropView>(R.id.cropView) }
++    private val pageCount by lazy { findViewById<TextView>(R.id.pageCount) }
++    private val retakeButton by lazy { findViewById<Button>(R.id.retakeButton) }
++    private val addPageButton by lazy { findViewById<Button>(R.id.addPageButton) }
++    private val saveButton by lazy { findViewById<Button>(R.id.saveButton) }
++
++    private var page: Bitmap? = null
++
++    override fun onCreate(savedInstanceState: Bundle?) {
++        enableEdgeToEdge()
++        super.onCreate(savedInstanceState)
++
++        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scanRoot)) { v, insets ->
++            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
++            v.updatePadding(top = bars.top, bottom = bars.bottom)
++            insets
++        }
++
++        setButtonsEnabled(false)
++        pageCount.text = getString(R.string.scan_page_number, DocumentScan.pages(this).size + 1)
++
++        retakeButton.setOnClickListener { discardRawAndFinish() }
++        addPageButton.setOnClickListener {
++            processPage { discardRawAndFinish() }
++        }
++        saveButton.setOnClickListener {
++            processPage { savePdf() }
++        }
++
++        lifecycleScope.launch {
++            val loaded = withContext(Dispatchers.Default) {
++                val raw = DocumentScan.rawPage(this@DocumentScanActivity)
++                if (!raw.exists()) return@withContext null
++                val bitmap = decodeSampled(raw) ?: return@withContext null
++                bitmap to DocumentScan.detectCorners(bitmap)
++            }
++            if (loaded == null) {
++                finish()
++                return@launch
++            }
++            page = loaded.first
++            cropView.setPage(loaded.first, loaded.second)
++            setButtonsEnabled(true)
++        }
++    }
++
++    override fun onDestroy() {
++        page?.recycle()
++        page = null
++        super.onDestroy()
++    }
++
++    private fun setButtonsEnabled(enabled: Boolean) {
++        retakeButton.isEnabled = enabled
++        addPageButton.isEnabled = enabled
++        saveButton.isEnabled = enabled
++    }
++
++    private fun discardRawAndFinish() {
++        DocumentScan.rawPage(this).delete()
++        finish()
++    }
++
++    /** Straightens the current page and stores it as the next page of the scan. */
++    private fun processPage(then: () -> Unit) {
++        val bitmap = page ?: return
++        val corners = cropView.selectedCorners
++        setButtonsEnabled(false)
++        lifecycleScope.launch {
++            withContext(Dispatchers.Default) {
++                val warped = DocumentScan.warp(bitmap, corners)
++                val index = DocumentScan.pages(this@DocumentScanActivity).size + 1
++                val out = File(
++                    DocumentScan.sessionDir(this@DocumentScanActivity),
++                    "page-%03d.jpg".format(index)
++                )
++                out.outputStream().use { warped.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
++                warped.recycle()
++            }
++            then()
++        }
++    }
++
++    private fun savePdf() {
++        lifecycleScope.launch {
++            val pages = DocumentScan.pages(this@DocumentScanActivity)
++            val uri = try {
++                withContext(Dispatchers.IO) {
++                    DocumentScan.savePdf(this@DocumentScanActivity, pages)
++                }
++            } catch (e: Exception) {
++                Log.e(LOG_TAG, "Saving the scan failed", e)
++                Toast.makeText(
++                    this@DocumentScanActivity, R.string.scan_save_failed, Toast.LENGTH_LONG
++                ).show()
++                setButtonsEnabled(true)
++                return@launch
++            }
++
++            DocumentScan.clearSession(this@DocumentScanActivity)
++            Toast.makeText(
++                this@DocumentScanActivity,
++                resources.getQuantityString(R.plurals.scan_saved, pages.size, pages.size),
++                Toast.LENGTH_LONG
++            ).show()
++            try {
++                startActivity(
++                    Intent(Intent.ACTION_VIEW)
++                        .setDataAndType(uri, "application/pdf")
++                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
++                )
++            } catch (_: ActivityNotFoundException) {
++                // No PDF viewer installed; the file is still saved
++            }
++            finish()
++        }
++    }
++
++    private fun decodeSampled(file: File): Bitmap? {
++        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
++        BitmapFactory.decodeFile(file.path, bounds)
++        var sample = 1
++        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
++        return BitmapFactory.decodeFile(
++            file.path, BitmapFactory.Options().apply { inSampleSize = sample }
++        )
++    }
++
++    private companion object {
++        const val LOG_TAG = "DocumentScan"
++        const val JPEG_QUALITY = 90
++
++        // Enough for a sharp A4 page without holding a full sensor image in memory
++        const val MAX_SIDE = 2400
++    }
++}
+diff --git a/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt b/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt
+index c15c0b3..f583b41 100644
+--- a/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt
++++ b/app/src/main/java/org/lineageos/aperture/ui/views/LensSelectorLayout.kt
+@@ -117,7 +117,7 @@ class LensSelectorLayout @JvmOverloads constructor(
+     private fun inflateButton(): Button {
+         val button = layoutInflater.inflate(R.layout.lens_selector_button, this, false) as Button
+         return button.apply {
+-            layoutParams = LayoutParams(32.px, 32.px).apply {
++            layoutParams = LayoutParams(40.px, 40.px).apply {
+                 setMargins(5)
+             }
+         }
+diff --git a/app/src/main/java/org/lineageos/aperture/ui/views/OxygenManualPanel.kt b/app/src/main/java/org/lineageos/aperture/ui/views/OxygenManualPanel.kt
+new file mode 100644
+index 0000000..4d9c42c
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/aperture/ui/views/OxygenManualPanel.kt
+@@ -0,0 +1,243 @@
++/*
++ * SPDX-FileCopyrightText: OxygenRR
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.aperture.ui.views
++
++import android.content.Context
++import android.hardware.camera2.CaptureRequest
++import android.util.AttributeSet
++import android.view.Gravity
++import android.view.LayoutInflater
++import android.widget.LinearLayout
++import android.widget.TextView
++import androidx.core.view.isVisible
++import org.lineageos.aperture.R
++import org.lineageos.aperture.ext.mapToRange
++import org.lineageos.aperture.models.ManualCaps
++import org.lineageos.aperture.models.ManualSettings
++import java.util.Locale
++import kotlin.math.roundToInt
++
++/**
++ * Manual photo controls: one slider, and a row of tabs choosing what it changes.
++ * Only what the current camera reports is offered.
++ */
++class OxygenManualPanel @JvmOverloads constructor(
++    context: Context, attrs: AttributeSet? = null
++) : LinearLayout(context, attrs) {
++    private class Option(val label: String, val apply: (ManualSettings) -> ManualSettings)
++
++    private class Control(
++        val tab: TextView,
++        val options: List<Option>,
++        val selected: (ManualSettings) -> Int,
++    )
++
++    private val valueText: TextView
++    private val slider: HorizontalSlider
++    private val tabs: LinearLayout
++
++    private var controls = listOf<Control>()
++    private var current: Control? = null
++    private var settings = ManualSettings()
++
++    // Exposure compensation is not a ManualSettings field: CameraX owns it
++    private var evSteps = 0
++    private var evLevel = 0.5f
++    private var evStepSize = 0.1f
++
++    var onSettingsChanged: ((ManualSettings) -> Unit)? = null
++    var onExposureLevelChanged: ((Float) -> Unit)? = null
++
++    init {
++        orientation = VERTICAL
++        LayoutInflater.from(context).inflate(R.layout.oxygen_manual_panel, this, true)
++        valueText = findViewById(R.id.manualValue)
++        slider = findViewById(R.id.manualSlider)
++        tabs = findViewById(R.id.manualTabs)
++
++        slider.textFormatter = { "" }
++        slider.onProgressChangedByUser = { progress -> onSlider(progress) }
++    }
++
++    fun bind(
++        caps: ManualCaps,
++        evRange: IntRange,
++        evStep: Float,
++        settings: ManualSettings,
++        evLevel: Float,
++    ) {
++        this.settings = settings
++        this.evSteps = evRange.last - evRange.first
++        this.evLevel = evLevel
++        this.evStepSize = evStep
++
++        tabs.removeAllViews()
++        controls = buildList {
++            if (evSteps > 0) {
++                add(Control(tab(R.string.manual_ev), listOf(), { 0 }))
++            }
++            caps.isoRange?.let { range ->
++                val values = ISO_STOPS.filter { it in range }
++                add(Control(
++                    tab(R.string.manual_iso),
++                    listOf(Option(auto()) { it.copy(iso = null, exposureTimeNs = null) }) +
++                            values.map { iso ->
++                                Option("$iso") {
++                                    it.copy(
++                                        iso = iso,
++                                        exposureTimeNs = it.exposureTimeNs
++                                            ?: caps.exposureTimeRange?.let { r -> DEFAULT_EXPOSURE_NS.coerceIn(r) }
++                                    )
++                                }
++                            },
++                    { s -> values.indexOf(s.iso) + 1 },
++                ))
++            }
++            caps.exposureTimeRange?.let { range ->
++                val values = SHUTTER_STOPS.filter { NANOS_PER_SECOND / it in range }
++                add(Control(
++                    tab(R.string.manual_shutter),
++                    listOf(Option(auto()) { it.copy(iso = null, exposureTimeNs = null) }) +
++                            values.map { denominator ->
++                                Option("1/$denominator") {
++                                    it.copy(
++                                        exposureTimeNs = NANOS_PER_SECOND / denominator,
++                                        iso = it.iso ?: caps.isoRange?.let { r -> DEFAULT_ISO.coerceIn(r) },
++                                    )
++                                }
++                            },
++                    { s -> values.indexOfFirst { NANOS_PER_SECOND / it == s.exposureTimeNs } + 1 },
++                ))
++            }
++            if (caps.minFocusDiopters > 0f) {
++                // Infinity first, then closer and closer
++                val values = (0..FOCUS_STEPS).map { caps.minFocusDiopters * it / FOCUS_STEPS }
++                add(Control(
++                    tab(R.string.manual_focus),
++                    listOf(Option(auto()) { it.copy(focusDiopters = null) }) +
++                            values.map { diopters ->
++                                Option(focusLabel(diopters)) { it.copy(focusDiopters = diopters) }
++                            },
++                    { s -> values.indexOf(s.focusDiopters) + 1 },
++                ))
++            }
++            val wb = WHITE_BALANCE.filter { it.first in caps.awbModes }
++            if (wb.size > 1) {
++                add(Control(
++                    tab(R.string.manual_white_balance),
++                    wb.map { (mode, label) ->
++                        Option(context.getString(label)) { it.copy(awbMode = mode) }
++                    },
++                    { s -> wb.indexOfFirst { it.first == s.awbMode } },
++                ))
++            }
++            if (caps.torchMaxLevel > 1) {
++                val values = (1..caps.torchMaxLevel).toList()
++                add(Control(
++                    tab(R.string.manual_torch),
++                    listOf(Option(auto()) { it.copy(torchLevel = null) }) +
++                            values.map { level -> Option("$level") { it.copy(torchLevel = level) } },
++                    { s -> values.indexOf(s.torchLevel) + 1 },
++                ))
++            }
++        }
++
++        controls.forEach { control -> control.tab.setOnClickListener { select(control) } }
++        select(current?.let { c -> controls.firstOrNull { it.tab.text == c.tab.text } }
++            ?: controls.firstOrNull())
++    }
++
++    private fun select(control: Control?) {
++        current = control
++        controls.forEach { it.tab.isSelected = it == control }
++        slider.isVisible = control != null
++        control ?: return
++
++        if (control.options.isEmpty()) {
++            slider.steps = evSteps
++            slider.progress = evLevel
++        } else {
++            slider.steps = control.options.size - 1
++            slider.progress = control.selected(settings).coerceAtLeast(0).toFloat() /
++                    (control.options.size - 1)
++        }
++        updateText()
++        slider.invalidate()
++    }
++
++    private fun onSlider(progress: Float) {
++        val control = current ?: return
++        if (control.options.isEmpty()) {
++            evLevel = progress
++            onExposureLevelChanged?.invoke(progress)
++        } else {
++            val index = Int.mapToRange(0..control.options.size - 1, progress)
++            val newSettings = control.options[index].apply(settings)
++            if (newSettings != settings) {
++                settings = newSettings
++                onSettingsChanged?.invoke(newSettings)
++            }
++        }
++        updateText()
++    }
++
++    private fun updateText() {
++        val control = current ?: return
++        // With manual ISO and shutter the camera ignores exposure compensation
++        val manualExposure = settings.iso != null && settings.exposureTimeNs != null
++        controls.forEach { it.tab.isEnabled = !(it.options.isEmpty() && manualExposure) }
++
++        valueText.text = if (control.options.isEmpty()) {
++            val ev = (Int.mapToRange(0..evSteps, evLevel) - evSteps / 2) * evStepSize
++            String.format(Locale.ROOT, "%+.1f EV", ev)
++        } else {
++            control.options[control.selected(settings).coerceAtLeast(0)].label
++        }
++    }
++
++    private fun tab(label: Int) = TextView(context).apply {
++        text = context.getString(label)
++        gravity = Gravity.CENTER
++        textSize = 13f
++        setPadding(0, 16, 0, 8)
++        setTextColor(resources.getColorStateList(R.color.oxygen_manual_tab, context.theme))
++        layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
++        tabs.addView(this)
++    }
++
++    private fun auto() = context.getString(R.string.manual_auto)
++
++    private fun focusLabel(diopters: Float) = when (diopters) {
++        0f -> "∞"
++        else -> {
++            val cm = (100 / diopters).roundToInt()
++            if (cm < 100) "$cm cm" else String.format(Locale.ROOT, "%.1f m", cm / 100f)
++        }
++    }
++
++    companion object {
++        private const val NANOS_PER_SECOND = 1_000_000_000L
++        private const val DEFAULT_EXPOSURE_NS = NANOS_PER_SECOND / 60
++        private const val DEFAULT_ISO = 400
++        private const val FOCUS_STEPS = 20
++
++        private val ISO_STOPS = listOf(
++            50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600,
++            2000, 2500, 3200, 4000, 5000, 6400,
++        )
++        private val SHUTTER_STOPS = listOf(
++            8000L, 4000L, 2000L, 1000L, 500L, 250L, 125L, 60L, 30L, 15L, 10L, 8L, 4L, 2L, 1L,
++        ).reversed()
++
++        private val WHITE_BALANCE = listOf(
++            CaptureRequest.CONTROL_AWB_MODE_AUTO to R.string.manual_auto,
++            CaptureRequest.CONTROL_AWB_MODE_DAYLIGHT to R.string.manual_wb_daylight,
++            CaptureRequest.CONTROL_AWB_MODE_CLOUDY_DAYLIGHT to R.string.manual_wb_cloudy,
++            CaptureRequest.CONTROL_AWB_MODE_FLUORESCENT to R.string.manual_wb_fluorescent,
++            CaptureRequest.CONTROL_AWB_MODE_INCANDESCENT to R.string.manual_wb_incandescent,
++        )
++    }
++}
+diff --git a/app/src/main/java/org/lineageos/aperture/ui/views/OxygenScreenFlashView.kt b/app/src/main/java/org/lineageos/aperture/ui/views/OxygenScreenFlashView.kt
+new file mode 100644
+index 0000000..28f1fe1
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/aperture/ui/views/OxygenScreenFlashView.kt
+@@ -0,0 +1,106 @@
++/*
++ * SPDX-FileCopyrightText: OxygenRR
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.aperture.ui.views
++
++import android.animation.ValueAnimator
++import android.content.Context
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Paint
++import android.util.AttributeSet
++import android.view.View
++import android.view.Window
++import android.view.WindowManager
++import androidx.camera.core.ImageCapture
++import androidx.camera.view.CameraController
++import androidx.camera.view.internal.ScreenFlashUiInfo
++import androidx.core.animation.doOnEnd
++
++/**
++ * White screen used as the front camera's flash. The area around the camera hole stays black:
++ * white pixels next to the lens leak into it and show up as gray corners in dark photos.
++ */
++class OxygenScreenFlashView @JvmOverloads constructor(
++    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
++) : View(context, attrs, defStyleAttr) {
++    private val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
++    private val location = IntArray(2)
++
++    private var controller: CameraController? = null
++
++    init {
++        alpha = 0f
++        elevation = Float.MAX_VALUE
++    }
++
++    fun attach(controller: CameraController, window: Window) {
++        this.controller = controller
++        setScreenFlash(WindowScreenFlash(window))
++    }
++
++    fun detach() {
++        setScreenFlash(null)
++        controller = null
++    }
++
++    override fun onDraw(canvas: Canvas) {
++        canvas.drawColor(Color.WHITE)
++
++        getLocationOnScreen(location)
++        rootWindowInsets?.displayCutout?.boundingRects?.forEach {
++            canvas.drawCircle(
++                it.exactCenterX() - location[0],
++                it.exactCenterY() - location[1],
++                maxOf(it.width(), it.height()) * HOLE_RADIUS_RATIO,
++                holePaint
++            )
++        }
++    }
++
++    private fun setScreenFlash(screenFlash: ImageCapture.ScreenFlash?) {
++        controller?.setScreenFlashUiInfo(
++            ScreenFlashUiInfo(ScreenFlashUiInfo.ProviderType.SCREEN_FLASH_VIEW, screenFlash)
++        )
++    }
++
++    private inner class WindowScreenFlash(private val window: Window) : ImageCapture.ScreenFlash {
++        private var animator: ValueAnimator? = null
++        private var previousBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
++
++        override fun apply(
++            expirationTimeMillis: Long, listener: ImageCapture.ScreenFlashListener
++        ) {
++            animator?.cancel()
++
++            previousBrightness = window.attributes.screenBrightness
++            setBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL)
++
++            animator = ValueAnimator.ofFloat(0f, 1f).apply {
++                duration = RAMP_UP_MS
++                addUpdateListener { alpha = it.animatedValue as Float }
++                // Exposure is measured right after this, so let the full white frame be shown first
++                doOnEnd { postOnAnimation { postOnAnimation { listener.onCompleted() } } }
++                start()
++            }
++        }
++
++        override fun clear() {
++            animator?.cancel()
++            animator = null
++            alpha = 0f
++            setBrightness(previousBrightness)
++        }
++
++        private fun setBrightness(brightness: Float) {
++            window.attributes = window.attributes.apply { screenBrightness = brightness }
++        }
++    }
++
++    companion object {
++        private const val RAMP_UP_MS = 250L
++        private const val HOLE_RADIUS_RATIO = 2f
++    }
++}
+diff --git a/app/src/main/java/org/lineageos/aperture/viewmodels/CameraViewModel.kt b/app/src/main/java/org/lineageos/aperture/viewmodels/CameraViewModel.kt
+index 2fc11c2..ec15ecc 100644
+--- a/app/src/main/java/org/lineageos/aperture/viewmodels/CameraViewModel.kt
++++ b/app/src/main/java/org/lineageos/aperture/viewmodels/CameraViewModel.kt
+@@ -78,6 +78,7 @@ import org.lineageos.aperture.models.DistortionCorrectionMode
+ import org.lineageos.aperture.models.EdgeMode
+ import org.lineageos.aperture.models.Event
+ import org.lineageos.aperture.models.FlashMode
++import org.lineageos.aperture.models.ManualSettings
+ import org.lineageos.aperture.models.GridMode
+ import org.lineageos.aperture.models.HardwareKey
+ import org.lineageos.aperture.models.HotPixelMode
+@@ -1331,11 +1332,17 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
+ 
+             else -> when (this.forceTorch.value) {
+                 true -> {
+-                    // Just disable torch mode
+                     this.forceTorch.value = false
++                    // Torch is the last step of the photo cycle
++                    if (cameraConfiguration.cameraMode == CameraMode.PHOTO) {
++                        preferencesRepository.photoFlashMode.value = FlashMode.OFF
++                    }
+                 }
+ 
+-                false -> supportedFlashModes.value.toList().next(flashMode.value)?.let {
++                false -> if (forceTorchAvailable && flashMode.value == FlashMode.ON) {
++                    this.forceTorch.value = true
++                    preferencesRepository.forceTorchHelpShown.value = true
++                } else supportedFlashModes.value.toList().next(flashMode.value)?.let {
+                     when (cameraConfiguration.cameraMode) {
+                         CameraMode.PHOTO -> preferencesRepository.photoFlashMode.value = it
+                         CameraMode.VIDEO -> preferencesRepository.videoFlashMode.value = it
+@@ -1383,6 +1390,20 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
+         }
+     }
+ 
++    /**
++     * Manual photo settings, kept until the camera changes.
++     */
++    val manualSettings = MutableStateFlow(ManualSettings())
++
++    /**
++     * Turn the photo effect off for this session only: manual settings don't reach the camera
++     * through an extension session.
++     */
++    fun disablePhotoEffect() =
++        updateConfiguration<CameraConfiguration.Photo> { cameraConfiguration ->
++            cameraConfiguration.copy(extensionMode = ExtensionMode.NONE)
++        }
++
+     /**
+      * Cycle the extension mode.
+      */
+@@ -1686,7 +1707,10 @@ class CameraViewModel(application: Application) : ApertureViewModel(application)
+ 
+             CameraConfiguration.Photo(
+                 camera = camera,
+-                extensionMode = preferencesRepository.photoEffect.value,
++                // CameraX throws on lenses without this mode and on RAW output
++                extensionMode = preferencesRepository.photoEffect.value.takeIf {
++                    camera.supportsExtensionMode(it) && photoOutputFormat == PhotoOutputFormat.JPEG
++                } ?: ExtensionMode.NONE,
+                 camera2Options = buildPhotoCamera2Options(camera, photoCaptureMode),
+                 photoCaptureMode = photoCaptureMode,
+                 photoAspectRatio = preferencesRepository.photoAspectRatio.value,
+diff --git a/app/src/main/res/animator/photo_video_color.xml b/app/src/main/res/animator/photo_video_color.xml
+index 7aab53e..6a2eb53 100644
+--- a/app/src/main/res/animator/photo_video_color.xml
++++ b/app/src/main/res/animator/photo_video_color.xml
+@@ -7,6 +7,6 @@
+     <objectAnimator
+         android:duration="300"
+         android:propertyName="fillColor"
+-        android:valueFrom="?attr/colorSecondaryContainer"
++        android:valueFrom="@android:color/white"
+         android:valueTo="@android:color/white" />
+ </set>
+diff --git a/app/src/main/res/animator/video_end_rec_square.xml b/app/src/main/res/animator/video_end_rec_square.xml
+index 458ab83..c709509 100644
+--- a/app/src/main/res/animator/video_end_rec_square.xml
++++ b/app/src/main/res/animator/video_end_rec_square.xml
+@@ -9,6 +9,6 @@
+         android:interpolator="@android:interpolator/fast_out_slow_in"
+         android:propertyName="pathData"
+         android:valueFrom="M 27 27 C 33 27 39 27 45 27 C 45 33 45 39 45 45 C 39 45 33 45 27 45 C 27 39 27 33 27 27 Z"
+-        android:valueTo="M 13.373 13.373 C 25.869 0.876 46.131 0.876 58.627 13.373 C 71.124 25.869 71.124 46.131 58.627 58.627 C 46.131 71.124 25.869 71.124 13.373 58.627 C 0.876 46.131 0.876 25.869 13.373 13.373 Z"
++        android:valueTo="M 16.201 16.201 C 27.135 5.266 44.865 5.266 55.799 16.201 C 66.733 27.135 66.733 44.865 55.799 55.799 C 44.865 66.733 27.135 66.733 16.201 55.799 C 5.266 44.865 5.266 27.135 16.201 16.201 Z"
+         android:valueType="pathType" />
+ </set>
+diff --git a/app/src/main/res/animator/video_photo_color.xml b/app/src/main/res/animator/video_photo_color.xml
+index 477348f..6a2eb53 100644
+--- a/app/src/main/res/animator/video_photo_color.xml
++++ b/app/src/main/res/animator/video_photo_color.xml
+@@ -8,5 +8,5 @@
+         android:duration="300"
+         android:propertyName="fillColor"
+         android:valueFrom="@android:color/white"
+-        android:valueTo="?attr/colorSecondaryContainer" />
++        android:valueTo="@android:color/white" />
+ </set>
+diff --git a/app/src/main/res/animator/video_start_rec_square.xml b/app/src/main/res/animator/video_start_rec_square.xml
+index 735cfaf..9466067 100644
+--- a/app/src/main/res/animator/video_start_rec_square.xml
++++ b/app/src/main/res/animator/video_start_rec_square.xml
+@@ -8,7 +8,7 @@
+         android:duration="300"
+         android:interpolator="@android:interpolator/fast_out_slow_in"
+         android:propertyName="pathData"
+-        android:valueFrom="M 13.373 13.373 C 25.869 0.876 46.131 0.876 58.627 13.373 C 71.124 25.869 71.124 46.131 58.627 58.627 C 46.131 71.124 25.869 71.124 13.373 58.627 C 0.876 46.131 0.876 25.869 13.373 13.373 Z"
++        android:valueFrom="M 16.201 16.201 C 27.135 5.266 44.865 5.266 55.799 16.201 C 66.733 27.135 66.733 44.865 55.799 55.799 C 44.865 66.733 27.135 66.733 16.201 55.799 C 5.266 44.865 5.266 27.135 16.201 16.201 Z"
+         android:valueTo="M 27 27 C 33 27 39 27 45 27 C 45 33 45 39 45 45 C 39 45 33 45 27 45 C 27 39 27 33 27 27 Z"
+         android:valueType="pathType" />
+ </set>
+diff --git a/app/src/main/res/color/camera_mode_selector_text.xml b/app/src/main/res/color/camera_mode_selector_text.xml
+index debe4a5..338d2c2 100644
+--- a/app/src/main/res/color/camera_mode_selector_text.xml
++++ b/app/src/main/res/color/camera_mode_selector_text.xml
+@@ -4,6 +4,6 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:color="@color/dark_grey" android:state_enabled="true" />
++    <item android:color="@color/oxygen_text_muted" android:state_enabled="true" />
+     <item android:color="@android:color/white" android:state_enabled="false" />
+ </selector>
+diff --git a/app/src/main/res/color/lens_selector_button_background.xml b/app/src/main/res/color/lens_selector_button_background.xml
+index ec6a8cb..c320350 100644
+--- a/app/src/main/res/color/lens_selector_button_background.xml
++++ b/app/src/main/res/color/lens_selector_button_background.xml
+@@ -5,5 +5,5 @@
+ -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:color="@android:color/transparent" android:state_selected="false" />
+-    <item android:color="?attr/colorSecondaryContainer" android:state_selected="true" />
++    <item android:color="@android:color/white" android:state_selected="true" />
+ </selector>
+diff --git a/app/src/main/res/color/lens_selector_button_text.xml b/app/src/main/res/color/lens_selector_button_text.xml
+new file mode 100644
+index 0000000..a1226ea
+--- /dev/null
++++ b/app/src/main/res/color/lens_selector_button_text.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: OxygenRR
++     SPDX-License-Identifier: Apache-2.0
++-->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:color="@color/oxygen_black" android:state_selected="true" />
++    <item android:color="@android:color/white" />
++</selector>
+diff --git a/app/src/main/res/color/oxygen_manual_tab.xml b/app/src/main/res/color/oxygen_manual_tab.xml
+new file mode 100644
+index 0000000..3daf75d
+--- /dev/null
++++ b/app/src/main/res/color/oxygen_manual_tab.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: OxygenRR
++     SPDX-License-Identifier: Apache-2.0
++-->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:color="#4DA6A6A6" android:state_enabled="false" />
++    <item android:color="#FF0030" android:state_selected="true" />
++    <item android:color="#A6A6A6" />
++</selector>
+diff --git a/app/src/main/res/color/secondary_bar_button_icon.xml b/app/src/main/res/color/secondary_bar_button_icon.xml
+index 795a37b..0c2dc0b 100644
+--- a/app/src/main/res/color/secondary_bar_button_icon.xml
++++ b/app/src/main/res/color/secondary_bar_button_icon.xml
+@@ -5,5 +5,5 @@
+ -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:color="@android:color/white" android:state_enabled="true" />
+-    <item android:color="@color/dark_grey" android:state_enabled="false" />
++    <item android:color="@color/oxygen_text_disabled" android:state_enabled="false" />
+ </selector>
+diff --git a/app/src/main/res/drawable/camera_panel_background.xml b/app/src/main/res/drawable/camera_panel_background.xml
+new file mode 100644
+index 0000000..8b7fb3a
+--- /dev/null
++++ b/app/src/main/res/drawable/camera_panel_background.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: OxygenRR
++     SPDX-License-Identifier: Apache-2.0
++-->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/oxygen_panel" />
++    <corners android:radius="28dp" />
++    <stroke
++        android:width="1dp"
++        android:color="@color/oxygen_outline" />
++</shape>
+diff --git a/app/src/main/res/drawable/camera_pill_background.xml b/app/src/main/res/drawable/camera_pill_background.xml
+new file mode 100644
+index 0000000..c3db226
+--- /dev/null
++++ b/app/src/main/res/drawable/camera_pill_background.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: OxygenRR
++     SPDX-License-Identifier: Apache-2.0
++-->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/oxygen_surface" />
++    <corners android:radius="24dp" />
++    <stroke
++        android:width="1dp"
++        android:color="@color/oxygen_outline" />
++</shape>
+diff --git a/app/src/main/res/drawable/camera_round_button_background.xml b/app/src/main/res/drawable/camera_round_button_background.xml
+new file mode 100644
+index 0000000..130d5e7
+--- /dev/null
++++ b/app/src/main/res/drawable/camera_round_button_background.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: OxygenRR
++     SPDX-License-Identifier: Apache-2.0
++-->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++    android:color="#33FFFFFF">
++    <item>
++        <shape android:shape="oval">
++            <solid android:color="@color/oxygen_surface" />
++            <stroke
++                android:width="1dp"
++                android:color="@color/oxygen_outline" />
++        </shape>
++    </item>
++</ripple>
 diff --git a/app/src/main/res/drawable/ic_shutter_base.xml b/app/src/main/res/drawable/ic_shutter_base.xml
-index f6f3800..44f0205 100644
+index f6f3800..647c1d6 100644
 --- a/app/src/main/res/drawable/ic_shutter_base.xml
 +++ b/app/src/main/res/drawable/ic_shutter_base.xml
-@@ -10,7 +10,7 @@
+@@ -10,10 +10,10 @@
      android:viewportHeight="72">
      <group android:name="backplate">
          <path
@@ -38,25 +1806,571 @@ index f6f3800..44f0205 100644
 +            android:fillColor="@color/oxygen_black"
              android:fillType="evenOdd"
              android:pathData="M70 36C70 54.7777 54.7777 70 36 70C17.2223 70 2 54.7777 2 36C2 17.2223 17.2223 2 36 2C54.7777 2 70 17.2223 70 36Z"
-             android:strokeWidth="4"
+-            android:strokeWidth="4"
++            android:strokeWidth="3"
+             android:strokeColor="@android:color/white" />
+     </group>
+     <group
+@@ -26,7 +26,7 @@
+             android:name="record_src"
+             android:fillColor="@color/rec_red"
+             android:fillType="evenOdd"
+-            android:pathData="M4 36C4 18.3269 18.3269 4 36 4C53.6731 4 68 18.3269 68 36C68 53.6731 53.6731 68 36 68C18.3269 68 4 53.6731 4 36Z" />
++            android:pathData="M8 36C8 20.536 20.536 8 36 8C51.464 8 64 20.536 64 36C64 51.464 51.464 64 36 64C20.536 64 8 51.464 8 36Z" />
+     </group>
+     <group
+         android:name="capture"
+@@ -36,8 +36,8 @@
+         android:scaleY="1.0">
+         <path
+             android:name="capture_src"
+-            android:fillColor="?attr/colorSecondaryContainer"
++            android:fillColor="@android:color/white"
+             android:fillType="evenOdd"
+-            android:pathData="M68 36C68 53.6731 53.6731 68 36 68C18.3269 68 4 53.6731 4 36C4 18.3269 18.3269 4 36 4C53.6731 4 68 18.3269 68 36Z" />
++            android:pathData="M8 36C8 20.536 20.536 8 36 8C51.464 8 64 20.536 64 36C64 51.464 51.464 64 36 64C20.536 64 8 51.464 8 36Z" />
+     </group>
+ </vector>
+diff --git a/app/src/main/res/drawable/lens_selector_button_background.xml b/app/src/main/res/drawable/lens_selector_button_background.xml
+index c3791ad..e0ec33e 100644
+--- a/app/src/main/res/drawable/lens_selector_button_background.xml
++++ b/app/src/main/res/drawable/lens_selector_button_background.xml
+@@ -5,5 +5,5 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+     android:shape="rectangle">
+-    <corners android:radius="8dp" />
++    <corners android:radius="20dp" />
+ </shape>
+diff --git a/app/src/main/res/layout/activity_camera.xml b/app/src/main/res/layout/activity_camera.xml
+index d5f291f..25fa73b 100644
+--- a/app/src/main/res/layout/activity_camera.xml
++++ b/app/src/main/res/layout/activity_camera.xml
+@@ -122,7 +122,10 @@
+         android:id="@+id/secondaryTopBarLayout"
+         android:layout_width="0dp"
+         android:layout_height="wrap_content"
+-        android:background="#99000000"
++        android:layout_marginHorizontal="12dp"
++        android:layout_marginBottom="8dp"
++        android:background="@drawable/camera_panel_background"
++        android:clipToOutline="true"
+         android:fillViewport="true"
+         android:scrollbars="none"
+         android:visibility="gone"
+@@ -134,7 +137,7 @@
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:gravity="top|center"
+-            android:paddingVertical="8dp">
++            android:paddingVertical="12dp">
+ 
+             <!-- Cannot mess with fixed padding from here because of insets -->
+             <Space
+@@ -154,6 +157,12 @@
+                 android:drawableTop="@drawable/ic_blur_off"
+                 android:text="@string/effect_none" />
+ 
++            <Button
++                android:id="@+id/manualButton"
++                style="@style/Theme.Aperture.Camera.SecondaryTopBarButton"
++                android:drawableTop="@drawable/ic_pro_button"
++                android:text="@string/manual_button" />
++
+             <!-- Video mode specific settings -->
+             <Button
+                 android:id="@+id/videoQualityButton"
+@@ -207,6 +216,21 @@
+ 
+     </HorizontalScrollView>
+ 
++    <org.lineageos.aperture.ui.views.OxygenManualPanel
++        android:id="@+id/manualPanel"
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_marginHorizontal="12dp"
++        android:layout_marginBottom="8dp"
++        android:background="@drawable/camera_panel_background"
++        android:paddingHorizontal="16dp"
++        android:paddingTop="12dp"
++        android:paddingBottom="4dp"
++        android:visibility="gone"
++        app:layout_constraintBottom_toTopOf="@+id/secondaryBottomBarLayout"
++        app:layout_constraintEnd_toEndOf="parent"
++        app:layout_constraintStart_toStartOf="parent" />
++
+     <androidx.constraintlayout.widget.ConstraintLayout
+         android:id="@+id/secondaryBottomBarLayout"
+         android:layout_width="0dp"
+@@ -215,19 +239,12 @@
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toStartOf="parent">
+ 
+-        <com.google.android.material.divider.MaterialDivider
+-            android:layout_width="0dp"
+-            android:layout_height="wrap_content"
+-            app:layout_constraintBottom_toBottomOf="parent"
+-            app:layout_constraintEnd_toEndOf="parent"
+-            app:layout_constraintStart_toStartOf="parent" />
+-
+         <ImageButton
+             android:id="@+id/proButton"
+             style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+-            android:layout_marginStart="40dp"
++            android:layout_marginStart="36dp"
+             android:contentDescription="@string/pro_button_description"
+-            android:scaleType="fitXY"
++            android:scaleType="fitCenter"
+             app:layout_constraintBottom_toBottomOf="parent"
+             app:layout_constraintStart_toStartOf="parent"
+             app:layout_constraintTop_toTopOf="parent"
+@@ -236,7 +253,7 @@
+         <ImageButton
+             android:id="@+id/googleLensButton"
+             style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+-            android:layout_marginStart="40dp"
++            android:layout_marginStart="36dp"
+             android:contentDescription="@string/google_lens_button_description"
+             android:src="@drawable/ic_google_lens"
+             android:visibility="gone"
+@@ -249,7 +266,9 @@
+             android:id="@+id/lensSelectorLayout"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
++            android:background="@drawable/camera_pill_background"
+             android:orientation="horizontal"
++            android:padding="2dp"
+             app:layout_constraintBottom_toBottomOf="parent"
+             app:layout_constraintEnd_toEndOf="parent"
+             app:layout_constraintStart_toStartOf="parent"
+@@ -258,7 +277,7 @@
+         <ImageButton
+             android:id="@+id/flashButton"
+             style="@style/Theme.Aperture.Camera.SecondaryBottomBarButton"
+-            android:layout_marginEnd="40dp"
++            android:layout_marginEnd="36dp"
+             android:contentDescription="@string/flash_button_description"
+             app:layout_constraintBottom_toBottomOf="parent"
+             app:layout_constraintEnd_toEndOf="parent"
+@@ -270,15 +289,15 @@
+         android:id="@+id/primaryBarLayout"
+         android:layout_width="0dp"
+         android:layout_height="wrap_content"
+-        android:paddingTop="16dp"
++        android:paddingTop="8dp"
+         app:layout_constraintBottom_toTopOf="@+id/cameraModeSelectorLayout"
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toStartOf="parent">
+ 
+         <ImageButton
+             android:id="@+id/shutterButton"
+-            android:layout_width="75dp"
+-            android:layout_height="75dp"
++            android:layout_width="80dp"
++            android:layout_height="80dp"
+             android:background="@null"
+             android:contentDescription="@string/shutter_button_description"
+             android:soundEffectsEnabled="false"
+@@ -290,13 +309,13 @@
+ 
+         <androidx.cardview.widget.CardView
+             android:id="@+id/galleryButtonCardView"
+-            android:layout_width="60dp"
+-            android:layout_height="60dp"
++            android:layout_width="56dp"
++            android:layout_height="56dp"
+             android:layout_gravity="center"
+             android:layout_marginStart="32dp"
+-            android:backgroundTint="?colorSecondaryContainer"
+-            android:scaleType="fitXY"
+-            app:cardCornerRadius="8dp"
++            app:cardBackgroundColor="@color/oxygen_surface"
++            app:cardCornerRadius="28dp"
++            app:cardElevation="0dp"
+             app:layout_constraintBottom_toBottomOf="parent"
+             app:layout_constraintStart_toStartOf="parent"
+             app:layout_constraintTop_toTopOf="parent">
+@@ -312,7 +331,7 @@
+                     android:contentDescription="@string/gallery_button_description"
+                     android:scaleX="0.50"
+                     android:scaleY="0.50"
+-                    app:tint="?attr/colorOnSecondaryContainer" />
++                    app:tint="@android:color/white" />
+ 
+                 <ImageView
+                     android:id="@+id/galleryButtonPreviewImageView"
+@@ -328,12 +347,13 @@
+ 
+         <ImageButton
+             android:id="@+id/flipCameraButton"
+-            android:layout_width="60dp"
+-            android:layout_height="60dp"
++            android:layout_width="56dp"
++            android:layout_height="56dp"
+             android:layout_marginEnd="32dp"
+-            android:background="@null"
++            android:background="@drawable/camera_round_button_background"
+             android:contentDescription="@string/flip_camera_button_description"
+-            android:scaleType="center"
++            android:padding="14dp"
++            android:scaleType="fitCenter"
+             android:src="@drawable/ic_flip_camera"
+             app:layout_constraintBottom_toBottomOf="parent"
+             app:layout_constraintEnd_toEndOf="parent"
+@@ -361,7 +381,7 @@
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toStartOf="parent" />
+ 
+-    <androidx.camera.view.ScreenFlashView
++    <org.lineageos.aperture.ui.views.OxygenScreenFlashView
+         android:id="@+id/screenFlashView"
+         android:layout_width="0dp"
+         android:layout_height="0dp"
+diff --git a/app/src/main/res/layout/activity_document_scan.xml b/app/src/main/res/layout/activity_document_scan.xml
+new file mode 100644
+index 0000000..aabf68b
+--- /dev/null
++++ b/app/src/main/res/layout/activity_document_scan.xml
+@@ -0,0 +1,69 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: OxygenRR
++     SPDX-License-Identifier: Apache-2.0
++-->
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/scanRoot"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:background="@android:color/black"
++    android:orientation="vertical">
++
++    <TextView
++        android:id="@+id/pageCount"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:gravity="center"
++        android:paddingVertical="12dp"
++        android:textColor="#F2F2F2"
++        android:textSize="16sp" />
++
++    <org.lineageos.aperture.scan.DocumentCropView
++        android:id="@+id/cropView"
++        android:layout_width="match_parent"
++        android:layout_height="0dp"
++        android:layout_weight="1" />
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:gravity="center"
++        android:orientation="horizontal"
++        android:paddingHorizontal="12dp"
++        android:paddingVertical="16dp">
++
++        <com.google.android.material.button.MaterialButton
++            android:id="@+id/retakeButton"
++            style="@style/Widget.Material3.Button.TonalButton"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_marginEnd="8dp"
++            android:layout_weight="1"
++            android:backgroundTint="#242424"
++            android:text="@string/scan_retake"
++            android:textColor="#F2F2F2" />
++
++        <com.google.android.material.button.MaterialButton
++            android:id="@+id/addPageButton"
++            style="@style/Widget.Material3.Button.TonalButton"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_marginEnd="8dp"
++            android:layout_weight="1"
++            android:backgroundTint="#242424"
++            android:text="@string/scan_add_page"
++            android:textColor="#F2F2F2" />
++
++        <com.google.android.material.button.MaterialButton
++            android:id="@+id/saveButton"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:backgroundTint="#FF0030"
++            android:text="@string/scan_save"
++            android:textColor="@android:color/white" />
++
++    </LinearLayout>
++
++</LinearLayout>
+diff --git a/app/src/main/res/layout/camera_mode_button.xml b/app/src/main/res/layout/camera_mode_button.xml
+index ce5f072..347442d 100644
+--- a/app/src/main/res/layout/camera_mode_button.xml
++++ b/app/src/main/res/layout/camera_mode_button.xml
+@@ -9,8 +9,9 @@
+     android:layout_height="wrap_content"
+     android:backgroundTint="@android:color/transparent"
+     android:padding="0dp"
+-    android:textAllCaps="true"
++    android:fontFamily="sans-serif-medium"
++    android:letterSpacing="0"
++    android:textAllCaps="false"
+     android:textColor="@color/camera_mode_selector_text"
+-    android:textStyle="bold"
+-    android:typeface="monospace"
++    android:textSize="15sp"
+     app:iconPadding="0dp" />
+diff --git a/app/src/main/res/layout/camera_mode_selector_layout.xml b/app/src/main/res/layout/camera_mode_selector_layout.xml
+index 03f1e30..4de0540 100644
+--- a/app/src/main/res/layout/camera_mode_selector_layout.xml
++++ b/app/src/main/res/layout/camera_mode_selector_layout.xml
+@@ -14,7 +14,7 @@
+         android:id="@+id/cameraModeHighlightButton"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:backgroundTint="?attr/colorSecondaryContainer"
++        android:backgroundTint="@color/oxygen_surface_selected"
+         android:enabled="false"
+         android:padding="0dp"
+         app:iconPadding="0dp"
+diff --git a/app/src/main/res/layout/lens_selector_button.xml b/app/src/main/res/layout/lens_selector_button.xml
+index ca00b32..5dcd421 100644
+--- a/app/src/main/res/layout/lens_selector_button.xml
++++ b/app/src/main/res/layout/lens_selector_button.xml
+@@ -5,13 +5,14 @@
+ -->
+ <androidx.appcompat.widget.AppCompatButton xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:tools="http://schemas.android.com/tools"
+-    android:layout_width="32dp"
+-    android:layout_height="32dp"
++    android:layout_width="40dp"
++    android:layout_height="40dp"
+     android:layout_weight="1"
++    android:fontFamily="sans-serif-medium"
+     android:background="@drawable/lens_selector_button_background"
+     android:backgroundTint="@color/lens_selector_button_background"
+     android:paddingHorizontal="0dp"
+     android:textAlignment="center"
+-    android:textColor="@android:color/white"
+-    android:textSize="10dp"
++    android:textColor="@color/lens_selector_button_text"
++    android:textSize="13dp"
+     tools:ignore="SpUsage" />
+diff --git a/app/src/main/res/layout/oxygen_manual_panel.xml b/app/src/main/res/layout/oxygen_manual_panel.xml
+new file mode 100644
+index 0000000..7a02381
+--- /dev/null
++++ b/app/src/main/res/layout/oxygen_manual_panel.xml
+@@ -0,0 +1,33 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: OxygenRR
++     SPDX-License-Identifier: Apache-2.0
++-->
++<merge xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto">
++
++    <TextView
++        android:id="@+id/manualValue"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:gravity="center"
++        android:textColor="#F2F2F2"
++        android:textSize="15sp" />
++
++    <org.lineageos.aperture.ui.views.HorizontalSlider
++        android:id="@+id/manualSlider"
++        android:layout_width="match_parent"
++        android:layout_height="32dp"
++        android:layout_marginVertical="8dp"
++        app:thumbColor="@android:color/white"
++        app:thumbTextColor="@android:color/black"
++        app:thumbTextSize="10dp"
++        app:trackColor="#7FCCCCCC" />
++
++    <LinearLayout
++        android:id="@+id/manualTabs"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:orientation="horizontal" />
++
++</merge>
+diff --git a/app/src/main/res/values-tr/strings.xml b/app/src/main/res/values-tr/strings.xml
+index 09970fe..2bd0e32 100644
+--- a/app/src/main/res/values-tr/strings.xml
++++ b/app/src/main/res/values-tr/strings.xml
+@@ -16,22 +16,34 @@
+     <string name="pro_button_description">Pro ayarları</string>
+     <string name="shutter_button_description">Deklanşör</string>
+     <string name="video_recording_state_button_description">Video kaydını duraklat/devam ettir</string>
+-    <string name="timer_off">ZAMANLAYICI KAPALI</string>
+-    <string name="timer_3">ZAMANLAYICI 3s</string>
+-    <string name="timer_10">ZAMANLAYICI 10s</string>
++    <string name="timer_off">Zamanlayıcı</string>
++    <string name="timer_3">3 saniye</string>
++    <string name="timer_10">10 saniye</string>
+     <string name="video_framerate_auto">Otomatik FPS</string>
+     <string name="video_framerate_value"><xliff:g example="60" id="fps">%d</xliff:g> FPS</string>
+-    <string name="effect_none">YOK</string>
+-    <string name="effect_night">GECE</string>
+-    <string name="effect_face_retouch">YÜZ RÖTUŞU</string>
+-    <string name="effect_auto">OTOMATİK</string>
+-    <string name="grid_off">ÇRÇV KPL</string>
+-    <string name="grid_on_3">ÇRÇV 3x3</string>
+-    <string name="grid_on_4">ÇRÇV 4x4</string>
+-    <string name="grid_on_goldenratio">ÇRÇV φ</string>
+-    <string name="mic_off">MİK KPL</string>
+-    <string name="mic_on">MİK AÇK</string>
+-    <string name="settings">AYARLAR</string>
++    <string name="effect_none">Efekt yok</string>
++    <string name="manual_button">Manuel</string>
++    <string name="manual_auto">Otomatik</string>
++    <string name="manual_ev">Pozlama</string>
++    <string name="manual_iso">ISO</string>
++    <string name="manual_shutter">Hız</string>
++    <string name="manual_focus">Odak</string>
++    <string name="manual_white_balance">Beyaz</string>
++    <string name="manual_torch">Fener</string>
++    <string name="manual_wb_daylight">Gün ışığı</string>
++    <string name="manual_wb_cloudy">Bulutlu</string>
++    <string name="manual_wb_fluorescent">Floresan</string>
++    <string name="manual_wb_incandescent">Ampul</string>
++    <string name="effect_night">Gece</string>
++    <string name="effect_face_retouch">Yüz rötuşu</string>
++    <string name="effect_auto">Otomatik</string>
++    <string name="grid_off">Izgara</string>
++    <string name="grid_on_3">Izgara 3×3</string>
++    <string name="grid_on_4">Izgara 4×4</string>
++    <string name="grid_on_goldenratio">Izgara φ</string>
++    <string name="mic_off">Mikrofon kapalı</string>
++    <string name="mic_on">Mikrofon açık</string>
++    <string name="settings">Ayarlar</string>
+     <string name="app_permissions_toast">Kullanıcı izinleri vermedi.</string>
+     <string name="camcorder_unsupported_toast">Video kaydını destekleyen kamera yok.</string>
+     <string name="qr_copy_description">Panoya kopyala</string>
+@@ -178,4 +190,19 @@
+     <string name="video_mirror_mode_off">Kapalı</string>
+     <string name="video_mirror_mode_on">Açık</string>
+     <string name="video_mirror_mode_on_ffc_only">Yalnızca ön kamera</string>
++    <string name="use_photo_jpeg_ultra_hdr_title">Fotoğrafları JPEG Ultra HDR olarak kaydet</string>
++    <string name="use_photo_jpeg_ultra_hdr_summary">Kullanılabilir olduğunda fotoğrafları JPEG Ultra HDR olarak kaydederek HDR görüntüyü iyileştirin</string>
++    <string name="enable_raw_image_capture_title">RAW fotoğraf çekimini etkinleştir</string>
++    <string name="enable_raw_image_capture_summary">Fotoğrafları işlenmemiş (RAW) olarak da kaydedin. RAW açıkken fotoğraflar JPEG Ultra HDR olarak kaydedilemez</string>
++    <string name="disable_jpeg_with_raw_title">RAW ile birlikte JPEG kaydetme</string>
++    <string name="disable_jpeg_with_raw_summary">RAW çekim açıkken yalnızca RAW dosyasını kaydedin</string>
++    <string name="scan_page_number">Sayfa <xliff:g id="number">%1$d</xliff:g></string>
++    <string name="scan_retake">Tekrar çek</string>
++    <string name="scan_add_page">Sayfa ekle</string>
++    <string name="scan_save">Kaydet</string>
++    <string name="scan_save_failed">Tarama kaydedilemedi</string>
++    <plurals name="scan_saved">
++        <item quantity="one">Belgeler/Tarama klasörüne kaydedildi (1 sayfa)</item>
++        <item quantity="other">Belgeler/Tarama klasörüne kaydedildi (<xliff:g id="count">%1$d</xliff:g> sayfa)</item>
++    </plurals>
+ </resources>
 diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
-index e5a30f9..332f2d2 100644
+index e5a30f9..747d60b 100644
 --- a/app/src/main/res/values/colors.xml
 +++ b/app/src/main/res/values/colors.xml
-@@ -8,5 +8,7 @@
+@@ -8,5 +8,13 @@
      <color name="gray_60">#FF2A3232</color>
      <color name="dark_grey">#FF444444</color>
      <color name="yellow">#E9B650</color>
 -    <color name="rec_red">#FFE95950</color>
-+    <color name="rec_red">#FFEB0028</color>
++    <color name="rec_red">#FFFF0030</color>
 +    <color name="oxygen_black">#FF000000</color>
-+    <color name="oxygen_red">#FFEB0028</color>
++    <color name="oxygen_red">#FFFF0030</color>
++    <color name="oxygen_surface">#FF141414</color>
++    <color name="oxygen_surface_selected">#FF2A2A2A</color>
++    <color name="oxygen_outline">#FF282828</color>
++    <color name="oxygen_panel">#F0141414</color>
++    <color name="oxygen_text_muted">#FFA6A6A6</color>
++    <color name="oxygen_text_disabled">#FF6B6B6B</color>
+ </resources>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index b4997eb..98c2e50 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -21,9 +21,9 @@
+     <string name="video_recording_state_button_description">Pause/resume video recording</string>
+ 
+     <!-- Secondary button text -->
+-    <string name="timer_off">TIMER OFF</string>
+-    <string name="timer_3">TIMER 3s</string>
+-    <string name="timer_10">TIMER 10s</string>
++    <string name="timer_off">Timer</string>
++    <string name="timer_3">3 seconds</string>
++    <string name="timer_10">10 seconds</string>
+ 
+     <string name="aspect_ratio_4_3" translatable="false">4:3</string>
+     <string name="aspect_ratio_16_9" translatable="false">16:9</string>
+@@ -34,25 +34,37 @@
+     <string name="video_quality_qhd" translatable="false">1440p</string>
+     <string name="video_quality_uhd" translatable="false">2160p</string>
+ 
+-    <string name="video_framerate_auto">AUTO FPS</string>
++    <string name="video_framerate_auto">Auto FPS</string>
+     <string name="video_framerate_value"><xliff:g example="60" id="fps">%d</xliff:g> FPS</string>
+ 
+-    <string name="effect_none">NONE</string>
++    <string name="effect_none">No effect</string>
++    <string name="manual_button">Manual</string>
++    <string name="manual_auto">Auto</string>
++    <string name="manual_ev">EV</string>
++    <string name="manual_iso">ISO</string>
++    <string name="manual_shutter">Shutter</string>
++    <string name="manual_focus">Focus</string>
++    <string name="manual_white_balance">White</string>
++    <string name="manual_torch">Light</string>
++    <string name="manual_wb_daylight">Daylight</string>
++    <string name="manual_wb_cloudy">Cloudy</string>
++    <string name="manual_wb_fluorescent">Fluorescent</string>
++    <string name="manual_wb_incandescent">Bulb</string>
+     <string name="effect_bokeh" translatable="false">BOKEH</string>
+     <string name="effect_hdr" translatable="false">HDR</string>
+-    <string name="effect_night">NIGHT</string>
+-    <string name="effect_face_retouch">FACE RETOUCH</string>
+-    <string name="effect_auto">AUTO</string>
++    <string name="effect_night">Night</string>
++    <string name="effect_face_retouch">Face retouch</string>
++    <string name="effect_auto">Auto</string>
+ 
+-    <string name="grid_off">GRID OFF</string>
+-    <string name="grid_on_3">GRID 3x3</string>
+-    <string name="grid_on_4">GRID 4x4</string>
+-    <string name="grid_on_goldenratio">GRID φ</string>
++    <string name="grid_off">Grid</string>
++    <string name="grid_on_3">Grid 3×3</string>
++    <string name="grid_on_4">Grid 4×4</string>
++    <string name="grid_on_goldenratio">Grid φ</string>
+ 
+-    <string name="mic_off">MIC OFF</string>
+-    <string name="mic_on">MIC ON</string>
++    <string name="mic_off">Mic off</string>
++    <string name="mic_on">Mic on</string>
+ 
+-    <string name="settings">SETTINGS</string>
++    <string name="settings">Settings</string>
+ 
+     <!-- Toast messages -->
+     <string name="app_permissions_toast">Permissions not granted by the user.</string>
+@@ -252,4 +264,13 @@
+     <string name="video_mirror_mode_off">Off</string>
+     <string name="video_mirror_mode_on">On</string>
+     <string name="video_mirror_mode_on_ffc_only">Front facing camera only</string>
++    <string name="scan_page_number">Page <xliff:g id="number">%1$d</xliff:g></string>
++    <string name="scan_retake">Retake</string>
++    <string name="scan_add_page">Add page</string>
++    <string name="scan_save">Save</string>
++    <string name="scan_save_failed">Couldn\'t save the scan</string>
++    <plurals name="scan_saved">
++        <item quantity="one">Saved to Documents/Tarama (1 page)</item>
++        <item quantity="other">Saved to Documents/Tarama (<xliff:g id="count">%1$d</xliff:g> pages)</item>
++    </plurals>
  </resources>
 diff --git a/app/src/main/res/values/themes.xml b/app/src/main/res/values/themes.xml
-index 7d061a2..2e18f14 100644
+index 7d061a2..e2e1b12 100644
 --- a/app/src/main/res/values/themes.xml
 +++ b/app/src/main/res/values/themes.xml
-@@ -19,6 +19,11 @@
+@@ -19,34 +19,45 @@
              shortEdges
          </item>
          <item name="enableEdgeToEdge">true</item>
@@ -64,7 +2378,47 @@ index 7d061a2..2e18f14 100644
 +        <item name="colorSecondaryContainer">@color/oxygen_red</item>
 +        <item name="colorOnSecondaryContainer">@android:color/white</item>
 +        <item name="colorSurface">@color/oxygen_black</item>
++        <item name="colorSurfaceInverse">@color/oxygen_surface</item>
++        <item name="colorOnSurfaceInverse">@android:color/white</item>
++        <item name="colorPrimaryInverse">@color/oxygen_red</item>
 +        <item name="android:colorBackground">@color/oxygen_black</item>
      </style>
  
      <!-- Secondary bar icons base theme -->
+     <style name="Theme.Aperture.Camera.SecondaryBarButton">
+         <item name="tint">@color/secondary_bar_button_icon</item>
+-        <item name="backgroundTint">?attr/colorOnPrimary</item>
+         <item name="drawableTint">@color/secondary_bar_button_icon</item>
+-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+         <item name="android:textColor">@color/secondary_bar_button_icon</item>
+         <item name="android:textSize">12sp</item>
+     </style>
+ 
+     <!-- Secondary top bar icons theme -->
+     <style name="Theme.Aperture.Camera.SecondaryTopBarButton" parent="Theme.Aperture.Camera.SecondaryBarButton">
+-        <item name="android:layout_width">96dp</item>
++        <item name="android:layout_width">88dp</item>
++        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
++        <item name="backgroundTint">?attr/colorOnPrimary</item>
++        <item name="android:drawablePadding">6dp</item>
++        <item name="android:fontFamily">sans-serif-medium</item>
++        <item name="android:letterSpacing">0</item>
++        <item name="android:textAllCaps">false</item>
+         <item name="android:layout_height">wrap_content</item>
+         <item name="android:hyphenationFrequency">normal</item>
+         <item name="android:maxLines">3</item>
+         <item name="android:paddingHorizontal">0dp</item>
+-        <item name="android:textStyle">bold</item>
+-        <item name="android:typeface">monospace</item>
+     </style>
+ 
+     <!-- Secondary bottom bar icons theme -->
+     <style name="Theme.Aperture.Camera.SecondaryBottomBarButton" parent="Theme.Aperture.Camera.SecondaryBarButton">
+         <item name="android:layout_width">48dp</item>
+         <item name="android:layout_height">48dp</item>
+-        <item name="android:padding">4dp</item>
++        <item name="android:background">@drawable/camera_round_button_background</item>
++        <item name="android:padding">12dp</item>
+     </style>
+ 
+     <!-- Info chip -->

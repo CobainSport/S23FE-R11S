@@ -1,8 +1,70 @@
 diff --git a/configs/audio/audio_effects.xml b/configs/audio/audio_effects.xml
-index 273aae2..4e9123e 100644
+index 273aae2..9cbc459 100644
 --- a/configs/audio/audio_effects.xml
 +++ b/configs/audio/audio_effects.xml
-@@ -67,9 +67,7 @@
+@@ -2,31 +2,26 @@
+ <audio_effects_conf version="2.0" xmlns="http://schemas.android.com/audio/audio_effects_conf/v2_0">
+ 
+     <libraries>
+-    <!-- This is a proxy library that will be an abstraction for the HW and SW effects -->
+-        <library name="proxy" path="libeffectproxy.so"/>
+-    <!-- This is the HW implementation library for the effect -->
++    <!-- HW implementation; only the HAL volume monitor uses it -->
+         <library name="offload" path="libaudioeffectoffload.so"/>
+         <library name="bundle" path="libbundlewrapper.so"/>
+         <library name="reverb" path="libreverbwrapper.so"/>
+         <library name="visualizer_sw" path="libvisualizer.so"/>
+         <library name="downmix" path="libdownmix.so"/>
+-        <library name="myspace" path="libmyspace.so"/>
+-        <library name="soundalive_sec" path="libaudiosaplus_sec.so"/>
+         <library name="loudness_enhancer" path="libldnhncr.so"/>
+         <library name="dynamics_processing" path="libdynproc.so"/>
+         <library name="soundbooster_plus" path="libsamsungSoundbooster_plus.so"/>
+         <library name="pre_processing" path="libaudiopreprocessing.so"/>
+-        <library name="dap" path="libswdap.so"/>
+         <library name="haptic_generator" path="libhapticgenerator.so"/>
+-        <library name="spatializer" path="libswspatializer.so"/>
++        <library name="oxygensound" path="liboxygensound.so"/>
+     </libraries>
+ 
++    <!-- OxygenRR: the only system-wide music processing is "oxygensound", driven by Settings > Sound.
++         Dolby, SoundAlive, Samsung 3D (sa3d) and the Samsung spatializer were removed so no second
++         layer runs by default. The AOSP effects below stay registered for apps that create them on
++         their own audio session; nothing attaches them by default. -->
+     <effects>
+         <effect name="soundbooster_plus" library="soundbooster_plus" uuid="50de45f0-5d4c-11e5-a837-0800200c9a66"/>
+-        <effectProxy name="soundalive" library="proxy" uuid="05227ea0-50bb-11e3-ac69-0002a5d5c51b">
+-            <libsw library="soundalive_sec" uuid="cf65eb39-ce2f-48a8-a903-ceb818c06745"/>
+-            <libhw library="offload" uuid="0b2dbc60-50bb-11e3-988b-0002a5d5c51b"/>
+-        </effectProxy>
+         <effect name="bassboost" library="bundle" uuid="8631f300-72e2-11df-b57e-0002a5d5c51b"/>
+         <effect name="virtualizer" library="bundle" uuid="1d4033c0-8557-11df-9f2d-0002a5d5c51b"/>
+         <effect name="equalizer" library="bundle" uuid="ce772f20-847d-11df-bb17-0002a5d5c51b"/>
+@@ -39,22 +34,13 @@
+         <effect name="downmix" library="downmix" uuid="93f04452-e4fe-41cc-91f9-e475b6d1d69f"/>
+         <effect name="loudness_enhancer" library="loudness_enhancer" uuid="fa415329-2034-4bea-b5dc-5b381c8d1e2c"/>
+         <effect name="dynamics_processing" library="dynamics_processing" uuid="e0e6539b-1781-7261-676f-6d7573696340"/>
+-        <effectProxy name="sa3d" library="proxy" uuid="1c91fca0-664a-11e4-b8c2-0002a5d5c51b">
+-            <libsw library="myspace" uuid="3462a6e0-655a-11e4-8b67-0002a5d5c51b"/>
+-            <libhw library="offload" uuid="c7a84e61-eebe-4fcc-bc53-efcb841b4625"/>
+-        </effectProxy>
+     <!-- Automatic Gain Control, fake Acoustic Echo Canceler and Noise Suppressor -->
+         <effect name="agc" library="pre_processing" uuid="aa8130e0-66fc-11e0-bad0-0002a5d5c51b"/>
+         <effect name="aec" library="pre_processing" uuid="bb392ec0-8d4d-11e0-a896-0002a5d5c51b"/>
+         <effect name="ns" library="pre_processing" uuid="c06c8400-8e06-11e0-9cb6-0002a5d5c51b"/>
+-    <!-- Supporting Dolby offload effect -->
+-        <effectProxy name="dap_proxy" library="proxy" uuid="9d4921da-8225-4f29-aefa-39537a04bcaa">
+-            <libsw library="dap" uuid="6ab06da4-c516-4611-8166-452799218539"/>
+-            <libhw library="offload" uuid="a0c30891-8246-4aef-b8ad-d53e26da0253"/>
+-        </effectProxy>
+         <effect name="volumemonitor_hw" library="offload" uuid="052a63b0-f95a-11e9-8f0b-362b9e155667"/>
+         <effect name="haptic_generator" library="haptic_generator" uuid="97c4acd1-8b82-4f2f-832e-c2fe5d7a9931"/>
+-        <effect name="spatializer" library="spatializer" uuid="ccd4cf09-a79d-46c2-9aae-06a1698d6c8f"/>
++        <effect name="oxygensound" library="oxygensound" uuid="6f78796e-7272-4e67-8a3d-6f78736e6432"/>
+     </effects>
+ 
+     <preprocess>
+@@ -67,21 +53,8 @@
              <apply effect="ns"/>
          </stream>
          <stream type="voice_communication">
@@ -12,6 +74,33 @@ index 273aae2..4e9123e 100644
          </stream>
      </preprocess>
  
+-    <postprocess>
+-        <stream type="music">
+-            <apply effect="sa3d"/>
+-        </stream>
+-        <stream type="ring">
+-            <apply effect="sa3d"/>
+-        </stream>
+-        <stream type="alarm">
+-            <apply effect="sa3d"/>
+-        </stream>
+-    </postprocess>
+ </audio_effects_conf>
+diff --git a/configs/audio/audio_policy_configuration.xml b/configs/audio/audio_policy_configuration.xml
+index 2a6fd9e..cf962d5 100644
+--- a/configs/audio/audio_policy_configuration.xml
++++ b/configs/audio/audio_policy_configuration.xml
+@@ -59,6 +59,10 @@
+                     <profile name="" format="AUDIO_FORMAT_MP3"
+                              samplingRates="8000 11025 12000 16000 22050 24000 32000 44100 48000"
+                              channelMasks="AUDIO_CHANNEL_OUT_STEREO AUDIO_CHANNEL_OUT_MONO"/>
++                    <!-- Match stock audio_policy_configuration_sec.xml; Exynos audio_proxy supports SND_AUDIOCODEC_FLAC. -->
++                    <profile name="" format="AUDIO_FORMAT_FLAC"
++                             samplingRates="8000 11025 12000 16000 22050 24000 32000 44100 48000"
++                             channelMasks="AUDIO_CHANNEL_OUT_STEREO AUDIO_CHANNEL_OUT_MONO"/>
+                     <profile name="" format="AUDIO_FORMAT_AAC_LC"
+                              samplingRates="8000 11025 12000 16000 22050 24000 32000 44100 48000"
+                              channelMasks="AUDIO_CHANNEL_OUT_STEREO AUDIO_CHANNEL_OUT_MONO"/>
 diff --git a/configs/init/firmware.sh.in b/configs/init/firmware.sh.in
 index a4687a0..a1eb7ed 100644
 --- a/configs/init/firmware.sh.in
@@ -24,6 +113,29 @@ index a4687a0..a1eb7ed 100644
 +if strings /dev/block/modem | grep -Eq "FYI3|GZH3|EYI1|GZI4|EYG1"; then
      setprop vendor.firmware_flashable true
  fi
+diff --git a/configs/init/fstab.s5e9925 b/configs/init/fstab.s5e9925
+index e02db0a..c4876b5 100644
+--- a/configs/init/fstab.s5e9925
++++ b/configs/init/fstab.s5e9925
+@@ -27,4 +27,4 @@ product	                            /product	        erofs    ro
+ /devices/platform/10b00000.usb*     auto                vfat    default                                                                                                         voldmanaged=usb:auto
+ 
+ # ZRAM
+-/dev/block/zram0                    none                swap    defaults                                                                                                        zramsize=50%,zram_backingdev_size=512M
++/dev/block/zram0                    none                swap    defaults                                                                                                        zramsize=50%
+diff --git a/configs/init/init.s5e9925.rc b/configs/init/init.s5e9925.rc
+index c9bcf4f..7699d44 100644
+--- a/configs/init/init.s5e9925.rc
++++ b/configs/init/init.s5e9925.rc
+@@ -1197,7 +1197,7 @@ on property:sys.boot_completed=1
+ 
+     # Enable ZRAM on boot_complete
+     swapon_all /vendor/etc/fstab.${ro.hardware}
+-    write /proc/sys/vm/swappiness 100
++    write /proc/sys/vm/swappiness 60
+ 
+ # KERNEL CORE MEMORY
+ on boot
 diff --git a/configs/init/tee.sh.in b/configs/init/tee.sh.in
 index a547fce..85e7bed 100644
 --- a/configs/init/tee.sh.in
@@ -36,20 +148,50 @@ index a547fce..85e7bed 100644
 +if ! strings /dev/block/modem | grep -Eq "FYI3|EYI1|EYG1"; then
      setprop vendor.teegris.new true
  fi
+diff --git a/configs/permissions/Android.bp b/configs/permissions/Android.bp
+new file mode 100644
+index 0000000..b343ce4
+--- /dev/null
++++ b/configs/permissions/Android.bp
+@@ -0,0 +1,11 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++prebuilt_etc {
++    name: "permissions-camera-samsung.xml",
++    src: "permissions-camera-samsung.xml",
++    system_ext_specific: true,
++    relative_install_path: "permissions",
++}
+diff --git a/configs/permissions/permissions-camera-samsung.xml b/configs/permissions/permissions-camera-samsung.xml
+new file mode 100644
+index 0000000..e0fdd2f
+--- /dev/null
++++ b/configs/permissions/permissions-camera-samsung.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<permissions>
++    <!-- The camera HAL runs as cameraserver and reads the rear light sensor, which is guarded by this permission -->
++    <assign-permission name="com.samsung.permission.HRM_EXT" uid="cameraserver" />
++</permissions>
 diff --git a/configs/power/powerhint.json b/configs/power/powerhint.json
-index e6a9efe..34ce7f0 100644
+index e6a9efe..a59500c 100644
 --- a/configs/power/powerhint.json
 +++ b/configs/power/powerhint.json
-@@ -28,9 +28,43 @@
+@@ -27,10 +27,46 @@
+             "Name": "GPUMaxFreq",
              "Path": "/sys/kernel/gpu/gpu_max_clock",
              "Values": [
++                "1402000",
                  "1306000",
 -                "1095000"
 +                "605000",
 +                "404000"
              ],
 -            "DefaultIndex": 0,
-+            "DefaultIndex": 1,
++            "DefaultIndex": 2,
 +            "ResetOnInit": true
 +        },
 +        {
@@ -78,15 +220,16 @@ index e6a9efe..34ce7f0 100644
 +            "Name": "CPUPrimeMaxFreq",
 +            "Path": "/sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq",
 +            "Values": [
++                "2900000",
 +                "2803000",
 +                "1920000",
 +                "960000"
 +            ],
-+            "DefaultIndex": 1,
++            "DefaultIndex": 2,
              "ResetOnInit": true
          },
          {
-@@ -54,7 +88,7 @@
+@@ -54,23 +90,37 @@
                  "5 => Camera Mode",
                  "6 => Normal Mode"
              ],
@@ -95,7 +238,42 @@ index e6a9efe..34ce7f0 100644
              "ResetOnInit": true
          },
          {
-@@ -214,6 +248,66 @@
+             "Name": "EmsTuneReqLevel",
+             "Path": "/sys/kernel/ems/emstune/req_level",
+             "Values": [
+-                "0",
++                "2",
+                 "1",
+-                "2"
++                "0"
+             ],
+             "Comments": [
+-                "0 => EMS Level Normal",
++                "2 => EMS Level Performance (highest priority)",
+                 "1 => EMS Level Boost",
+-                "2 => EMS Level Performance"
++                "0 => EMS Level Normal (default)"
+             ],
+-            "DefaultIndex": 0,
++            "DefaultIndex": 2,
++            "ResetOnInit": true
++        },
++        {
++            "Name": "EcsCpus",
++            "Path": "/sys/kernel/ems/ecs/cpus",
++            "Values": [
++                "1f",
++                "ff"
++            ],
++            "Comments": [
++                "1f => CPUs 0-4 active (A510 x4 + one A710), CPUs 5-7 parked",
++                "ff => All CPUs 0-7 active (default)"
++            ],
++            "DefaultIndex": 1,
+             "ResetOnInit": true
+         },
+         {
+@@ -214,6 +264,138 @@
              "Duration": 0,
              "Value": "1"
          },
@@ -122,6 +300,42 @@ index e6a9efe..34ce7f0 100644
 +            "Node": "CPUPrimeMaxFreq",
 +            "Duration": 0,
 +            "Value": "960000"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Node": "EcsCpus",
++            "Duration": 0,
++            "Value": "1f"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Type": "MaskHint",
++            "Value": "INTERACTION"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Type": "EndHint",
++            "Value": "INTERACTION"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Type": "MaskHint",
++            "Value": "LAUNCH"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Type": "EndHint",
++            "Value": "LAUNCH"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Type": "MaskHint",
++            "Value": "EXPENSIVE_RENDERING"
++        },
++        {
++            "PowerHint": "LOW_POWER",
++            "Type": "EndHint",
++            "Value": "EXPENSIVE_RENDERING"
 +        },
 +        {
 +            "PowerHint": "FIXED_PERFORMANCE",
@@ -159,11 +373,47 @@ index e6a9efe..34ce7f0 100644
 +            "Duration": 0,
 +            "Value": "2803000"
 +        },
++        {
++            "PowerHint": "OXYGEN_OC",
++            "Node": "EmsTuneReqMode",
++            "Duration": 0,
++            "Value": "0"
++        },
++        {
++            "PowerHint": "OXYGEN_OC",
++            "Node": "EmsTuneReqLevel",
++            "Duration": 0,
++            "Value": "2"
++        },
++        {
++            "PowerHint": "OXYGEN_OC",
++            "Node": "GPUMaxFreq",
++            "Duration": 0,
++            "Value": "1402000"
++        },
++        {
++            "PowerHint": "OXYGEN_OC",
++            "Node": "CPULittleMaxFreq",
++            "Duration": 0,
++            "Value": "1824000"
++        },
++        {
++            "PowerHint": "OXYGEN_OC",
++            "Node": "CPUMidMaxFreq",
++            "Duration": 0,
++            "Value": "2515000"
++        },
++        {
++            "PowerHint": "OXYGEN_OC",
++            "Node": "CPUPrimeMaxFreq",
++            "Duration": 0,
++            "Value": "2900000"
++        },
          {
              "PowerHint": "INTERACTION",
              "Node": "EmsTuneReqMode",
 diff --git a/configs/props/vendor.prop b/configs/props/vendor.prop
-index 63380f3..4acdf0d 100644
+index 63380f3..9e116b4 100644
 --- a/configs/props/vendor.prop
 +++ b/configs/props/vendor.prop
 @@ -85,7 +85,7 @@ ro.surface_flinger.running_without_sync_framework=false
@@ -175,11 +425,63 @@ index 63380f3..4acdf0d 100644
  ro.surface_flinger.use_color_management=true
  ro.surface_flinger.use_content_detection_for_refresh_rate=true
  vendor.hwc.drm.device=/dev/dri/card1
+@@ -105,10 +105,5 @@ ro.vendor.epdg.support=true
+ # Wi-Fi
+ ro.boot.wificountrycode=00
+ 
+-# ZRAM
+-ro.zram.mark_idle_delay_mins=60
+-ro.zram.first_wb_delay_mins=180
+-ro.zram.periodic_wb_delay_hours=24
+-
+ # Zygote
+ zygote.critical_window.minute=10
+diff --git a/configs/sensors/hals.conf b/configs/sensors/hals.conf
+index 6d5f1ac..5192c4b 100644
+--- a/configs/sensors/hals.conf
++++ b/configs/sensors/hals.conf
+@@ -2,3 +2,4 @@
+ /vendor/lib64/sensors.inputvirtual.so
+ /vendor/lib64/sensors.grip.so
+ /vendor/lib64/sensors.flicker.so
++/vendor/lib64/sensors.samsung.so
+diff --git a/configs/thermal/thermal_info_config.json b/configs/thermal/thermal_info_config.json
+index e0a0ec4..934bcf7 100644
+--- a/configs/thermal/thermal_info_config.json
++++ b/configs/thermal/thermal_info_config.json
+@@ -57,6 +57,8 @@
+                 0.0
+             ],
+             "Multiplier": 0.001,
++            "PollingDelay": 10000,
++            "PassiveDelay": 2000,
+             "Monitor": true
+         },
+         {
 diff --git a/device-common.mk b/device-common.mk
-index fea7fb9..2347bda 100644
+index fea7fb9..39d5c73 100644
 --- a/device-common.mk
 +++ b/device-common.mk
-@@ -181,6 +181,7 @@ endif
+@@ -47,8 +47,9 @@ PRODUCT_PACKAGES += \
+     audio.r_submix.default \
+     audio.usbv2.default \
+     bluetooth_with_le_audio_policy_configuration_7_0.xml \
++    liboxygensound \
+     libsamsungSoundbooster_plus \
+-    SamsungDAP \
++    OxygenSound \
+     SoundBoosterStage
+ 
+ TARGET_EXCLUDES_AUDIOFX := true
+@@ -57,6 +58,7 @@ $(call soong_config_set_bool,exynos_audio,support_direct_multi_channel_stream,tr
+ $(call soong_config_set_bool,exynos_audio,use_camcorder_quad_mic,true)
+ $(call soong_config_set_bool,exynos_audio,use_offload_effect_library,true)
+ $(call soong_config_set_bool,exynos_audio,use_quad_mic,true)
++$(call soong_config_set_bool,exynos_audio,use_sec_audio_dynamic_nrec,true)
+ $(call soong_config_set_bool,exynos_audio,use_sec_audio_samsungrecord,true)
+ $(call soong_config_set_bool,exynos_audio,use_sec_audio_support_gamechat_spk_aec,true)
+ $(call soong_config_set_bool,exynos_audio,use_usb_offload,true)
+@@ -181,12 +183,26 @@ endif
  
  # Overlays
  PRODUCT_PACKAGES += \
@@ -187,11 +489,71 @@ index fea7fb9..2347bda 100644
      FrameworkResOverlayCommon \
      LineageSDKOverlayCommon \
      SettingsOverlayCommon \
+     SystemUIOverlayCommon \
+     WiFiOverlayCommon
+ 
++# OxygenRR accent colors and "OG 8" corners, switched from the OxygenRR settings page
++PRODUCT_PACKAGES += \
++    OxygenAccentBlue \
++    OxygenAccentGreen \
++    OxygenAccentOrange \
++    OxygenAccentPurple \
++    OxygenAccentSilver \
++    OxygenAccentTeal \
++    OxygenCornersOgAndroid \
++    OxygenCornersOgLauncher \
++    OxygenCornersOgSettings \
++    OxygenCornersOgSystemUI
++
+ PRODUCT_ENFORCE_RRO_TARGETS := *
+ 
+ # OTA
+@@ -197,7 +213,8 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
+ 
+ # Permissions
+ PRODUCT_PACKAGES += \
+-    handheld_core_hardware.prebuilt.xml
++    handheld_core_hardware.prebuilt.xml \
++    permissions-camera-samsung.xml
+ 
+ PRODUCT_COPY_FILES += \
+     frameworks/native/data/etc/android.hardware.audio.pro.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.pro.xml \
+@@ -213,6 +230,7 @@ PRODUCT_PACKAGES += \
+     android.hardware.audio.low_latency.prebuilt.xml \
+     android.hardware.bluetooth_le.prebuilt.xml \
+     android.hardware.camera.flash-autofocus.prebuilt.xml \
++    android.hardware.camera.front.prebuilt.xml \
+     android.hardware.camera.full.prebuilt.xml \
+     android.hardware.camera.raw.prebuilt.xml \
+     android.hardware.fingerprint.prebuilt.xml \
+@@ -279,7 +297,8 @@ $(call soong_config_set,cbd,protocol,sipc)
+ # Sensors
+ PRODUCT_PACKAGES += \
+     android.hardware.sensors-service.samsung-multihal \
+-    hals.conf
++    hals.conf \
++    sensors.samsung
+ 
+ # Soong namespaces
+ PRODUCT_SOONG_NAMESPACES += \
+diff --git a/include/audio_mixer.h b/include/audio_mixer.h
+index ce60395..aed642c 100644
+--- a/include/audio_mixer.h
++++ b/include/audio_mixer.h
+@@ -93,7 +93,7 @@ typedef enum {
+ #define OFFLOAD_UPSCALE_CONTROL_NAME "ABOX ComprTx0 Format"
+ 
+ //AEC_Control
+-#define ABOX_DNN_CONTROL_NAME "ABOX DNN PROCESS" // 1 : off / 0 : on
++#define ABOX_DNN_CONTROL_NAME "ABOX OEM PROCESS" // 1 : off / 0 : on
+ #define ABOX_DVTX_CONTROL_NAME "ABOX DVTx PROCESS"
+ #define MIXER_CTL_ABOX_NREC_CONTROL_PARAMS_CNT 1
+ 
 diff --git a/proprietary-files-device.txt b/proprietary-files-device.txt
-index 25e1bf9..b6cfe03 100644
+index 25e1bf9..f7af1cb 100644
 --- a/proprietary-files-device.txt
 +++ b/proprietary-files-device.txt
-@@ -2,87 +2,87 @@
+@@ -2,87 +2,83 @@
  # device's proprietary-files.txt, unless pinned
  
  # Audio
@@ -205,16 +567,12 @@ index 25e1bf9..b6cfe03 100644
 -vendor/lib64/soundfx/libaudiosaplus_sec.so
 -vendor/lib64/soundfx/libswdap.so
 -vendor/lib64/soundfx/libswspatializer.so
-+vendor/etc/dolby/dax-default.xml|95dcb515ba9194cd10bb0fe5a920bfd49e6c888c
 +vendor/etc/floating_feature.xml|f9b3f13f78f64656380349f1667da9d099df5226
 +vendor/etc/mixer_usb_default.xml|2edbd3955b2277ffa3e33dcf7f33f06f8194afc7
 +vendor/etc/mixer_usb_gray.xml|978db066434bcfd54f9357f9147e527d20868fd9
 +vendor/etc/mixer_usb_white.xml|7cd46de9e0349a1bc63aa62c7aa5d1fe13f8070b
 +vendor/etc/SoundBoosterParam.txt|64f9392b6a424285b7c6672a375924be78c18b17
 +vendor/firmware/SoundBoosterParam.bin|9557685e21e7704d23684e24e488cb1187d2d573
-+vendor/lib64/soundfx/libaudiosaplus_sec.so|7dd47f84fbc88e9f484829d24f154ad3ad580fec
-+vendor/lib64/soundfx/libswdap.so|cbad7f1c6a7c7c2a2a9d12ff53f74b43fc7b6854
-+vendor/lib64/soundfx/libswspatializer.so|43f538170f32b4c1aab903c7396ea9034568a05d
  
  # Camera
 -vendor/lib64/hw/camera.s5e9925.so
@@ -345,11 +703,90 @@ index 25e1bf9..b6cfe03 100644
 -vendor/etc/wifi/wpa_supplicant_overlay.conf
 +vendor/etc/wifi/p2p_supplicant_overlay.conf|2e22ebbbfc91fbc89a7e15920e4a5fa0481a9f64
 +vendor/etc/wifi/wpa_supplicant_overlay.conf|21abad2deb45d853436f6ba5c53ddb4ca4fc5d95
+diff --git a/proprietary-files.txt b/proprietary-files.txt
+index e4ca02f..d383cdb 100644
+--- a/proprietary-files.txt
++++ b/proprietary-files.txt
+@@ -11,7 +11,6 @@ vendor/lib64/libsecaudiocoreutils.so
+ vendor/lib64/libsecaudioinfo.so
+ vendor/lib64/libspatializerparamstorage.so
+ vendor/lib64/soundfx/libaudioeffectoffload.so
+-vendor/lib64/soundfx/libmyspace.so
+ 
+ # Audio (A546EXXSGEYK7)
+ vendor/lib64/lib_SoundAlive_SRC384_ver320.so|26ef33d16f3a4f76891d8e5b4559f96ad0bb2791
+diff --git a/rro_overlays/CarrierSettingsOverlayCommon/Android.bp b/rro_overlays/CarrierSettingsOverlayCommon/Android.bp
+new file mode 100644
+index 0000000..3364942
+--- /dev/null
++++ b/rro_overlays/CarrierSettingsOverlayCommon/Android.bp
+@@ -0,0 +1,9 @@
++//
++// SPDX-FileCopyrightText: The LineageOS Project
++// SPDX-License-Identifier: Apache-2.0
++//
++
++runtime_resource_overlay {
++    name: "CarrierSettingsOverlayCommon",
++    vendor: true,
++}
+diff --git a/rro_overlays/CarrierSettingsOverlayCommon/AndroidManifest.xml b/rro_overlays/CarrierSettingsOverlayCommon/AndroidManifest.xml
+new file mode 100644
+index 0000000..0a2e64c
+--- /dev/null
++++ b/rro_overlays/CarrierSettingsOverlayCommon/AndroidManifest.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++          package="com.android.carriersettings.overlay.common">
++    <overlay android:targetPackage="com.android.carriersettings"
++             android:targetName="CarrierSettingsConfig"
++             android:isStatic="true"
++             android:priority="100" />
++</manifest>
+diff --git a/rro_overlays/CarrierSettingsOverlayCommon/res/xml/carrier_config_override.xml b/rro_overlays/CarrierSettingsOverlayCommon/res/xml/carrier_config_override.xml
+new file mode 100644
+index 0000000..af7f17a
+--- /dev/null
++++ b/rro_overlays/CarrierSettingsOverlayCommon/res/xml/carrier_config_override.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<carrier_config>
++    <!-- libsec-ril may advertise stale QoS TFTs after IMS PDN re-setup; avoid 8s 145 drops -->
++    <int name="imsvoice.dedicated_bearer_wait_timer_millis_int" value="-1" />
++</carrier_config>
 diff --git a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml b/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
-index 7d01864..f8fbecb 100644
+index 7d01864..ed1a748 100644
 --- a/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
 +++ b/rro_overlays/FrameworkResOverlayCommon/res/values/config.xml
-@@ -212,4 +212,23 @@
+@@ -77,6 +77,9 @@
+          states. -->
+     <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+ 
++    <!-- Off by default: DSIM and DECON hold wakelocks in DOZE, so the SoC never suspends. -->
++    <bool name="config_dozeAlwaysOnEnabled">false</bool>
++
+     <!-- Power Management: Specifies whether to decouple the auto-suspend state of the
+          device from the display on/off state.
+ 
+@@ -185,7 +188,7 @@
+     <bool name="config_pinnerAssistantApp">true</bool>
+ 
+     <!-- Enable Zram writeback feature to allow unused pages in zram be written to flash. -->
+-    <bool name="config_zramWriteback">true</bool>
++    <bool name="config_zramWriteback">false</bool>
+ 
+     <!-- The default refresh rate for a given device. Change this value to set a higher default
+          refresh rate. If the hardware composer on the device supports display modes with a higher
+@@ -212,4 +215,24 @@
  
      <!-- Whether the device enable the non-standalone (NSA) mode of 5G NR.-->
      <bool name="config_telephony5gNonStandalone">true</bool>
@@ -357,11 +794,12 @@ index 7d01864..f8fbecb 100644
 +    <!-- OxygenRR Pitch Black x OnePlus Red UI defaults -->
 +    <integer name="config_defaultNightMode">2</integer>
 +    <string-array name="theming_defaults" translatable="false">
-+        <item>*|VIBRANT|#EB0028</item>
++        <item>*|VIBRANT|#FF0030</item>
 +    </string-array>
-+    <dimen name="config_dialogCornerRadius">8dp</dimen>
-+    <dimen name="config_buttonCornerRadius">6dp</dimen>
-+    <dimen name="config_progressBarCornerRadius">2dp</dimen>
++    <dimen name="config_dialogCornerRadius">28dp</dimen>
++    <dimen name="config_bottomDialogCornerRadius">28dp</dimen>
++    <dimen name="config_buttonCornerRadius">20dp</dimen>
++    <dimen name="config_progressBarCornerRadius">4dp</dimen>
 +
 +    <!-- OxygenRR System Typography (Google Sans Flex) -->
 +    <string name="config_bodyFontFamily" translatable="false">google-sans-flex</string>
@@ -370,9 +808,451 @@ index 7d01864..f8fbecb 100644
 +    <string name="config_headlineFontFamilyMedium" translatable="false">google-sans-flex-medium</string>
 +    <string name="config_clockFontFamily" translatable="false">google-sans-flex-clock</string>
 +
-+    <!-- OxygenRR Sharp Rounded-Square Adaptive Icon Shape -->
-+    <string name="config_icon_mask" translatable="false">"M 50 0 L 82 0 A 18 18 0 0 1 100 18 L 100 82 A 18 18 0 0 1 82 100 L 18 100 A 18 18 0 0 1 0 82 L 0 18 A 18 18 0 0 1 18 0 L 50 0 Z"</string>
++    <!-- OxygenRR Circle Adaptive Icon Shape -->
++    <string name="config_icon_mask" translatable="false">"M 50 0 A 50 50 0 0 1 100 50 A 50 50 0 0 1 50 100 A 50 50 0 0 1 0 50 A 50 50 0 0 1 50 0 Z"</string>
  </resources>
+diff --git a/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml b/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml
+index e1f474a..d6ae8b7 100644
+--- a/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml
++++ b/rro_overlays/LineageSDKOverlayCommon/res/values/config.xml
+@@ -19,6 +19,9 @@
+     <!-- Whether device has a screen with a higher aspect ratio -->
+     <bool name="config_haveHigherAspectRatioScreen">true</bool>
+ 
++    <!-- Whether charging control should be enabled by default -->
++    <bool name="config_chargingControlEnabled">true</bool>
++
+     <!-- Whether the device supports wireless charging or not -->
+     <bool name="config_deviceSupportsWirelessCharging">true</bool>
+ </resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/color-night-v36/settingslib_expressive_color_switch_thumb.xml b/rro_overlays/SettingsOverlayCommon/res/color-night-v36/settingslib_expressive_color_switch_thumb.xml
+new file mode 100644
+index 0000000..63474f0
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/color-night-v36/settingslib_expressive_color_switch_thumb.xml
+@@ -0,0 +1,23 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item
++        android:alpha="0.38"
++        android:color="#8C8C8C"
++        android:state_enabled="false"
++        android:state_checked="false" />
++    <item
++        android:alpha="0.38"
++        android:color="#F2F2F2"
++        android:state_enabled="false"
++        android:state_checked="true" />
++    <item
++        android:color="@color/settingslib_materialColorOnPrimary"
++        android:state_checked="true" />
++    <item
++        android:color="#A6A6A6"
++        android:state_checked="false" />
++</selector>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/color-v36/settingslib_expressive_color_switch_thumb.xml b/rro_overlays/SettingsOverlayCommon/res/color-v36/settingslib_expressive_color_switch_thumb.xml
+new file mode 100644
+index 0000000..8b306c1
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/color-v36/settingslib_expressive_color_switch_thumb.xml
+@@ -0,0 +1,23 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<selector xmlns:android="http://schemas.android.com/apk/res/android">
++    <item
++        android:alpha="0.38"
++        android:color="#BDBDBD"
++        android:state_enabled="false"
++        android:state_checked="false" />
++    <item
++        android:alpha="0.38"
++        android:color="#FFFFFF"
++        android:state_enabled="false"
++        android:state_checked="true" />
++    <item
++        android:color="@color/settingslib_materialColorOnPrimary"
++        android:state_checked="true" />
++    <item
++        android:color="#FFFFFF"
++        android:state_checked="false" />
++</selector>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background.xml b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background.xml
+new file mode 100644
+index 0000000..5492201
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background.xml
+@@ -0,0 +1,18 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++    android:color="?android:colorControlHighlight"
++    android:paddingStart="32dp"
++    android:paddingEnd="32dp">
++    <item
++        android:start="?android:attr/listPreferredItemPaddingStart"
++        android:end="?android:attr/listPreferredItemPaddingEnd">
++        <shape android:shape="rectangle">
++            <solid android:color="@color/settingslib_materialColorSurfaceBright" />
++            <corners android:radius="@dimen/settingslib_preference_corner_radius" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_bottom.xml b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_bottom.xml
+new file mode 100644
+index 0000000..ef0137e
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_bottom.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++    android:color="?android:colorControlHighlight"
++    android:paddingStart="32dp"
++    android:paddingEnd="32dp">
++    <item
++        android:start="?android:attr/listPreferredItemPaddingStart"
++        android:end="?android:attr/listPreferredItemPaddingEnd">
++        <shape android:shape="rectangle">
++            <solid android:color="@color/settingslib_materialColorSurfaceBright" />
++            <corners
++                android:topLeftRadius="0dp"
++                android:topRightRadius="0dp"
++                android:bottomLeftRadius="@dimen/settingslib_preference_corner_radius"
++                android:bottomRightRadius="@dimen/settingslib_preference_corner_radius" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_center.xml b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_center.xml
+new file mode 100644
+index 0000000..3521f09
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_center.xml
+@@ -0,0 +1,18 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++    android:color="?android:colorControlHighlight"
++    android:paddingStart="32dp"
++    android:paddingEnd="32dp">
++    <item
++        android:start="?android:attr/listPreferredItemPaddingStart"
++        android:end="?android:attr/listPreferredItemPaddingEnd">
++        <shape android:shape="rectangle">
++            <solid android:color="@color/settingslib_materialColorSurfaceBright" />
++            <corners android:radius="0dp" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_top.xml b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_top.xml
+new file mode 100644
+index 0000000..f498c79
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/drawable-v36/settingslib_round_background_top.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++    android:color="?android:colorControlHighlight"
++    android:paddingStart="32dp"
++    android:paddingEnd="32dp">
++    <item
++        android:start="?android:attr/listPreferredItemPaddingStart"
++        android:end="?android:attr/listPreferredItemPaddingEnd">
++        <shape android:shape="rectangle">
++            <solid android:color="@color/settingslib_materialColorSurfaceBright" />
++            <corners
++                android:topLeftRadius="@dimen/settingslib_preference_corner_radius"
++                android:topRightRadius="@dimen/settingslib_preference_corner_radius"
++                android:bottomLeftRadius="0dp"
++                android:bottomRightRadius="0dp" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values-night-v34/colors.xml b/rro_overlays/SettingsOverlayCommon/res/values-night-v34/colors.xml
+new file mode 100644
+index 0000000..e70d3ed
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values-night-v34/colors.xml
+@@ -0,0 +1,31 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- OxygenRR Dark AMOLED surface, card, text and accent tokens for SettingsLib v34+ -->
++    <color name="settingslib_materialColorBackground">#000000</color>
++    <color name="settingslib_materialColorSurface">#000000</color>
++    <color name="settingslib_materialColorSurfaceContainer">#000000</color>
++    <color name="settingslib_materialColorSurfaceContainerLow">#000000</color>
++    <color name="settingslib_materialColorSurfaceDim">#000000</color>
++
++    <color name="settingslib_materialColorSurfaceBright">#141414</color>
++    <color name="settingslib_materialColorSurfaceContainerLowest">#141414</color>
++    <color name="settingslib_materialColorSurfaceContainerHigh">#1E1E1E</color>
++    <color name="settingslib_materialColorSurfaceContainerHighest">#2C2C2C</color>
++    <color name="settingslib_materialColorSurfaceVariant">#141414</color>
++
++    <color name="settingslib_materialColorOnBackground">#F2F2F2</color>
++    <color name="settingslib_materialColorOnSurface">#F2F2F2</color>
++    <color name="settingslib_materialColorOnSurfaceVariant">#A6A6A6</color>
++    <color name="settingslib_materialColorOutline">#8C8C8C</color>
++    <color name="settingslib_materialColorOutlineVariant">#242424</color>
++
++    <!-- Follows OxygenRR accent overlay (defaults to #FF0030 via BlackTheme) -->
++    <color name="settingslib_materialColorPrimary">@android:color/system_primary_dark</color>
++    <color name="settingslib_materialColorOnPrimary">@android:color/system_on_primary_dark</color>
++    <color name="settingslib_materialColorPrimaryContainer">@android:color/system_primary_dark</color>
++    <color name="settingslib_materialColorOnPrimaryContainer">@android:color/system_on_primary_dark</color>
++</resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml b/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml
+new file mode 100644
+index 0000000..89a7838
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values-night/colors.xml
+@@ -0,0 +1,62 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Transparent icon layer backgrounds so the 36dp 12dp-radius icon box renders cleanly -->
++    <color name="homepage_generic_icon_background">@android:color/transparent</color>
++    <color name="homepage_oxygenrr_background">@android:color/transparent</color>
++    <color name="homepage_oxygenrr_foreground">#F2F2F2</color>
++
++    <color name="homepage_blue_variant_bg">@android:color/transparent</color>
++    <color name="homepage_blue_bg">@android:color/transparent</color>
++    <color name="homepage_pink_bg">@android:color/transparent</color>
++    <color name="homepage_orange_bg">@android:color/transparent</color>
++    <color name="homepage_yellow_bg">@android:color/transparent</color>
++    <color name="homepage_green_bg">@android:color/transparent</color>
++    <color name="homepage_grey_bg">@android:color/transparent</color>
++    <color name="homepage_cyan_bg">@android:color/transparent</color>
++    <color name="homepage_red_bg">@android:color/transparent</color>
++    <color name="homepage_purple_bg">@android:color/transparent</color>
++
++    <!-- Monochrome #F2F2F2 homepage icon glyphs; accent red is reserved for active states -->
++    <color name="homepage_blue_variant_fg">#F2F2F2</color>
++    <color name="homepage_blue_fg">#F2F2F2</color>
++    <color name="homepage_pink_fg">#F2F2F2</color>
++    <color name="homepage_orange_fg">#F2F2F2</color>
++    <color name="homepage_yellow_fg">#F2F2F2</color>
++    <color name="homepage_green_fg">#F2F2F2</color>
++    <color name="homepage_grey_fg">#F2F2F2</color>
++    <color name="homepage_cyan_fg">#F2F2F2</color>
++    <color name="homepage_red_fg">#F2F2F2</color>
++    <color name="homepage_purple_fg">#F2F2F2</color>
++    <color name="homepage_battery_foreground">#F2F2F2</color>
++    <color name="homepage_system_foreground">#F2F2F2</color>
++
++    <color name="oxygenrr_card_background">#141414</color>
++    <color name="oxygenrr_card_tile_background">#242424</color>
++    <color name="oxygenrr_card_text_primary">#F2F2F2</color>
++    <color name="oxygenrr_card_text_secondary">#A6A6A6</color>
++    <color name="oxygenrr_icon_box_bg">#242424</color>
++    <color name="oxygenrr_icon_fg">#F2F2F2</color>
++
++    <color name="contextual_card_background">#141414</color>
++    <color name="notification_importance_button_unselected">#2A2A2A</color>
++    <color name="settingslib_colorSurface">#000000</color>
++    <color name="settingslib_colorSurfaceHeader">#000000</color>
++    <color name="settingslib_text_color_preference_category_title">#A6A6A6</color>
++
++    <!-- Biometric / UDFPS / Fingerprint OnePlus Red accents -->
++    <color name="biometric_enroll_intro_color_bar">@android:color/system_primary_dark</color>
++    <color name="biometric_enroll_intro_color_icon">@android:color/system_primary_dark</color>
++    <color name="biometric_enroll_intro_color_outline">#333333</color>
++    <color name="fingerprint_enrollment_finish_color_outline">@android:color/system_primary_dark</color>
++    <color name="fingerprint_enrollment_fp_captured_color">@android:color/system_primary_dark</color>
++    <color name="fingerprint_enrollment_progress_bar_bg_color">#222222</color>
++    <color name="fingerprint_enrollment_progress_bar_fill_color">@android:color/system_primary_dark</color>
++    <color name="udfps_enroll_icon">@android:color/system_primary_dark</color>
++    <color name="udfps_enroll_progress">@android:color/system_primary_dark</color>
++    <color name="udfps_enroll_progress_help">#80FF0030</color>
++    <color name="udfps_moving_target_fill">#262626</color>
++</resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values-v34/colors.xml b/rro_overlays/SettingsOverlayCommon/res/values-v34/colors.xml
+new file mode 100644
+index 0000000..4ffe3a1
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values-v34/colors.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- OxygenRR Light surface, card, text and accent tokens for SettingsLib v34+ -->
++    <color name="settingslib_materialColorBackground">#F4F4F4</color>
++    <color name="settingslib_materialColorSurface">#F4F4F4</color>
++    <color name="settingslib_materialColorSurfaceContainer">#F4F4F4</color>
++    <color name="settingslib_materialColorSurfaceContainerLow">#F4F4F4</color>
++    <color name="settingslib_materialColorSurfaceDim">#EAEAEA</color>
++
++    <color name="settingslib_materialColorSurfaceBright">#FFFFFF</color>
++    <color name="settingslib_materialColorSurfaceContainerLowest">#FFFFFF</color>
++    <color name="settingslib_materialColorSurfaceContainerHigh">#EFEFEF</color>
++    <color name="settingslib_materialColorSurfaceContainerHighest">#E0E0E0</color>
++    <color name="settingslib_materialColorSurfaceVariant">#FFFFFF</color>
++
++    <color name="settingslib_materialColorOnBackground">#111111</color>
++    <color name="settingslib_materialColorOnSurface">#111111</color>
++    <color name="settingslib_materialColorOnSurfaceVariant">#5E5E5E</color>
++    <color name="settingslib_materialColorOutline">#BDBDBD</color>
++    <color name="settingslib_materialColorOutlineVariant">#E6E6E6</color>
++
++    <color name="settingslib_materialColorPrimary">@android:color/system_primary_light</color>
++    <color name="settingslib_materialColorOnPrimary">@android:color/system_on_primary_light</color>
++    <color name="settingslib_materialColorPrimaryContainer">@android:color/system_primary_light</color>
++    <color name="settingslib_materialColorOnPrimaryContainer">@android:color/system_on_primary_light</color>
++</resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml b/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml
+new file mode 100644
+index 0000000..6053a3a
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values-v36/dimens.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Override SettingsLib values-v36/dimens.xml (20dp -> 8dp) on Android 17 -->
++    <dimen name="settingslib_preference_corner_radius">20dp</dimen>
++</resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values/colors.xml b/rro_overlays/SettingsOverlayCommon/res/values/colors.xml
+new file mode 100644
+index 0000000..4b4772f
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values/colors.xml
+@@ -0,0 +1,48 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Transparent icon layer backgrounds so the 36dp 12dp-radius icon box renders cleanly -->
++    <color name="homepage_generic_icon_background">@android:color/transparent</color>
++    <color name="homepage_oxygenrr_background">@android:color/transparent</color>
++    <color name="homepage_oxygenrr_foreground">#111111</color>
++
++    <color name="homepage_blue_variant_bg">@android:color/transparent</color>
++    <color name="homepage_blue_bg">@android:color/transparent</color>
++    <color name="homepage_pink_bg">@android:color/transparent</color>
++    <color name="homepage_orange_bg">@android:color/transparent</color>
++    <color name="homepage_yellow_bg">@android:color/transparent</color>
++    <color name="homepage_green_bg">@android:color/transparent</color>
++    <color name="homepage_grey_bg">@android:color/transparent</color>
++    <color name="homepage_cyan_bg">@android:color/transparent</color>
++    <color name="homepage_red_bg">@android:color/transparent</color>
++    <color name="homepage_purple_bg">@android:color/transparent</color>
++
++    <!-- Monochrome #111111 homepage icon glyphs in light theme -->
++    <color name="homepage_blue_variant_fg">#111111</color>
++    <color name="homepage_blue_fg">#111111</color>
++    <color name="homepage_pink_fg">#111111</color>
++    <color name="homepage_orange_fg">#111111</color>
++    <color name="homepage_yellow_fg">#111111</color>
++    <color name="homepage_green_fg">#111111</color>
++    <color name="homepage_grey_fg">#111111</color>
++    <color name="homepage_cyan_fg">#111111</color>
++    <color name="homepage_red_fg">#111111</color>
++    <color name="homepage_purple_fg">#111111</color>
++    <color name="homepage_battery_foreground">#111111</color>
++    <color name="homepage_system_foreground">#111111</color>
++
++    <color name="oxygenrr_card_background">#FFFFFF</color>
++    <color name="oxygenrr_card_tile_background">#EFEFEF</color>
++    <color name="oxygenrr_card_text_primary">#111111</color>
++    <color name="oxygenrr_card_text_secondary">#5E5E5E</color>
++    <color name="oxygenrr_icon_box_bg">#EFEFEF</color>
++    <color name="oxygenrr_icon_fg">#111111</color>
++
++    <color name="contextual_card_background">#FFFFFF</color>
++    <color name="settingslib_colorSurface">#F4F4F4</color>
++    <color name="settingslib_colorSurfaceHeader">#F4F4F4</color>
++    <color name="settingslib_text_color_preference_category_title">#5E5E5E</color>
++</resources>
+diff --git a/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml b/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml
+new file mode 100644
+index 0000000..27ef786
+--- /dev/null
++++ b/rro_overlays/SettingsOverlayCommon/res/values/dimens.xml
+@@ -0,0 +1,25 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- OxygenRR sharp architectural corners across Settings cards and search bar -->
++    <dimen name="search_bar_corner_radius">28dp</dimen>
++    <dimen name="settingslib_preference_corner_radius">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_medium">12dp</dimen>
++    <dimen name="settingslib_expressive_radius_large1">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_large2">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_large3">20dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge1">28dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge2">28dp</dimen>
++    <dimen name="settingslib_expressive_radius_extralarge3">28dp</dimen>
++
++    <!-- 36dp icon box with 20dp centered monochrome glyph -->
++    <dimen name="dashboard_tile_image_size">36dp</dimen>
++    <dimen name="dashboard_tile_foreground_image_size">20dp</dimen>
++    <dimen name="dashboard_tile_foreground_image_inset">8dp</dimen>
++
++    <!-- Thin 1dp hairline divider gap between rows inside a card group -->
++    <dimen name="settingslib_expressive_space_extrasmall1">1dp</dimen>
++</resources>
+diff --git a/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml b/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml
+new file mode 100644
+index 0000000..7877b7b
+--- /dev/null
++++ b/rro_overlays/SystemUIOverlayCommon/res/values/dimens.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- OxygenRR sharp classic geometry & compact QS -->
++    <dimen name="overlay_shade_panel_shape_radius">28dp</dimen>
++    <dimen name="common_tile_default_active_icon_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_active_tile_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_inactive_icon_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_inactive_tile_corner_radius">20dp</dimen>
++    <dimen name="common_tile_default_tile_height">62dp</dimen>
++    <dimen name="overlay_qs_layout_brightness_track_height">44dp</dimen>
++    <dimen name="overlay_qs_layout_brightness_rounded_corner">28dp</dimen>
++    <dimen name="qs_corner_radius">28dp</dimen>
++    <dimen name="notification_corner_radius">20dp</dimen>
++    <dimen name="qs_tile_margin_horizontal">6dp</dimen>
++</resources>
 diff --git a/sepolicy/vendor/audioserver.te b/sepolicy/vendor/audioserver.te
 index 3733629..30caa9c 100644
 --- a/sepolicy/vendor/audioserver.te
@@ -386,6 +1266,55 @@ index 3733629..30caa9c 100644
 +
  # Hide QCOM audio prop denials
  dontaudit audioserver vendor_placeholder_prop:file read;
+diff --git a/sepolicy/vendor/file.te b/sepolicy/vendor/file.te
+index da0d812..a7ef6f2 100644
+--- a/sepolicy/vendor/file.te
++++ b/sepolicy/vendor/file.te
+@@ -7,6 +7,9 @@
+ type sysfs_camera, sysfs_type, r_fs_type, fs_type;
+ type sysfs_camera_writable, sysfs_type, rw_fs_type, fs_type;
+ 
++# Battery
++type sysfs_charging_type, sysfs_type, r_fs_type, fs_type;
++
+ # GPS
+ type sysfs_gps_chipid, sysfs_type, r_fs_type, fs_type;
+ 
+diff --git a/sepolicy/vendor/file_contexts b/sepolicy/vendor/file_contexts
+index 7f03062..cf603f9 100644
+--- a/sepolicy/vendor/file_contexts
++++ b/sepolicy/vendor/file_contexts
+@@ -43,6 +43,7 @@
+ /sys/devices/platform/(14cc0000\.contexthub|shub)/iio:device[0-9]*/buffer/length                u:object_r:sysfs_sensors_writable:s0
+ /sys/devices/platform/(14cc0000\.contexthub|shub)/iio:device[0-9]*/name                         u:object_r:sysfs_iio:s0
+ /sys/devices/platform/(14cc0000\.contexthub|shub)/iio:device[0-9]*/poll_delay                   u:object_r:sysfs_sensors_writable:s0
++/sys/devices/virtual/input/input[0-9]+/(enable|poll_delay)                                      u:object_r:sysfs_sensors_writable:s0
+ 
+ # Sensors
+ /dev/range_sensor                                                                               u:object_r:range_sensor_device:s0
+diff --git a/sepolicy/vendor/genfs_contexts b/sepolicy/vendor/genfs_contexts
+index f49a9f9..4675e36 100644
+--- a/sepolicy/vendor/genfs_contexts
++++ b/sepolicy/vendor/genfs_contexts
+@@ -58,6 +58,7 @@ genfscon proc /sys/vm/swappiness
+ genfscon sysfs /devices/platform/11d40000.spi/spi_master/spi2/spi2.0/input/input11/enabled                                                  u:object_r:sysfs_touchscreen_writable:s0
+ genfscon sysfs /devices/platform/11d40000.spi/spi_master/spi2/spi2.0/input/input9/enabled                                                   u:object_r:sysfs_touchscreen_writable:s0
+ genfscon sysfs /devices/platform/17000010.devfreq_mif/devfreq/17000010.devfreq_mif/scaling_devfreq_min                                      u:object_r:sysfs_power_writable:s0
++genfscon sysfs /devices/platform/ems/ecs/cpus                                                                                                 u:object_r:sysfs_power_writable:s0
+ genfscon sysfs /devices/platform/ems/emstune/req_level                                                                                      u:object_r:sysfs_power_writable:s0
+ genfscon sysfs /devices/platform/ems/emstune/req_mode                                                                                       u:object_r:sysfs_power_writable:s0
+ genfscon sysfs /devices/platform/exynos-ufcc/ucc/cstate_control                                                                             u:object_r:sysfs_power_writable:s0
+@@ -67,6 +68,10 @@ genfscon sysfs /kernel/gpu/gpu_max_clock
+ genfscon sysfs /kernel/mm/vmscan/am_app_launch                                                                                              u:object_r:sysfs_power_writable:s0
+ genfscon sysfs /kernel/mm/vmscan/mem_boost_mode_system                                                                                      u:object_r:sysfs_power_writable:s0
+ 
++# Battery
++genfscon sysfs /devices/platform/battery/power_supply/battery/charging_type u:object_r:sysfs_charging_type:s0
++genfscon sysfs /devices/platform/samsung_mobile_device/samsung_mobile_device:battery/power_supply/battery/charging_type u:object_r:sysfs_charging_type:s0
++
+ # PowerShare
+ genfscon sysfs /devices/platform/samsung_mobile_device/samsung_mobile_device:battery/power_supply/battery/wc_tx_en                          u:object_r:sysfs_battery_writable:s0
+ genfscon sysfs /devices/platform/samsung_mobile_device/samsung_mobile_device:battery/power_supply/battery/wc_tx_stop_capacity               u:object_r:sysfs_battery_writable:s0
 diff --git a/sepolicy/vendor/hal_audio_default.te b/sepolicy/vendor/hal_audio_default.te
 index 8885e11..0320e7e 100644
 --- a/sepolicy/vendor/hal_audio_default.te
@@ -410,6 +1339,40 @@ index 50d1fbd..99753a3 100644
  get_prop(hal_camera_default, exported_camera_prop)
  set_prop(hal_camera_default, vendor_camera_prop)
  
+diff --git a/sepolicy/vendor/platform_app.te b/sepolicy/vendor/platform_app.te
+new file mode 100644
+index 0000000..5068a09
+--- /dev/null
++++ b/sepolicy/vendor/platform_app.te
+@@ -0,0 +1,12 @@
++#
++# SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++# SPDX-License-Identifier: Apache-2.0
++#
++
++# SystemUI shows the detected charger type on the lock screen
++allow platform_app sysfs_battery:dir search;
++allow platform_app sysfs_battery:lnk_file r_file_perms;
++allow platform_app sysfs_charging_type:file r_file_perms;
++
++# SystemUI sends custom PowerExt modes (e.g. OXYGEN_OC) to Power HAL
++hal_client_domain(platform_app, hal_power)
+diff --git a/sepolicy/vendor/recovery.te b/sepolicy/vendor/recovery.te
+new file mode 100644
+index 0000000..7d07389
+--- /dev/null
++++ b/sepolicy/vendor/recovery.te
+@@ -0,0 +1,10 @@
++recovery_only(`
++# recovery is only permissive on userdebug/eng builds. minui draws through the
++# DRM nodes, so on user builds the UI never comes up without these rules.
++allow recovery gpu_device:dir r_dir_perms;
++allow recovery gpu_device:chr_file rw_file_perms;
++
++# Panel brightness
++r_dir_file(recovery, sysfs_backlight_writable)
++allow recovery sysfs_backlight_writable:file rw_file_perms;
++')
 diff --git a/shims/libhypervintf/libhypervintf.cpp b/shims/libhypervintf/libhypervintf.cpp
 index 4736521..c4ba8c3 100644
 --- a/shims/libhypervintf/libhypervintf.cpp
