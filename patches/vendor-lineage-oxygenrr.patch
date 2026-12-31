@@ -1,3 +1,15 @@
+diff --git a/config/common_mobile.mk b/config/common_mobile.mk
+index 83ad397c..6aafd6ef 100644
+--- a/config/common_mobile.mk
++++ b/config/common_mobile.mk
+@@ -16,7 +16,6 @@ PRODUCT_PRODUCT_PROPERTIES += \
+ # Apps
+ PRODUCT_PACKAGES += \
+     AvatarPicker \
+-    Backgrounds \
+     Canvas \
+     Glimpse \
+     LatinIME
 diff --git a/config/common_mobile_full.mk b/config/common_mobile_full.mk
 index 4de1d42f..ee9caa22 100644
 --- a/config/common_mobile_full.mk

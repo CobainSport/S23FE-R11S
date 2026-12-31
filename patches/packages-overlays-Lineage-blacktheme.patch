@@ -201,6 +201,266 @@ index 3879379..95d48a1 100644
 +  <color name="system_weather_temp_dark">#FFFFFF</color>
 +  <color name="system_widget_background_dark">#0D0D0D</color>
  </resources>
+diff --git a/customizations/BlackTheme/res/values/colors.xml b/customizations/BlackTheme/res/values/colors.xml
+new file mode 100644
+index 0000000..71b5273
+--- /dev/null
++++ b/customizations/BlackTheme/res/values/colors.xml
+@@ -0,0 +1,254 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++  <!-- OxygenRR Light Neutrals: #F4F4F4 ground, #FFFFFF card, #EFEFEF button, #E2E2E2 divider -->
++  <color name="system_neutral1_0">#FFFFFF</color>
++  <color name="system_neutral1_10">#FFFFFF</color>
++  <color name="system_neutral1_50">#F4F4F4</color>
++  <color name="system_neutral1_100">#EFEFEF</color>
++  <color name="system_neutral1_200">#E2E2E2</color>
++  <color name="system_neutral1_300">#C8C8C8</color>
++  <color name="system_neutral1_400">#9E9E9E</color>
++  <color name="system_neutral1_500">#757575</color>
++  <color name="system_neutral1_600">#5E5E5E</color>
++  <color name="system_neutral1_700">#424242</color>
++  <color name="system_neutral1_800">#262626</color>
++  <color name="system_neutral1_900">#111111</color>
++  <color name="system_neutral1_1000">#000000</color>
++
++  <color name="system_neutral1_0_light">#FFFFFF</color>
++  <color name="system_neutral1_10_light">#FFFFFF</color>
++  <color name="system_neutral1_50_light">#F4F4F4</color>
++  <color name="system_neutral1_100_light">#EFEFEF</color>
++  <color name="system_neutral1_200_light">#E2E2E2</color>
++  <color name="system_neutral1_300_light">#C8C8C8</color>
++  <color name="system_neutral1_400_light">#9E9E9E</color>
++  <color name="system_neutral1_500_light">#757575</color>
++  <color name="system_neutral1_600_light">#5E5E5E</color>
++  <color name="system_neutral1_700_light">#424242</color>
++  <color name="system_neutral1_800_light">#262626</color>
++  <color name="system_neutral1_900_light">#111111</color>
++  <color name="system_neutral1_1000_light">#000000</color>
++
++  <color name="system_neutral2_0">#FFFFFF</color>
++  <color name="system_neutral2_10">#FFFFFF</color>
++  <color name="system_neutral2_50">#F4F4F4</color>
++  <color name="system_neutral2_100">#EFEFEF</color>
++  <color name="system_neutral2_200">#E2E2E2</color>
++  <color name="system_neutral2_300">#C8C8C8</color>
++  <color name="system_neutral2_400">#9E9E9E</color>
++  <color name="system_neutral2_500">#757575</color>
++  <color name="system_neutral2_600">#5E5E5E</color>
++  <color name="system_neutral2_700">#5E5E5E</color>
++  <color name="system_neutral2_800">#262626</color>
++  <color name="system_neutral2_900">#111111</color>
++  <color name="system_neutral2_1000">#000000</color>
++
++  <color name="system_neutral2_0_light">#FFFFFF</color>
++  <color name="system_neutral2_10_light">#FFFFFF</color>
++  <color name="system_neutral2_50_light">#F4F4F4</color>
++  <color name="system_neutral2_100_light">#EFEFEF</color>
++  <color name="system_neutral2_200_light">#E2E2E2</color>
++  <color name="system_neutral2_300_light">#C8C8C8</color>
++  <color name="system_neutral2_400_light">#9E9E9E</color>
++  <color name="system_neutral2_500_light">#757575</color>
++  <color name="system_neutral2_600_light">#5E5E5E</color>
++  <color name="system_neutral2_700_light">#5E5E5E</color>
++  <color name="system_neutral2_800_light">#262626</color>
++  <color name="system_neutral2_900_light">#111111</color>
++  <color name="system_neutral2_1000_light">#000000</color>
++
++  <!-- OxygenRR Red (#FF0030) Light Accent1 Palette -->
++  <color name="system_accent1_0">#FFFFFF</color>
++  <color name="system_accent1_10">#FFF0F3</color>
++  <color name="system_accent1_50">#FFE6EB</color>
++  <color name="system_accent1_100">#FFD6DE</color>
++  <color name="system_accent1_200">#FF859C</color>
++  <color name="system_accent1_300">#FF4D6D</color>
++  <color name="system_accent1_400">#FF1F47</color>
++  <color name="system_accent1_500">#FF0030</color>
++  <color name="system_accent1_600">#FF0030</color>
++  <color name="system_accent1_700">#D90029</color>
++  <color name="system_accent1_800">#B10021</color>
++  <color name="system_accent1_900">#540010</color>
++  <color name="system_accent1_1000">#000000</color>
++
++  <color name="system_accent1_0_light">#FFFFFF</color>
++  <color name="system_accent1_10_light">#FFF0F3</color>
++  <color name="system_accent1_50_light">#FFE6EB</color>
++  <color name="system_accent1_100_light">#FFD6DE</color>
++  <color name="system_accent1_200_light">#FF859C</color>
++  <color name="system_accent1_300_light">#FF4D6D</color>
++  <color name="system_accent1_400_light">#FF1F47</color>
++  <color name="system_accent1_500_light">#FF0030</color>
++  <color name="system_accent1_600_light">#FF0030</color>
++  <color name="system_accent1_700_light">#D90029</color>
++  <color name="system_accent1_800_light">#B10021</color>
++  <color name="system_accent1_900_light">#540010</color>
++  <color name="system_accent1_1000_light">#000000</color>
++
++  <!-- Pure Neutral Light Accent2 Palette (zero teal/blue leaks) -->
++  <color name="system_accent2_0">#FFFFFF</color>
++  <color name="system_accent2_10">#FAFAFA</color>
++  <color name="system_accent2_50">#F4F4F4</color>
++  <color name="system_accent2_100">#EFEFEF</color>
++  <color name="system_accent2_200">#E2E2E2</color>
++  <color name="system_accent2_300">#C8C8C8</color>
++  <color name="system_accent2_400">#9E9E9E</color>
++  <color name="system_accent2_500">#757575</color>
++  <color name="system_accent2_600">#5E5E5E</color>
++  <color name="system_accent2_700">#424242</color>
++  <color name="system_accent2_800">#262626</color>
++  <color name="system_accent2_900">#111111</color>
++  <color name="system_accent2_1000">#000000</color>
++
++  <color name="system_accent2_0_light">#FFFFFF</color>
++  <color name="system_accent2_10_light">#FAFAFA</color>
++  <color name="system_accent2_50_light">#F4F4F4</color>
++  <color name="system_accent2_100_light">#EFEFEF</color>
++  <color name="system_accent2_200_light">#E2E2E2</color>
++  <color name="system_accent2_300_light">#C8C8C8</color>
++  <color name="system_accent2_400_light">#9E9E9E</color>
++  <color name="system_accent2_500_light">#757575</color>
++  <color name="system_accent2_600_light">#5E5E5E</color>
++  <color name="system_accent2_700_light">#424242</color>
++  <color name="system_accent2_800_light">#262626</color>
++  <color name="system_accent2_900_light">#111111</color>
++  <color name="system_accent2_1000_light">#000000</color>
++
++  <!-- Crimson Light Accent3 Palette (zero purple/blue leaks) -->
++  <color name="system_accent3_0">#FFFFFF</color>
++  <color name="system_accent3_10">#FFF0F3</color>
++  <color name="system_accent3_50">#FFE6EB</color>
++  <color name="system_accent3_100">#FFD6DE</color>
++  <color name="system_accent3_200">#FF859C</color>
++  <color name="system_accent3_300">#FF4D6D</color>
++  <color name="system_accent3_400">#FF1F47</color>
++  <color name="system_accent3_500">#FF0030</color>
++  <color name="system_accent3_600">#D90029</color>
++  <color name="system_accent3_700">#B10021</color>
++  <color name="system_accent3_800">#840019</color>
++  <color name="system_accent3_900">#540010</color>
++  <color name="system_accent3_1000">#000000</color>
++
++  <color name="system_accent3_0_light">#FFFFFF</color>
++  <color name="system_accent3_10_light">#FFF0F3</color>
++  <color name="system_accent3_50_light">#FFE6EB</color>
++  <color name="system_accent3_100_light">#FFD6DE</color>
++  <color name="system_accent3_200_light">#FF859C</color>
++  <color name="system_accent3_300_light">#FF4D6D</color>
++  <color name="system_accent3_400_light">#FF1F47</color>
++  <color name="system_accent3_500_light">#FF0030</color>
++  <color name="system_accent3_600_light">#D90029</color>
++  <color name="system_accent3_700_light">#B10021</color>
++  <color name="system_accent3_800_light">#840019</color>
++  <color name="system_accent3_900_light">#540010</color>
++  <color name="system_accent3_1000_light">#000000</color>
++
++  <!-- Material 3 Light Primary / Secondary / Tertiary -->
++  <color name="system_primary_light">#FF0030</color>
++  <color name="system_primary_dim_light">#D90029</color>
++  <color name="system_on_primary_light">#FFFFFF</color>
++  <color name="system_primary_container_light">#FF0030</color>
++  <color name="system_on_primary_container_light">#FFFFFF</color>
++
++  <color name="system_secondary_light">#5E5E5E</color>
++  <color name="system_secondary_dim_light">#424242</color>
++  <color name="system_on_secondary_light">#FFFFFF</color>
++  <color name="system_secondary_container_light">#EFEFEF</color>
++  <color name="system_on_secondary_container_light">#111111</color>
++
++  <color name="system_tertiary_light">#FF0030</color>
++  <color name="system_tertiary_dim_light">#D90029</color>
++  <color name="system_on_tertiary_light">#FFFFFF</color>
++  <color name="system_tertiary_container_light">#FFE6EB</color>
++  <color name="system_on_tertiary_container_light">#111111</color>
++
++  <!-- Material 3 Fixed Tokens (Light; dark values remain in values-night) -->
++  <color name="system_primary_fixed">#FF0030</color>
++  <color name="system_primary_fixed_light">#FF0030</color>
++  <color name="system_primary_fixed_dim">#D90029</color>
++  <color name="system_primary_fixed_dim_light">#D90029</color>
++  <color name="system_on_primary_fixed">#FFFFFF</color>
++  <color name="system_on_primary_fixed_light">#FFFFFF</color>
++  <color name="system_on_primary_fixed_variant">#FFE0E6</color>
++  <color name="system_on_primary_fixed_variant_light">#FFE0E6</color>
++
++  <color name="system_secondary_fixed">#EFEFEF</color>
++  <color name="system_secondary_fixed_light">#EFEFEF</color>
++  <color name="system_secondary_fixed_dim">#E2E2E2</color>
++  <color name="system_secondary_fixed_dim_light">#E2E2E2</color>
++  <color name="system_on_secondary_fixed">#111111</color>
++  <color name="system_on_secondary_fixed_light">#111111</color>
++  <color name="system_on_secondary_fixed_variant">#5E5E5E</color>
++  <color name="system_on_secondary_fixed_variant_light">#5E5E5E</color>
++
++  <color name="system_tertiary_fixed">#FFE6EB</color>
++  <color name="system_tertiary_fixed_light">#FFE6EB</color>
++  <color name="system_tertiary_fixed_dim">#FFD6DE</color>
++  <color name="system_tertiary_fixed_dim_light">#FFD6DE</color>
++  <color name="system_on_tertiary_fixed">#111111</color>
++  <color name="system_on_tertiary_fixed_light">#111111</color>
++  <color name="system_on_tertiary_fixed_variant">#5E5E5E</color>
++  <color name="system_on_tertiary_fixed_variant_light">#5E5E5E</color>
++
++  <!-- Material 3 Light Surfaces -->
++  <color name="system_background_light">#F4F4F4</color>
++  <color name="system_on_background_light">#111111</color>
++  <color name="system_surface_light">#F4F4F4</color>
++  <color name="system_surface_dim_light">#EAEAEA</color>
++  <color name="system_surface_bright_light">#FFFFFF</color>
++  <color name="system_surface_container_lowest_light">#FFFFFF</color>
++  <color name="system_surface_container_low_light">#F8F8F8</color>
++  <color name="system_surface_container_light">#F4F4F4</color>
++  <color name="system_surface_container_high_light">#EFEFEF</color>
++  <color name="system_surface_container_highest_light">#E2E2E2</color>
++  <color name="system_surface_variant_light">#EFEFEF</color>
++  <color name="system_surface_tint_light">#FF0030</color>
++  <color name="system_on_surface_light">#111111</color>
++  <color name="system_on_surface_variant_light">#5E5E5E</color>
++  <color name="system_outline_light">#B5B5B5</color>
++  <color name="system_outline_variant_light">#E2E2E2</color>
++  <color name="system_under_surface_light">#F4F4F4</color>
++
++  <color name="system_inverse_surface_light">#141414</color>
++  <color name="system_inverse_on_surface_light">#F2F2F2</color>
++  <color name="system_inverse_primary_light">#FF0030</color>
++  <color name="system_control_activated_light">#FF0030</color>
++  <color name="system_control_highlight_light">#000000</color>
++  <color name="system_control_normal_light">#5E5E5E</color>
++
++  <!-- SystemUI Shade, Compose QS & Surface Effects -->
++  <color name="system_shade_active_light">#FF0030</color>
++  <color name="system_on_shade_active_light">#FFFFFF</color>
++  <color name="system_on_shade_active_variant_light">#FFE0E6</color>
++  <color name="system_shade_inactive_light">#EFEFEF</color>
++  <color name="system_on_shade_inactive_light">#111111</color>
++  <color name="system_on_shade_inactive_variant_light">#5E5E5E</color>
++  <color name="system_shade_disabled_light">#E2E2E2</color>
++
++  <color name="system_surface_effect_0_light">#F4F4F4</color>
++  <color name="system_surface_effect_0_fallback_light">#F4F4F4</color>
++  <color name="system_surface_effect_1_light">#FFFFFF</color>
++  <color name="system_surface_effect_2_light">#EFEFEF</color>
++  <color name="system_surface_effect_3_light">#E2E2E2</color>
++  <color name="system_overview_background_light">#F4F4F4</color>
++
++  <!-- Launcher, Widgets, Brand & Clock Accents -->
++  <color name="system_brand_a_light">#FF0030</color>
++  <color name="system_brand_b_light">#5E5E5E</color>
++  <color name="system_brand_c_light">#D90029</color>
++  <color name="system_brand_d_light">#EFEFEF</color>
++  <color name="system_theme_app_light">#EFEFEF</color>
++  <color name="system_on_theme_app_light">#FF0030</color>
++  <color name="system_theme_app_ring_light">#FF0030</color>
++  <color name="system_theme_notif_light">#FF0030</color>
++  <color name="system_clock_hour_light">#111111</color>
++  <color name="system_clock_minute_light">#111111</color>
++  <color name="system_clock_second_light">#FF0030</color>
++  <color name="system_weather_temp_light">#111111</color>
++  <color name="system_widget_background_light">#FFFFFF</color>
++</resources>
 diff --git a/customizations/OxygenAccentBlue/Android.bp b/customizations/OxygenAccentBlue/Android.bp
 new file mode 100644
 index 0000000..5afb179
@@ -312,6 +572,109 @@ index 0000000..209eb09
 +    <color name="system_theme_app_ring_dark">#2F7BFF</color>
 +    <color name="system_theme_notif_dark">#2F7BFF</color>
 +    <color name="system_clock_second_dark">#2F7BFF</color>
++</resources>
+diff --git a/customizations/OxygenAccentBlue/res/values/colors.xml b/customizations/OxygenAccentBlue/res/values/colors.xml
+new file mode 100644
+index 0000000..b897282
+--- /dev/null
++++ b/customizations/OxygenAccentBlue/res/values/colors.xml
+@@ -0,0 +1,97 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F3F7FF</color>
++    <color name="system_accent1_50">#EBF2FF</color>
++    <color name="system_accent1_100">#DEEAFF</color>
++    <color name="system_accent1_200">#9BC0FF</color>
++    <color name="system_accent1_300">#6CA2FF</color>
++    <color name="system_accent1_400">#4A8DFF</color>
++    <color name="system_accent1_500">#2F7BFF</color>
++    <color name="system_accent1_600">#2F7BFF</color>
++    <color name="system_accent1_700">#2869D9</color>
++    <color name="system_accent1_800">#2155B1</color>
++    <color name="system_accent1_900">#0F2954</color>
++
++    <color name="system_accent1_10_light">#F3F7FF</color>
++    <color name="system_accent1_50_light">#EBF2FF</color>
++    <color name="system_accent1_100_light">#DEEAFF</color>
++    <color name="system_accent1_200_light">#9BC0FF</color>
++    <color name="system_accent1_300_light">#6CA2FF</color>
++    <color name="system_accent1_400_light">#4A8DFF</color>
++    <color name="system_accent1_500_light">#2F7BFF</color>
++    <color name="system_accent1_600_light">#2F7BFF</color>
++    <color name="system_accent1_700_light">#2869D9</color>
++    <color name="system_accent1_800_light">#2155B1</color>
++    <color name="system_accent1_900_light">#0F2954</color>
++
++    <color name="system_accent3_10">#F3F7FF</color>
++    <color name="system_accent3_50">#EBF2FF</color>
++    <color name="system_accent3_100">#DEEAFF</color>
++    <color name="system_accent3_200">#9BC0FF</color>
++    <color name="system_accent3_300">#6CA2FF</color>
++    <color name="system_accent3_400">#4A8DFF</color>
++    <color name="system_accent3_500">#2F7BFF</color>
++    <color name="system_accent3_600">#2869D9</color>
++    <color name="system_accent3_700">#2155B1</color>
++    <color name="system_accent3_800">#184084</color>
++    <color name="system_accent3_900">#0F2954</color>
++
++    <color name="system_accent3_10_light">#F3F7FF</color>
++    <color name="system_accent3_50_light">#EBF2FF</color>
++    <color name="system_accent3_100_light">#DEEAFF</color>
++    <color name="system_accent3_200_light">#9BC0FF</color>
++    <color name="system_accent3_300_light">#6CA2FF</color>
++    <color name="system_accent3_400_light">#4A8DFF</color>
++    <color name="system_accent3_500_light">#2F7BFF</color>
++    <color name="system_accent3_600_light">#2869D9</color>
++    <color name="system_accent3_700_light">#2155B1</color>
++    <color name="system_accent3_800_light">#184084</color>
++    <color name="system_accent3_900_light">#0F2954</color>
++
++    <color name="system_primary_light">#2F7BFF</color>
++    <color name="system_primary_dim_light">#2869D9</color>
++    <color name="system_on_primary_light">#FFFFFF</color>
++    <color name="system_primary_container_light">#2F7BFF</color>
++    <color name="system_on_primary_container_light">#FFFFFF</color>
++
++    <color name="system_tertiary_light">#2F7BFF</color>
++    <color name="system_tertiary_dim_light">#2869D9</color>
++    <color name="system_on_tertiary_light">#FFFFFF</color>
++    <color name="system_tertiary_container_light">#EBF2FF</color>
++    <color name="system_on_tertiary_container_light">#111111</color>
++
++    <color name="system_primary_fixed">#2F7BFF</color>
++    <color name="system_primary_fixed_light">#2F7BFF</color>
++    <color name="system_primary_fixed_dim">#2869D9</color>
++    <color name="system_primary_fixed_dim_light">#2869D9</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#E6EFFF</color>
++    <color name="system_on_primary_fixed_variant_light">#E6EFFF</color>
++
++    <color name="system_tertiary_fixed">#EBF2FF</color>
++    <color name="system_tertiary_fixed_light">#EBF2FF</color>
++    <color name="system_tertiary_fixed_dim">#DEEAFF</color>
++    <color name="system_tertiary_fixed_dim_light">#DEEAFF</color>
++    <color name="system_on_tertiary_fixed">#111111</color>
++    <color name="system_on_tertiary_fixed_light">#111111</color>
++    <color name="system_on_tertiary_fixed_variant">#5E5E5E</color>
++    <color name="system_on_tertiary_fixed_variant_light">#5E5E5E</color>
++
++    <color name="system_surface_tint_light">#2F7BFF</color>
++    <color name="system_inverse_primary_light">#2F7BFF</color>
++    <color name="system_control_activated_light">#2F7BFF</color>
++    <color name="system_shade_active_light">#2F7BFF</color>
++    <color name="system_on_shade_active_light">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_light">#E6EFFF</color>
++    <color name="system_brand_a_light">#2F7BFF</color>
++    <color name="system_brand_c_light">#2869D9</color>
++    <color name="system_on_theme_app_light">#2F7BFF</color>
++    <color name="system_theme_app_ring_light">#2F7BFF</color>
++    <color name="system_theme_notif_light">#2F7BFF</color>
++    <color name="system_clock_second_light">#2F7BFF</color>
 +</resources>
 diff --git a/customizations/OxygenAccentGreen/Android.bp b/customizations/OxygenAccentGreen/Android.bp
 new file mode 100644
@@ -425,6 +788,109 @@ index 0000000..d085da2
 +    <color name="system_theme_notif_dark">#0E8A4A</color>
 +    <color name="system_clock_second_dark">#0E8A4A</color>
 +</resources>
+diff --git a/customizations/OxygenAccentGreen/res/values/colors.xml b/customizations/OxygenAccentGreen/res/values/colors.xml
+new file mode 100644
+index 0000000..1613dd6
+--- /dev/null
++++ b/customizations/OxygenAccentGreen/res/values/colors.xml
+@@ -0,0 +1,97 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F1F8F4</color>
++    <color name="system_accent1_50">#E8F5EE</color>
++    <color name="system_accent1_100">#D8ECE2</color>
++    <color name="system_accent1_200">#8CC7A8</color>
++    <color name="system_accent1_300">#54B080</color>
++    <color name="system_accent1_400">#2B9C61</color>
++    <color name="system_accent1_500">#0E8A4A</color>
++    <color name="system_accent1_600">#0E8A4A</color>
++    <color name="system_accent1_700">#0C753F</color>
++    <color name="system_accent1_800">#0A6033</color>
++    <color name="system_accent1_900">#052D18</color>
++
++    <color name="system_accent1_10_light">#F1F8F4</color>
++    <color name="system_accent1_50_light">#E8F5EE</color>
++    <color name="system_accent1_100_light">#D8ECE2</color>
++    <color name="system_accent1_200_light">#8CC7A8</color>
++    <color name="system_accent1_300_light">#54B080</color>
++    <color name="system_accent1_400_light">#2B9C61</color>
++    <color name="system_accent1_500_light">#0E8A4A</color>
++    <color name="system_accent1_600_light">#0E8A4A</color>
++    <color name="system_accent1_700_light">#0C753F</color>
++    <color name="system_accent1_800_light">#0A6033</color>
++    <color name="system_accent1_900_light">#052D18</color>
++
++    <color name="system_accent3_10">#F1F8F4</color>
++    <color name="system_accent3_50">#E8F5EE</color>
++    <color name="system_accent3_100">#D8ECE2</color>
++    <color name="system_accent3_200">#8CC7A8</color>
++    <color name="system_accent3_300">#54B080</color>
++    <color name="system_accent3_400">#2B9C61</color>
++    <color name="system_accent3_500">#0E8A4A</color>
++    <color name="system_accent3_600">#0C753F</color>
++    <color name="system_accent3_700">#0A6033</color>
++    <color name="system_accent3_800">#074726</color>
++    <color name="system_accent3_900">#052D18</color>
++
++    <color name="system_accent3_10_light">#F1F8F4</color>
++    <color name="system_accent3_50_light">#E8F5EE</color>
++    <color name="system_accent3_100_light">#D8ECE2</color>
++    <color name="system_accent3_200_light">#8CC7A8</color>
++    <color name="system_accent3_300_light">#54B080</color>
++    <color name="system_accent3_400_light">#2B9C61</color>
++    <color name="system_accent3_500_light">#0E8A4A</color>
++    <color name="system_accent3_600_light">#0C753F</color>
++    <color name="system_accent3_700_light">#0A6033</color>
++    <color name="system_accent3_800_light">#074726</color>
++    <color name="system_accent3_900_light">#052D18</color>
++
++    <color name="system_primary_light">#0E8A4A</color>
++    <color name="system_primary_dim_light">#0C753F</color>
++    <color name="system_on_primary_light">#FFFFFF</color>
++    <color name="system_primary_container_light">#0E8A4A</color>
++    <color name="system_on_primary_container_light">#FFFFFF</color>
++
++    <color name="system_tertiary_light">#0E8A4A</color>
++    <color name="system_tertiary_dim_light">#0C753F</color>
++    <color name="system_on_tertiary_light">#FFFFFF</color>
++    <color name="system_tertiary_container_light">#E8F5EE</color>
++    <color name="system_on_tertiary_container_light">#111111</color>
++
++    <color name="system_primary_fixed">#0E8A4A</color>
++    <color name="system_primary_fixed_light">#0E8A4A</color>
++    <color name="system_primary_fixed_dim">#0C753F</color>
++    <color name="system_primary_fixed_dim_light">#0C753F</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#E2F1E9</color>
++    <color name="system_on_primary_fixed_variant_light">#E2F1E9</color>
++
++    <color name="system_tertiary_fixed">#E8F5EE</color>
++    <color name="system_tertiary_fixed_light">#E8F5EE</color>
++    <color name="system_tertiary_fixed_dim">#D8ECE2</color>
++    <color name="system_tertiary_fixed_dim_light">#D8ECE2</color>
++    <color name="system_on_tertiary_fixed">#111111</color>
++    <color name="system_on_tertiary_fixed_light">#111111</color>
++    <color name="system_on_tertiary_fixed_variant">#5E5E5E</color>
++    <color name="system_on_tertiary_fixed_variant_light">#5E5E5E</color>
++
++    <color name="system_surface_tint_light">#0E8A4A</color>
++    <color name="system_inverse_primary_light">#0E8A4A</color>
++    <color name="system_control_activated_light">#0E8A4A</color>
++    <color name="system_shade_active_light">#0E8A4A</color>
++    <color name="system_on_shade_active_light">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_light">#E2F1E9</color>
++    <color name="system_brand_a_light">#0E8A4A</color>
++    <color name="system_brand_c_light">#0C753F</color>
++    <color name="system_on_theme_app_light">#0E8A4A</color>
++    <color name="system_theme_app_ring_light">#0E8A4A</color>
++    <color name="system_theme_notif_light">#0E8A4A</color>
++    <color name="system_clock_second_light">#0E8A4A</color>
++</resources>
 diff --git a/customizations/OxygenAccentOrange/Android.bp b/customizations/OxygenAccentOrange/Android.bp
 new file mode 100644
 index 0000000..f97e746
@@ -536,6 +1002,109 @@ index 0000000..74cc9c6
 +    <color name="system_theme_app_ring_dark">#F26A1B</color>
 +    <color name="system_theme_notif_dark">#F26A1B</color>
 +    <color name="system_clock_second_dark">#F26A1B</color>
++</resources>
+diff --git a/customizations/OxygenAccentOrange/res/values/colors.xml b/customizations/OxygenAccentOrange/res/values/colors.xml
+new file mode 100644
+index 0000000..2938ccb
+--- /dev/null
++++ b/customizations/OxygenAccentOrange/res/values/colors.xml
+@@ -0,0 +1,97 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#FEF6F2</color>
++    <color name="system_accent1_50">#FEF0E8</color>
++    <color name="system_accent1_100">#FDE7DA</color>
++    <color name="system_accent1_200">#F9B892</color>
++    <color name="system_accent1_300">#F69862</color>
++    <color name="system_accent1_400">#F4803D</color>
++    <color name="system_accent1_500">#F26A1B</color>
++    <color name="system_accent1_600">#F26A1B</color>
++    <color name="system_accent1_700">#CE5A17</color>
++    <color name="system_accent1_800">#A84A13</color>
++    <color name="system_accent1_900">#502309</color>
++
++    <color name="system_accent1_10_light">#FEF6F2</color>
++    <color name="system_accent1_50_light">#FEF0E8</color>
++    <color name="system_accent1_100_light">#FDE7DA</color>
++    <color name="system_accent1_200_light">#F9B892</color>
++    <color name="system_accent1_300_light">#F69862</color>
++    <color name="system_accent1_400_light">#F4803D</color>
++    <color name="system_accent1_500_light">#F26A1B</color>
++    <color name="system_accent1_600_light">#F26A1B</color>
++    <color name="system_accent1_700_light">#CE5A17</color>
++    <color name="system_accent1_800_light">#A84A13</color>
++    <color name="system_accent1_900_light">#502309</color>
++
++    <color name="system_accent3_10">#FEF6F2</color>
++    <color name="system_accent3_50">#FEF0E8</color>
++    <color name="system_accent3_100">#FDE7DA</color>
++    <color name="system_accent3_200">#F9B892</color>
++    <color name="system_accent3_300">#F69862</color>
++    <color name="system_accent3_400">#F4803D</color>
++    <color name="system_accent3_500">#F26A1B</color>
++    <color name="system_accent3_600">#CE5A17</color>
++    <color name="system_accent3_700">#A84A13</color>
++    <color name="system_accent3_800">#7D370E</color>
++    <color name="system_accent3_900">#502309</color>
++
++    <color name="system_accent3_10_light">#FEF6F2</color>
++    <color name="system_accent3_50_light">#FEF0E8</color>
++    <color name="system_accent3_100_light">#FDE7DA</color>
++    <color name="system_accent3_200_light">#F9B892</color>
++    <color name="system_accent3_300_light">#F69862</color>
++    <color name="system_accent3_400_light">#F4803D</color>
++    <color name="system_accent3_500_light">#F26A1B</color>
++    <color name="system_accent3_600_light">#CE5A17</color>
++    <color name="system_accent3_700_light">#A84A13</color>
++    <color name="system_accent3_800_light">#7D370E</color>
++    <color name="system_accent3_900_light">#502309</color>
++
++    <color name="system_primary_light">#F26A1B</color>
++    <color name="system_primary_dim_light">#CE5A17</color>
++    <color name="system_on_primary_light">#FFFFFF</color>
++    <color name="system_primary_container_light">#F26A1B</color>
++    <color name="system_on_primary_container_light">#FFFFFF</color>
++
++    <color name="system_tertiary_light">#F26A1B</color>
++    <color name="system_tertiary_dim_light">#CE5A17</color>
++    <color name="system_on_tertiary_light">#FFFFFF</color>
++    <color name="system_tertiary_container_light">#FEF0E8</color>
++    <color name="system_on_tertiary_container_light">#111111</color>
++
++    <color name="system_primary_fixed">#F26A1B</color>
++    <color name="system_primary_fixed_light">#F26A1B</color>
++    <color name="system_primary_fixed_dim">#CE5A17</color>
++    <color name="system_primary_fixed_dim_light">#CE5A17</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#FDEDE3</color>
++    <color name="system_on_primary_fixed_variant_light">#FDEDE3</color>
++
++    <color name="system_tertiary_fixed">#FEF0E8</color>
++    <color name="system_tertiary_fixed_light">#FEF0E8</color>
++    <color name="system_tertiary_fixed_dim">#FDE7DA</color>
++    <color name="system_tertiary_fixed_dim_light">#FDE7DA</color>
++    <color name="system_on_tertiary_fixed">#111111</color>
++    <color name="system_on_tertiary_fixed_light">#111111</color>
++    <color name="system_on_tertiary_fixed_variant">#5E5E5E</color>
++    <color name="system_on_tertiary_fixed_variant_light">#5E5E5E</color>
++
++    <color name="system_surface_tint_light">#F26A1B</color>
++    <color name="system_inverse_primary_light">#F26A1B</color>
++    <color name="system_control_activated_light">#F26A1B</color>
++    <color name="system_shade_active_light">#F26A1B</color>
++    <color name="system_on_shade_active_light">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_light">#FDEDE3</color>
++    <color name="system_brand_a_light">#F26A1B</color>
++    <color name="system_brand_c_light">#CE5A17</color>
++    <color name="system_on_theme_app_light">#F26A1B</color>
++    <color name="system_theme_app_ring_light">#F26A1B</color>
++    <color name="system_theme_notif_light">#F26A1B</color>
++    <color name="system_clock_second_light">#F26A1B</color>
 +</resources>
 diff --git a/customizations/OxygenAccentPurple/Android.bp b/customizations/OxygenAccentPurple/Android.bp
 new file mode 100644
@@ -649,6 +1218,109 @@ index 0000000..0a753ab
 +    <color name="system_theme_notif_dark">#7A1FD6</color>
 +    <color name="system_clock_second_dark">#7A1FD6</color>
 +</resources>
+diff --git a/customizations/OxygenAccentPurple/res/values/colors.xml b/customizations/OxygenAccentPurple/res/values/colors.xml
+new file mode 100644
+index 0000000..174ab37
+--- /dev/null
++++ b/customizations/OxygenAccentPurple/res/values/colors.xml
+@@ -0,0 +1,97 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F7F2FD</color>
++    <color name="system_accent1_50">#F2E9FB</color>
++    <color name="system_accent1_100">#EADBF8</color>
++    <color name="system_accent1_200">#BF94EB</color>
++    <color name="system_accent1_300">#A266E2</color>
++    <color name="system_accent1_400">#8C40DC</color>
++    <color name="system_accent1_500">#7A1FD6</color>
++    <color name="system_accent1_600">#7A1FD6</color>
++    <color name="system_accent1_700">#681AB6</color>
++    <color name="system_accent1_800">#551695</color>
++    <color name="system_accent1_900">#280A46</color>
++
++    <color name="system_accent1_10_light">#F7F2FD</color>
++    <color name="system_accent1_50_light">#F2E9FB</color>
++    <color name="system_accent1_100_light">#EADBF8</color>
++    <color name="system_accent1_200_light">#BF94EB</color>
++    <color name="system_accent1_300_light">#A266E2</color>
++    <color name="system_accent1_400_light">#8C40DC</color>
++    <color name="system_accent1_500_light">#7A1FD6</color>
++    <color name="system_accent1_600_light">#7A1FD6</color>
++    <color name="system_accent1_700_light">#681AB6</color>
++    <color name="system_accent1_800_light">#551695</color>
++    <color name="system_accent1_900_light">#280A46</color>
++
++    <color name="system_accent3_10">#F7F2FD</color>
++    <color name="system_accent3_50">#F2E9FB</color>
++    <color name="system_accent3_100">#EADBF8</color>
++    <color name="system_accent3_200">#BF94EB</color>
++    <color name="system_accent3_300">#A266E2</color>
++    <color name="system_accent3_400">#8C40DC</color>
++    <color name="system_accent3_500">#7A1FD6</color>
++    <color name="system_accent3_600">#681AB6</color>
++    <color name="system_accent3_700">#551695</color>
++    <color name="system_accent3_800">#3F106F</color>
++    <color name="system_accent3_900">#280A46</color>
++
++    <color name="system_accent3_10_light">#F7F2FD</color>
++    <color name="system_accent3_50_light">#F2E9FB</color>
++    <color name="system_accent3_100_light">#EADBF8</color>
++    <color name="system_accent3_200_light">#BF94EB</color>
++    <color name="system_accent3_300_light">#A266E2</color>
++    <color name="system_accent3_400_light">#8C40DC</color>
++    <color name="system_accent3_500_light">#7A1FD6</color>
++    <color name="system_accent3_600_light">#681AB6</color>
++    <color name="system_accent3_700_light">#551695</color>
++    <color name="system_accent3_800_light">#3F106F</color>
++    <color name="system_accent3_900_light">#280A46</color>
++
++    <color name="system_primary_light">#7A1FD6</color>
++    <color name="system_primary_dim_light">#681AB6</color>
++    <color name="system_on_primary_light">#FFFFFF</color>
++    <color name="system_primary_container_light">#7A1FD6</color>
++    <color name="system_on_primary_container_light">#FFFFFF</color>
++
++    <color name="system_tertiary_light">#7A1FD6</color>
++    <color name="system_tertiary_dim_light">#681AB6</color>
++    <color name="system_on_tertiary_light">#FFFFFF</color>
++    <color name="system_tertiary_container_light">#F2E9FB</color>
++    <color name="system_on_tertiary_container_light">#111111</color>
++
++    <color name="system_primary_fixed">#7A1FD6</color>
++    <color name="system_primary_fixed_light">#7A1FD6</color>
++    <color name="system_primary_fixed_dim">#681AB6</color>
++    <color name="system_primary_fixed_dim_light">#681AB6</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#EFE4FA</color>
++    <color name="system_on_primary_fixed_variant_light">#EFE4FA</color>
++
++    <color name="system_tertiary_fixed">#F2E9FB</color>
++    <color name="system_tertiary_fixed_light">#F2E9FB</color>
++    <color name="system_tertiary_fixed_dim">#EADBF8</color>
++    <color name="system_tertiary_fixed_dim_light">#EADBF8</color>
++    <color name="system_on_tertiary_fixed">#111111</color>
++    <color name="system_on_tertiary_fixed_light">#111111</color>
++    <color name="system_on_tertiary_fixed_variant">#5E5E5E</color>
++    <color name="system_on_tertiary_fixed_variant_light">#5E5E5E</color>
++
++    <color name="system_surface_tint_light">#7A1FD6</color>
++    <color name="system_inverse_primary_light">#7A1FD6</color>
++    <color name="system_control_activated_light">#7A1FD6</color>
++    <color name="system_shade_active_light">#7A1FD6</color>
++    <color name="system_on_shade_active_light">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_light">#EFE4FA</color>
++    <color name="system_brand_a_light">#7A1FD6</color>
++    <color name="system_brand_c_light">#681AB6</color>
++    <color name="system_on_theme_app_light">#7A1FD6</color>
++    <color name="system_theme_app_ring_light">#7A1FD6</color>
++    <color name="system_theme_notif_light">#7A1FD6</color>
++    <color name="system_clock_second_light">#7A1FD6</color>
++</resources>
 diff --git a/customizations/OxygenAccentSilver/Android.bp b/customizations/OxygenAccentSilver/Android.bp
 new file mode 100644
 index 0000000..f5d4a80
@@ -761,6 +1433,110 @@ index 0000000..e555343
 +    <color name="system_theme_notif_dark">#8A939E</color>
 +    <color name="system_clock_second_dark">#8A939E</color>
 +</resources>
+diff --git a/customizations/OxygenAccentSilver/res/values/colors.xml b/customizations/OxygenAccentSilver/res/values/colors.xml
+new file mode 100644
+index 0000000..acef3bd
+--- /dev/null
++++ b/customizations/OxygenAccentSilver/res/values/colors.xml
+@@ -0,0 +1,98 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F8F9F9</color>
++    <color name="system_accent1_50">#F2F3F5</color>
++    <color name="system_accent1_100">#ECEEEF</color>
++    <color name="system_accent1_200">#C7CBD1</color>
++    <color name="system_accent1_300">#B0B6BE</color>
++    <color name="system_accent1_400">#9CA4AE</color>
++    <color name="system_accent1_500">#8A939E</color>
++    <color name="system_accent1_600">#8A939E</color>
++    <color name="system_accent1_700">#757D86</color>
++    <color name="system_accent1_800">#60666E</color>
++    <color name="system_accent1_900">#2D3034</color>
++
++    <color name="system_accent1_10_light">#F8F9F9</color>
++    <color name="system_accent1_50_light">#F2F3F5</color>
++    <color name="system_accent1_100_light">#ECEEEF</color>
++    <color name="system_accent1_200_light">#C7CBD1</color>
++    <color name="system_accent1_300_light">#B0B6BE</color>
++    <color name="system_accent1_400_light">#9CA4AE</color>
++    <color name="system_accent1_500_light">#8A939E</color>
++    <color name="system_accent1_600_light">#8A939E</color>
++    <color name="system_accent1_700_light">#757D86</color>
++    <color name="system_accent1_800_light">#60666E</color>
++    <color name="system_accent1_900_light">#2D3034</color>
++
++    <color name="system_accent3_10">#F8F9F9</color>
++    <color name="system_accent3_50">#F2F3F5</color>
++    <color name="system_accent3_100">#ECEEEF</color>
++    <color name="system_accent3_200">#C7CBD1</color>
++    <color name="system_accent3_300">#B0B6BE</color>
++    <color name="system_accent3_400">#9CA4AE</color>
++    <color name="system_accent3_500">#8A939E</color>
++    <color name="system_accent3_600">#757D86</color>
++    <color name="system_accent3_700">#60666E</color>
++    <color name="system_accent3_800">#474C52</color>
++    <color name="system_accent3_900">#2D3034</color>
++
++    <color name="system_accent3_10_light">#F8F9F9</color>
++    <color name="system_accent3_50_light">#F2F3F5</color>
++    <color name="system_accent3_100_light">#ECEEEF</color>
++    <color name="system_accent3_200_light">#C7CBD1</color>
++    <color name="system_accent3_300_light">#B0B6BE</color>
++    <color name="system_accent3_400_light">#9CA4AE</color>
++    <color name="system_accent3_500_light">#8A939E</color>
++    <color name="system_accent3_600_light">#757D86</color>
++    <color name="system_accent3_700_light">#60666E</color>
++    <color name="system_accent3_800_light">#474C52</color>
++    <color name="system_accent3_900_light">#2D3034</color>
++
++    <!-- Silver accent uses black foreground for contrast -->
++    <color name="system_primary_light">#8A939E</color>
++    <color name="system_primary_dim_light">#757D86</color>
++    <color name="system_on_primary_light">#000000</color>
++    <color name="system_primary_container_light">#8A939E</color>
++    <color name="system_on_primary_container_light">#000000</color>
++
++    <color name="system_tertiary_light">#8A939E</color>
++    <color name="system_tertiary_dim_light">#757D86</color>
++    <color name="system_on_tertiary_light">#000000</color>
++    <color name="system_tertiary_container_light">#F2F3F5</color>
++    <color name="system_on_tertiary_container_light">#111111</color>
++
++    <color name="system_primary_fixed">#8A939E</color>
++    <color name="system_primary_fixed_light">#8A939E</color>
++    <color name="system_primary_fixed_dim">#757D86</color>
++    <color name="system_primary_fixed_dim_light">#757D86</color>
++    <color name="system_on_primary_fixed">#000000</color>
++    <color name="system_on_primary_fixed_light">#000000</color>
++    <color name="system_on_primary_fixed_variant">#1A1A1A</color>
++    <color name="system_on_primary_fixed_variant_light">#1A1A1A</color>
++
++    <color name="system_tertiary_fixed">#F2F3F5</color>
++    <color name="system_tertiary_fixed_light">#F2F3F5</color>
++    <color name="system_tertiary_fixed_dim">#ECEEEF</color>
++    <color name="system_tertiary_fixed_dim_light">#ECEEEF</color>
++    <color name="system_on_tertiary_fixed">#111111</color>
++    <color name="system_on_tertiary_fixed_light">#111111</color>
++    <color name="system_on_tertiary_fixed_variant">#5E5E5E</color>
++    <color name="system_on_tertiary_fixed_variant_light">#5E5E5E</color>
++
++    <color name="system_surface_tint_light">#8A939E</color>
++    <color name="system_inverse_primary_light">#8A939E</color>
++    <color name="system_control_activated_light">#8A939E</color>
++    <color name="system_shade_active_light">#8A939E</color>
++    <color name="system_on_shade_active_light">#000000</color>
++    <color name="system_on_shade_active_variant_light">#1A1A1A</color>
++    <color name="system_brand_a_light">#8A939E</color>
++    <color name="system_brand_c_light">#757D86</color>
++    <color name="system_on_theme_app_light">#8A939E</color>
++    <color name="system_theme_app_ring_light">#8A939E</color>
++    <color name="system_theme_notif_light">#8A939E</color>
++    <color name="system_clock_second_light">#8A939E</color>
++</resources>
 diff --git a/customizations/OxygenAccentTeal/Android.bp b/customizations/OxygenAccentTeal/Android.bp
 new file mode 100644
 index 0000000..a0c4a8e
@@ -872,6 +1648,109 @@ index 0000000..5af979c
 +    <color name="system_theme_app_ring_dark">#12A594</color>
 +    <color name="system_theme_notif_dark">#12A594</color>
 +    <color name="system_clock_second_dark">#12A594</color>
++</resources>
+diff --git a/customizations/OxygenAccentTeal/res/values/colors.xml b/customizations/OxygenAccentTeal/res/values/colors.xml
+new file mode 100644
+index 0000000..01b7494
+--- /dev/null
++++ b/customizations/OxygenAccentTeal/res/values/colors.xml
+@@ -0,0 +1,97 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <color name="system_accent1_10">#F1FAF9</color>
++    <color name="system_accent1_50">#E8F7F5</color>
++    <color name="system_accent1_100">#D9F1EE</color>
++    <color name="system_accent1_200">#8ED4CC</color>
++    <color name="system_accent1_300">#58BFB3</color>
++    <color name="system_accent1_400">#2FB0A1</color>
++    <color name="system_accent1_500">#12A594</color>
++    <color name="system_accent1_600">#12A594</color>
++    <color name="system_accent1_700">#0F8C7E</color>
++    <color name="system_accent1_800">#0C7367</color>
++    <color name="system_accent1_900">#063631</color>
++
++    <color name="system_accent1_10_light">#F1FAF9</color>
++    <color name="system_accent1_50_light">#E8F7F5</color>
++    <color name="system_accent1_100_light">#D9F1EE</color>
++    <color name="system_accent1_200_light">#8ED4CC</color>
++    <color name="system_accent1_300_light">#58BFB3</color>
++    <color name="system_accent1_400_light">#2FB0A1</color>
++    <color name="system_accent1_500_light">#12A594</color>
++    <color name="system_accent1_600_light">#12A594</color>
++    <color name="system_accent1_700_light">#0F8C7E</color>
++    <color name="system_accent1_800_light">#0C7367</color>
++    <color name="system_accent1_900_light">#063631</color>
++
++    <color name="system_accent3_10">#F1FAF9</color>
++    <color name="system_accent3_50">#E8F7F5</color>
++    <color name="system_accent3_100">#D9F1EE</color>
++    <color name="system_accent3_200">#8ED4CC</color>
++    <color name="system_accent3_300">#58BFB3</color>
++    <color name="system_accent3_400">#2FB0A1</color>
++    <color name="system_accent3_500">#12A594</color>
++    <color name="system_accent3_600">#0F8C7E</color>
++    <color name="system_accent3_700">#0C7367</color>
++    <color name="system_accent3_800">#09554D</color>
++    <color name="system_accent3_900">#063631</color>
++
++    <color name="system_accent3_10_light">#F1FAF9</color>
++    <color name="system_accent3_50_light">#E8F7F5</color>
++    <color name="system_accent3_100_light">#D9F1EE</color>
++    <color name="system_accent3_200_light">#8ED4CC</color>
++    <color name="system_accent3_300_light">#58BFB3</color>
++    <color name="system_accent3_400_light">#2FB0A1</color>
++    <color name="system_accent3_500_light">#12A594</color>
++    <color name="system_accent3_600_light">#0F8C7E</color>
++    <color name="system_accent3_700_light">#0C7367</color>
++    <color name="system_accent3_800_light">#09554D</color>
++    <color name="system_accent3_900_light">#063631</color>
++
++    <color name="system_primary_light">#12A594</color>
++    <color name="system_primary_dim_light">#0F8C7E</color>
++    <color name="system_on_primary_light">#FFFFFF</color>
++    <color name="system_primary_container_light">#12A594</color>
++    <color name="system_on_primary_container_light">#FFFFFF</color>
++
++    <color name="system_tertiary_light">#12A594</color>
++    <color name="system_tertiary_dim_light">#0F8C7E</color>
++    <color name="system_on_tertiary_light">#FFFFFF</color>
++    <color name="system_tertiary_container_light">#E8F7F5</color>
++    <color name="system_on_tertiary_container_light">#111111</color>
++
++    <color name="system_primary_fixed">#12A594</color>
++    <color name="system_primary_fixed_light">#12A594</color>
++    <color name="system_primary_fixed_dim">#0F8C7E</color>
++    <color name="system_primary_fixed_dim_light">#0F8C7E</color>
++    <color name="system_on_primary_fixed">#FFFFFF</color>
++    <color name="system_on_primary_fixed_light">#FFFFFF</color>
++    <color name="system_on_primary_fixed_variant">#E2F4F2</color>
++    <color name="system_on_primary_fixed_variant_light">#E2F4F2</color>
++
++    <color name="system_tertiary_fixed">#E8F7F5</color>
++    <color name="system_tertiary_fixed_light">#E8F7F5</color>
++    <color name="system_tertiary_fixed_dim">#D9F1EE</color>
++    <color name="system_tertiary_fixed_dim_light">#D9F1EE</color>
++    <color name="system_on_tertiary_fixed">#111111</color>
++    <color name="system_on_tertiary_fixed_light">#111111</color>
++    <color name="system_on_tertiary_fixed_variant">#5E5E5E</color>
++    <color name="system_on_tertiary_fixed_variant_light">#5E5E5E</color>
++
++    <color name="system_surface_tint_light">#12A594</color>
++    <color name="system_inverse_primary_light">#12A594</color>
++    <color name="system_control_activated_light">#12A594</color>
++    <color name="system_shade_active_light">#12A594</color>
++    <color name="system_on_shade_active_light">#FFFFFF</color>
++    <color name="system_on_shade_active_variant_light">#E2F4F2</color>
++    <color name="system_brand_a_light">#12A594</color>
++    <color name="system_brand_c_light">#0F8C7E</color>
++    <color name="system_on_theme_app_light">#12A594</color>
++    <color name="system_theme_app_ring_light">#12A594</color>
++    <color name="system_theme_notif_light">#12A594</color>
++    <color name="system_clock_second_light">#12A594</color>
 +</resources>
 diff --git a/customizations/OxygenCornersOgAndroid/Android.bp b/customizations/OxygenCornersOgAndroid/Android.bp
 new file mode 100644

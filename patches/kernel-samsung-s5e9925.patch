@@ -1,3 +1,61 @@
+diff --git a/arch/arm64/boot/dts/exynos/s5e9925.dts b/arch/arm64/boot/dts/exynos/s5e9925.dts
+index 059e5302d465..ff99b8ca71be 100755
+--- a/arch/arm64/boot/dts/exynos/s5e9925.dts
++++ b/arch/arm64/boot/dts/exynos/s5e9925.dts
+@@ -5204,7 +5204,7 @@ sgpu@16E00000 {
+ 		flags = <0x1e>;
+ 		g3d_cmu_cal_id = <0xb04000d>;
+ 		min_freq = <0x49f98>;
+-		max_freq = <0x13ed90>;
++		max_freq = <0x1563d0>;
+ 		samsung,imgloader-s2mpu-support;
+ 		dma-coherent;
+ 		power-domains = <0x9a>;
+@@ -6589,7 +6589,7 @@ domain@2 {
+ 			cal-id = <0xb040004>;
+ 			dm-type = <0x02>;
+ 			dss-type = <0x02>;
+-			max-freq = <0x2ac538>;
++			max-freq = <0x2c4020>;
+ 			min-freq = <0x8ca00>;
+ 			fast-switch;
+ 			thread-run-on = "0-5";
+@@ -6597,7 +6597,7 @@ domain@2 {
+ 			#cooling-cells = <0x02>;
+ 			ect-coeff-index = <0x00>;
+ 			tz-cooling-name = "BIG";
+-			freq-table = <0x8ca00 0xa4100 0xbb800 0xd2f00 0xea600 0x101d00 0x119400 0x130b00 0x148200 0x15f900 0x177000 0x18e700 0x1a5e00 0x1bd500 0x1d4c00 0x1ec300 0x203a00 0x21b100 0x232800 0x249f00 0x266038 0x27d738 0x294e38 0x2ac538>;
++			freq-table = <0x8ca00 0xa4100 0xbb800 0xd2f00 0xea600 0x101d00 0x119400 0x130b00 0x148200 0x15f900 0x177000 0x18e700 0x1a5e00 0x1bd500 0x1d4c00 0x1ec300 0x203a00 0x21b100 0x232800 0x249f00 0x266038 0x27d738 0x294e38 0x2ac538 0x2c4020>;
+ 			phandle = <0x118>;
+ 
+ 			dm-constraints {
+@@ -6654,7 +6654,7 @@ dm-table@0002 {
+ 			master-cal-id = <0xb040004>;
+ 			slave-cal-id = <0xb040006>;
+ 			multi-table;
+-			table = <0x8ca00 0x412f8 0xa4100 0x69780 0xbb800 0x80e80 0xd2f00 0x8ca00 0xea600 0x98580 0x101d00 0xafc80 0x119400 0xbb800 0x130b00 0xc7380 0x148200 0xdea80 0x15f900 0xea600 0x177000 0xf6180 0x18e700 0x10d880 0x1a5e00 0x119400 0x1bd500 0x124f80 0x1d4c00 0x130b00 0x1ec300 0x148200 0x203a00 0x153d80 0x21b100 0x15f900 0x232800 0x177000 0x249f00 0x182b80 0x266038 0x1a5e00 0x27d738 0x1a5e00 0x294e38 0x1a5e00 0x2ac538 0x1a5e00>;
++			table = <0x8ca00 0x412f8 0xa4100 0x69780 0xbb800 0x80e80 0xd2f00 0x8ca00 0xea600 0x98580 0x101d00 0xafc80 0x119400 0xbb800 0x130b00 0xc7380 0x148200 0xdea80 0x15f900 0xea600 0x177000 0xf6180 0x18e700 0x10d880 0x1a5e00 0x119400 0x1bd500 0x124f80 0x1d4c00 0x130b00 0x1ec300 0x148200 0x203a00 0x153d80 0x21b100 0x15f900 0x232800 0x177000 0x249f00 0x182b80 0x266038 0x1a5e00 0x27d738 0x1a5e00 0x294e38 0x1a5e00 0x2ac538 0x1a5e00 0x2c4020 0x1a5e00>;
+ 			phandle = <0xd3>;
+ 		};
+ 
+@@ -6664,7 +6664,7 @@ dm-table@0012 {
+ 			master-cal-id = <0xb040004>;
+ 			slave-cal-id = <0xb040006>;
+ 			multi-table;
+-			table = <0x8ca00 0x46500 0xa4100 0x52080 0xbb800 0x5dc00 0xd2f00 0x69780 0xea600 0x75300 0x101d00 0x80e80 0x119400 0x8ca00 0x130b00 0x98580 0x148200 0xa4100 0x15f900 0xafc80 0x177000 0xbb800 0x18e700 0xc7380 0x1a5e00 0xd2f00 0x1bd500 0x124f80 0x1d4c00 0x130b00 0x1ec300 0x148200 0x203a00 0x153d80 0x21b100 0x15f900 0x232800 0x177000 0x249f00 0x182b80 0x266038 0x18e700 0x27d738 0x18e700 0x294e38 0x18e700 0x2ac538 0x18e700>;
++			table = <0x8ca00 0x46500 0xa4100 0x52080 0xbb800 0x5dc00 0xd2f00 0x69780 0xea600 0x75300 0x101d00 0x80e80 0x119400 0x8ca00 0x130b00 0x98580 0x148200 0xa4100 0x15f900 0xafc80 0x177000 0xbb800 0x18e700 0xc7380 0x1a5e00 0xd2f00 0x1bd500 0x124f80 0x1d4c00 0x130b00 0x1ec300 0x148200 0x203a00 0x153d80 0x21b100 0x15f900 0x232800 0x177000 0x249f00 0x182b80 0x266038 0x18e700 0x27d738 0x18e700 0x294e38 0x18e700 0x2ac538 0x18e700 0x2c4020 0x18e700>;
+ 			phandle = <0xd4>;
+ 		};
+ 
+@@ -6694,7 +6694,7 @@ dm-table@0005 {
+ 			master-cal-id = <0xb040004>;
+ 			slave-cal-id = <0xb040000>;
+ 			dynamic-disable;
+-			table = <0x8ca00 0x00 0xa4100 0x00 0xbb800 0x00 0xd2f00 0x00 0xea600 0x00 0x101d00 0x00 0x119400 0x00 0x130b00 0x00 0x148200 0x00 0x15f900 0x00 0x177000 0x00 0x18e700 0x00 0x1a5e00 0x00 0x1bd500 0x00 0x1d4c00 0x00 0x1ec300 0x22e980 0x203a00 0x22e980 0x21b100 0x22e980 0x232800 0x26ae58 0x249f00 0x26ae58 0x266038 0x29a810 0x27d738 0x3066a0 0x294e38 0x3066a0 0x2ac538 0x3066a0>;
++			table = <0x8ca00 0x00 0xa4100 0x00 0xbb800 0x00 0xd2f00 0x00 0xea600 0x00 0x101d00 0x00 0x119400 0x00 0x130b00 0x00 0x148200 0x00 0x15f900 0x00 0x177000 0x00 0x18e700 0x00 0x1a5e00 0x00 0x1bd500 0x00 0x1d4c00 0x00 0x1ec300 0x22e980 0x203a00 0x22e980 0x21b100 0x22e980 0x232800 0x26ae58 0x249f00 0x26ae58 0x266038 0x29a810 0x27d738 0x3066a0 0x294e38 0x3066a0 0x2ac538 0x3066a0 0x2c4020 0x3066a0>;
+ 			phandle = <0xd5>;
+ 		};
+ 
 diff --git a/arch/arm64/configs/r11s.config b/arch/arm64/configs/r11s.config
 index 0eb3c4400a89..b1b332855210 100644
 --- a/arch/arm64/configs/r11s.config
@@ -86,6 +144,96 @@ index 76b746e034ea..7bdad832abc6 100755
  			input_info(true, ts->dev, "%s: FOD %sPRESS\n",
  					__func__, p_gesture_status->gesture_id ? "" : "LONG");
  		} else if (p_gesture_status->gesture_id == STM_TS_SPONGE_EVENT_GESTURE_ID_FOD_RELEASE) {
+diff --git a/drivers/media/platform/exynos/camera/include/is-device-sensor-peri.h b/drivers/media/platform/exynos/camera/include/is-device-sensor-peri.h
+index baf87287dc1c..f5a9d811df53 100755
+--- a/drivers/media/platform/exynos/camera/include/is-device-sensor-peri.h
++++ b/drivers/media/platform/exynos/camera/include/is-device-sensor-peri.h
+@@ -356,6 +356,9 @@ struct is_flash {
+ 	camera2_flash_dm_t		expecting_flash_dm[EXPECT_DM_NUM];
+ 
+ 	struct mutex			control_lock;
++
++	/* frame right before the one lit by the main flash, 0 if none */
++	u32				main_fls_fcount;
+ };
+ 
+ struct is_ois {
+diff --git a/drivers/media/platform/exynos/camera/is-device-sensor_v2.c b/drivers/media/platform/exynos/camera/is-device-sensor_v2.c
+index 8e066d2c1602..f4ecd1d2d7df 100755
+--- a/drivers/media/platform/exynos/camera/is-device-sensor_v2.c
++++ b/drivers/media/platform/exynos/camera/is-device-sensor_v2.c
+@@ -1176,6 +1176,40 @@ int is_sensor_buf_skip(struct is_device_sensor *device,
+ 	return ret;
+ }
+ 
++/*
++ * The HAL takes the frame after the one with firingStable == 2 as the flash
++ * image. The AE library sometimes sets it one frame late, so the HAL picks the
++ * dark frame after the flash. Tag it from the frame the flash was fired on.
++ */
++static void is_sensor_tag_main_flash(struct is_device_sensor *device,
++	struct is_frame *frame)
++{
++	struct is_module_enum *module;
++	struct is_device_sensor_peri *sensor_peri;
++	u32 fcount, stable;
++
++	module = (struct is_module_enum *)v4l2_get_subdevdata(device->subdev_module);
++	if (!module)
++		return;
++
++	sensor_peri = (struct is_device_sensor_peri *)module->private_data;
++	if (!sensor_peri || !sensor_peri->flash)
++		return;
++
++	fcount = READ_ONCE(sensor_peri->flash->main_fls_fcount);
++	if (!fcount || (frame->fcount != fcount && frame->fcount != fcount + 1))
++		return;
++
++	/* The HAL ignores firingStable unless the frame is labelled as fired */
++	if (frame->fcount == fcount)
++		frame->shot->dm.flash.flashMode = CAM2_FLASH_MODE_SINGLE;
++
++	stable = (frame->fcount == fcount) ? 2 : 0;
++	info("[FLASH][F%d] firingStable %d -> %d\n", frame->fcount,
++		frame->shot->dm.flash.vendor_firingStable, stable);
++	frame->shot->dm.flash.vendor_firingStable = stable;
++}
++
+ int is_sensor_dm_tag(struct is_device_sensor *device,
+ 	struct is_frame *frame)
+ {
+@@ -1194,6 +1228,8 @@ int is_sensor_dm_tag(struct is_device_sensor *device,
+ 		frame->shot->dm.sensor.timeStamp = device->timestamp[hashkey];
+ 		frame->shot->udm.sensor.timeStampBoot = device->timestampboot[hashkey];
+ 
++		is_sensor_tag_main_flash(device, frame);
++
+ 		if (device->timestampboot[hashkey] < device->prev_timestampboot)
+ 			minfo("[SS%d][F%d] Reverse timestampboot(p[%llu], c[%llu])\n",
+ 				device, device->device_id,
+diff --git a/drivers/media/platform/exynos/camera/sensor/module_framework/is-device-sensor-peri.c b/drivers/media/platform/exynos/camera/sensor/module_framework/is-device-sensor-peri.c
+index 90444eb442e3..17ba4a8e0197 100755
+--- a/drivers/media/platform/exynos/camera/sensor/module_framework/is-device-sensor-peri.c
++++ b/drivers/media/platform/exynos/camera/sensor/module_framework/is-device-sensor-peri.c
+@@ -1001,6 +1001,9 @@ int is_sensor_peri_notify_flash_fire(struct v4l2_subdev *subdev, void *arg)
+ 		if (flash->flash_ae.frm_num_main_fls[flash->flash_ae.main_fls_strm_on_off_step] == vsync_count) {
+ 			dbg_flash("[%s](%d), main-flash schedule\n", __func__, vsync_count);
+ 
++			if (flash->flash_ae.main_fls_strm_on_off_step == 0)
++				WRITE_ONCE(flash->main_fls_fcount, vsync_count);
++
+ 			schedule_work(&sensor_peri->flash->flash_data.flash_fire_work);
+ 		}
+ 	}
+@@ -2018,6 +2021,7 @@ int is_sensor_peri_s_stream(struct is_device_sensor *device,
+ 				}
+ 			}
+ 			memset(&sensor_peri->flash->expecting_flash_dm[0], 0, sizeof(camera2_flash_dm_t) * EXPECT_DM_NUM);
++			WRITE_ONCE(sensor_peri->flash->main_fls_fcount, 0);
+ 		}
+ 
+ 		memset(&sensor_peri->cis.cur_sensor_uctrl, 0, sizeof(camera2_sensor_uctl_t));
 diff --git a/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h b/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h
 index 3253acd62353..3a234b4f731c 100755
 --- a/drivers/net/wireless/qualcomm/r11s/qca-wifi-host-cmn/qdf/inc/qdf_trace.h

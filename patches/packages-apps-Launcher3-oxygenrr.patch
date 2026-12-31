@@ -1633,10 +1633,10 @@ index f223b4c384..de2f5f4a3b 100644
      <string name="google_folder_title" translatable="false">Google</string>
 diff --git a/res/values/oxygenrr_colors.xml b/res/values/oxygenrr_colors.xml
 new file mode 100644
-index 0000000000..5b6bd6e153
+index 0000000000..740db6f552
 --- /dev/null
 +++ b/res/values/oxygenrr_colors.xml
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,14 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +     SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -1648,7 +1648,8 @@ index 0000000000..5b6bd6e153
 +    <color name="oxygenrr_carbon">#FF1E1E1E</color>
 +    <color name="oxygenrr_text_primary">#FFF2F2F2</color>
 +    <color name="oxygenrr_text_secondary">#FFD0D0D0</color>
-+    <color name="oxygenrr_red">#FFFF0030</color>
++    <!-- Follows the chosen system accent in light theme too -->
++    <color name="oxygenrr_red">@android:color/system_primary_light</color>
 +</resources>
 diff --git a/res/values/oxygenrr_dimens.xml b/res/values/oxygenrr_dimens.xml
 new file mode 100644
@@ -2909,10 +2910,10 @@ index 0000000000..91bd0b203b
 +}
 diff --git a/src/com/android/launcher3/oxygenrr/OxygenDummyPhone.kt b/src/com/android/launcher3/oxygenrr/OxygenDummyPhone.kt
 new file mode 100644
-index 0000000000..ca3ec6d928
+index 0000000000..843c907560
 --- /dev/null
 +++ b/src/com/android/launcher3/oxygenrr/OxygenDummyPhone.kt
-@@ -0,0 +1,290 @@
+@@ -0,0 +1,306 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 + * SPDX-License-Identifier: Apache-2.0
@@ -2920,17 +2921,18 @@ index 0000000000..ca3ec6d928
 +
 +package com.android.launcher3.oxygenrr
 +
-+import android.content.BroadcastReceiver
 +import android.content.Context
 +import android.content.Intent
-+import android.content.IntentFilter
 +import android.content.pm.PackageManager
++import android.database.ContentObserver
 +import android.graphics.Rect
 +import android.graphics.Typeface
 +import android.net.Uri
-+import android.os.PowerManager
++import android.os.Handler
++import android.os.Looper
 +import android.os.Process
 +import android.provider.MediaStore
++import android.provider.Settings
 +import android.text.TextUtils
 +import android.util.TypedValue
 +import android.view.Gravity
@@ -2950,41 +2952,43 @@ index 0000000000..ca3ec6d928
 +import com.android.launcher3.model.data.AppInfo
 +
 +/**
-+ * OxygenRR Dummy Phone / Ultra Stamina overlay.
++ * OxygenRR Dummy Phone / Ultra overlay.
 + *
-+ * When Android Power Saver is active, inserts a pitch-black minimal layer into DragLayer just
-+ * beneath scrim_view so workspace, hotseat and page indicators are covered while the app drawer
-+ * and recents remain above it. When Power Saver is off, the view is removed and costs zero RAM.
++ * Triggered solely by `Settings.Global.oxygen_power_mode == 0` (Ultra), decoupled from Android
++ * Battery Saver. Inserts a pitch-black minimal layer into DragLayer just beneath scrim_view so
++ * workspace, hotseat and page indicators are covered while the app drawer and recents remain
++ * above it. When Ultra is off, the view is removed and costs zero RAM.
 + */
 +class OxygenDummyPhone(private val launcher: Launcher) : AllAppsStore.OnUpdateListener {
 +
-+    private val pm = launcher.getSystemService(PowerManager::class.java)!!
 +    private var view: DummyView? = null
 +    private var registered = false
 +    private var hiddenForState = false
 +    private var defaults: List<List<String>>? = null // resolved once per show
 +
-+    private val receiver =
-+        object : BroadcastReceiver() {
-+            override fun onReceive(context: Context, intent: Intent) = sync(animate = true)
++    private val observer =
++        object : ContentObserver(Handler(Looper.getMainLooper())) {
++            override fun onChange(selfChange: Boolean) = sync(animate = true)
 +        }
 +
 +    // Registered only while Launcher is started: zero wakeups with screen off / app in front.
 +    fun onStart() {
 +        if (!registered) {
-+            launcher.registerReceiver(
-+                receiver,
-+                IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
-+                Context.RECEIVER_NOT_EXPORTED,
-+            )
-+            registered = true
++            runCatching {
++                launcher.contentResolver.registerContentObserver(
++                    Settings.Global.getUriFor(SETTING_POWER_MODE),
++                    false,
++                    observer,
++                )
++                registered = true
++            }
 +        }
-+        sync(animate = false) // catches toggles that happened while stopped
++        sync(animate = false) // catches mode changes that happened while stopped
 +    }
 +
 +    fun onStop() {
 +        if (registered) {
-+            launcher.unregisterReceiver(receiver)
++            runCatching { launcher.contentResolver.unregisterContentObserver(observer) }
 +            registered = false
 +        }
 +    }
@@ -3000,7 +3004,17 @@ index 0000000000..ca3ec6d928
 +        view?.visibility = if (hiddenForState) View.GONE else View.VISIBLE
 +    }
 +
-+    private fun sync(animate: Boolean) = if (pm.isPowerSaveMode) show(animate) else hide(animate)
++    private fun isUltraMode(): Boolean =
++        runCatching {
++                Settings.Global.getInt(
++                    launcher.contentResolver,
++                    SETTING_POWER_MODE,
++                    MODE_DAILY,
++                ) == MODE_ULTRA
++            }
++            .getOrDefault(false)
++
++    private fun sync(animate: Boolean) = if (isUltraMode()) show(animate) else hide(animate)
 +
 +    private fun show(animate: Boolean) {
 +        if (view != null) return
@@ -3197,6 +3211,9 @@ index 0000000000..ca3ec6d928
 +    }
 +
 +    companion object {
++        private const val SETTING_POWER_MODE = "oxygen_power_mode"
++        private const val MODE_ULTRA = 0
++        private const val MODE_DAILY = 1
 +        private const val FADE_DURATION_MS = 200L
 +        private const val MAX_APPS = 6
 +        private val FILLERS =

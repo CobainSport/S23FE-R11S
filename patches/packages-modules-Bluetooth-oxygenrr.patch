@@ -1,0 +1,439 @@
+diff --git a/system/stack/a2dp/a2dp_aac_encoder.cc b/system/stack/a2dp/a2dp_aac_encoder.cc
+index 2264c38d90..da4ca5858c 100644
+--- a/system/stack/a2dp/a2dp_aac_encoder.cc
++++ b/system/stack/a2dp/a2dp_aac_encoder.cc
+@@ -359,6 +359,12 @@ static void a2dp_aac_encoder_update(A2dpCodecConfig* a2dp_codec_config, bool* p_
+     return;  // TODO: Return an error?
+   }
+ 
++  // Enable FDK-AAC afterburner for higher psychoacoustic quality at small CPU cost.
++  aac_error = aacEncoder_SetParam(a2dp_aac_encoder_cb.aac_handle, AACENC_AFTERBURNER, 1);
++  if (aac_error != AACENC_OK) {
++    log::warn("Cannot set AAC parameter AACENC_AFTERBURNER to 1: AAC error 0x{:x}", aac_error);
++  }
++
+   // Mark the end of setting the encoder's parameters
+   aac_error = aacEncEncode(a2dp_aac_encoder_cb.aac_handle, NULL, NULL, NULL, NULL);
+   if (aac_error != AACENC_OK) {
+diff --git a/system/stack/a2dp/a2dp_codec_config.cc b/system/stack/a2dp/a2dp_codec_config.cc
+index 101762dfa5..b12c0ee86f 100644
+--- a/system/stack/a2dp/a2dp_codec_config.cc
++++ b/system/stack/a2dp/a2dp_codec_config.cc
+@@ -421,9 +421,10 @@ tA2DP_STATUS A2dpCodecConfig::setCodecUserConfig(
+ 
+   //
+   // The output (the connection) should be restarted if OTA codec config
+-  // has changed.
++  // or codec_specific_1 (e.g. LDAC ABR HQ / SBC XQ) has changed.
+   //
+-  if (!A2DP_CodecEquals(saved_ota_codec_config.data(), p_result_codec_config)) {
++  if (!A2DP_CodecEquals(saved_ota_codec_config.data(), p_result_codec_config) ||
++      saved_codec_config.codec_specific_1 != new_codec_config.codec_specific_1) {
+     *p_restart_output = true;
+   }
+ 
+diff --git a/system/stack/a2dp/a2dp_sbc.cc b/system/stack/a2dp/a2dp_sbc.cc
+index 9c841acdea..a542f22c68 100644
+--- a/system/stack/a2dp/a2dp_sbc.cc
++++ b/system/stack/a2dp/a2dp_sbc.cc
+@@ -67,8 +67,9 @@ typedef struct {
+ 
+ /* SBC Source codec capabilities */
+ static const tA2DP_SBC_CIE a2dp_sbc_source_caps = {
+-        (A2DP_SBC_IE_SAMP_FREQ_44),                         /* samp_freq */
+-        (A2DP_SBC_IE_CH_MD_MONO | A2DP_SBC_IE_CH_MD_JOINT), /* ch_mode */
++        (A2DP_SBC_IE_SAMP_FREQ_44), /* samp_freq */
++        // Advertise DUAL so SBC XQ (Dual Channel high-bitrate) can be negotiated when requested.
++        (A2DP_SBC_IE_CH_MD_MONO | A2DP_SBC_IE_CH_MD_JOINT | A2DP_SBC_IE_CH_MD_DUAL), /* ch_mode */
+         (A2DP_SBC_IE_BLOCKS_16 | A2DP_SBC_IE_BLOCKS_12 | A2DP_SBC_IE_BLOCKS_8 |
+          A2DP_SBC_IE_BLOCKS_4),            /* block_len */
+         A2DP_SBC_IE_SUBBAND_8,             /* num_subbands */
+@@ -112,8 +113,7 @@ static const tA2DP_ENCODER_INTERFACE a2dp_encoder_interface_sbc = {
+         a2dp_sbc_get_encoder_interval_ms,
+         a2dp_sbc_get_effective_frame_size,
+         a2dp_sbc_send_frames,
+-        nullptr  // set_transmit_queue_length
+-};
++        a2dp_sbc_set_transmit_queue_length};
+ 
+ static const tA2DP_DECODER_INTERFACE a2dp_decoder_interface_sbc = {
+         a2dp_sbc_decoder_init,
+@@ -1009,6 +1009,7 @@ tA2DP_STATUS A2dpCodecConfigSbcBase::setCodecConfig(const uint8_t* p_peer_codec_
+   uint8_t block_len;
+   uint8_t num_subbands;
+   uint8_t alloc_method;
++  bool prefer_sbc_xq = false;
+   const tA2DP_SBC_CIE* p_a2dp_sbc_caps = (is_source_) ? &a2dp_sbc_source_caps : &a2dp_sbc_sink_caps;
+ 
+   // Save the internal state
+@@ -1152,6 +1153,8 @@ tA2DP_STATUS A2dpCodecConfigSbcBase::setCodecConfig(const uint8_t* p_peer_codec_
+   // Select the channel mode
+   //
+   ch_mode = p_a2dp_sbc_caps->ch_mode & peer_info_cie.ch_mode;
++  prefer_sbc_xq =
++          is_source_ && (codec_user_config_.codec_specific_1 == A2DP_SBC_CODEC_SPECIFIC_XQ);
+   codec_config_.channel_mode = BTAV_A2DP_CODEC_CHANNEL_MODE_NONE;
+   switch (codec_user_config_.channel_mode) {
+     case BTAV_A2DP_CODEC_CHANNEL_MODE_MONO:
+@@ -1161,6 +1164,12 @@ tA2DP_STATUS A2dpCodecConfigSbcBase::setCodecConfig(const uint8_t* p_peer_codec_
+       }
+       break;
+     case BTAV_A2DP_CODEC_CHANNEL_MODE_STEREO:
++      // SBC XQ uses Dual Channel (per-channel bitpool) when explicitly requested and supported.
++      if (prefer_sbc_xq && (ch_mode & A2DP_SBC_IE_CH_MD_DUAL)) {
++        result_config_cie.ch_mode = A2DP_SBC_IE_CH_MD_DUAL;
++        codec_config_.channel_mode = codec_user_config_.channel_mode;
++        break;
++      }
+       if (ch_mode & A2DP_SBC_IE_CH_MD_JOINT) {
+         result_config_cie.ch_mode = A2DP_SBC_IE_CH_MD_JOINT;
+         codec_config_.channel_mode = codec_user_config_.channel_mode;
+@@ -1178,6 +1187,11 @@ tA2DP_STATUS A2dpCodecConfigSbcBase::setCodecConfig(const uint8_t* p_peer_codec_
+       }
+       break;
+     case BTAV_A2DP_CODEC_CHANNEL_MODE_NONE:
++      if (prefer_sbc_xq && (ch_mode & A2DP_SBC_IE_CH_MD_DUAL)) {
++        result_config_cie.ch_mode = A2DP_SBC_IE_CH_MD_DUAL;
++        codec_config_.channel_mode = BTAV_A2DP_CODEC_CHANNEL_MODE_STEREO;
++        break;
++      }
+       codec_config_.channel_mode = BTAV_A2DP_CODEC_CHANNEL_MODE_NONE;
+       break;
+   }
+@@ -1307,11 +1321,9 @@ tA2DP_STATUS A2dpCodecConfigSbcBase::setCodecConfig(const uint8_t* p_peer_codec_
+   }
+ 
+   //
+-  // Copy the codec-specific fields if they are not zero
++  // Copy codec_specific_1 unconditionally so resetting to 0 (Auto) clears SBC XQ.
+   //
+-  if (codec_user_config_.codec_specific_1 != 0) {
+-    codec_config_.codec_specific_1 = codec_user_config_.codec_specific_1;
+-  }
++  codec_config_.codec_specific_1 = codec_user_config_.codec_specific_1;
+   if (codec_user_config_.codec_specific_2 != 0) {
+     codec_config_.codec_specific_2 = codec_user_config_.codec_specific_2;
+   }
+diff --git a/system/stack/a2dp/a2dp_sbc_encoder.cc b/system/stack/a2dp/a2dp_sbc_encoder.cc
+index 1e8bd880b2..96dfec9a25 100644
+--- a/system/stack/a2dp/a2dp_sbc_encoder.cc
++++ b/system/stack/a2dp/a2dp_sbc_encoder.cc
+@@ -26,6 +26,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ 
++#include <algorithm>
+ #include <cinttypes>
+ #include <cstdint>
+ 
+@@ -35,6 +36,7 @@
+ #include "stack/include/a2dp_api.h"
+ #include "stack/include/a2dp_codec_api.h"
+ #include "stack/include/a2dp_sbc.h"
++#include "stack/include/a2dp_sbc_constants.h"
+ #include "stack/include/a2dp_sbc_up_sample.h"
+ #include "stack/include/avdt_api.h"
+ #include "stack/include/bt_hdr.h"
+@@ -50,6 +52,21 @@
+ 
+ #define A2DP_SBC_NON_EDR_MAX_RATE 229
+ 
++// SBC XQ (Dual Channel) bitrate targets and adaptive bitpool thresholds.
++// At 44.1 kHz (16 blocks, 8 subbands): 453 -> bitpool 38 (452 kbps), 552 -> bitpool 47 (551 kbps).
++#define A2DP_SBC_XQ_BITRATE_452 453
++#define A2DP_SBC_XQ_BITRATE_552 552
++#define A2DP_SBC_XQ_552_MIN_BITPOOL 47
++#define A2DP_SBC_XQ_552_MIN_MTU 601
++#define A2DP_SBC_XQ_FLOOR_BITPOOL 26
++#define A2DP_SBC_XQ_TXQ_CRITICAL 6
++#define A2DP_SBC_XQ_TXQ_DANGEROUS 4
++#define A2DP_SBC_XQ_STEP_DOWN_FAST 4
++#define A2DP_SBC_XQ_STEP_DOWN_SLOW 2
++#define A2DP_SBC_XQ_STEP_UP 2
++#define A2DP_SBC_XQ_COOLDOWN_TICKS 10
++#define A2DP_SBC_XQ_STEADY_TICKS 250
++
+ #define A2DP_SBC_MAX_PCM_ITER_NUM_PER_TICK 3
+ 
+ #define A2DP_SBC_MAX_HQ_FRAME_SIZE_44_1 119
+@@ -105,6 +122,19 @@ typedef struct {
+   int16_t pcmBuffer[SBC_MAX_PCM_BUFFER_SIZE];
+ 
+   a2dp_sbc_encoder_stats_t stats;
++
++  // SBC XQ adaptive bitpool state (inactive unless XQ is negotiated).
++  size_t tx_queue_length;
++  size_t prev_tx_queue_length;
++  bool xq_active;
++  int16_t xq_max_bitpool;
++  int16_t xq_min_bitpool;
++  uint16_t xq_sampling_freq;
++  uint32_t xq_steady_ticks;
++  uint32_t xq_cooldown_ticks;
++  size_t xq_last_dropped_frames;
++  size_t xq_last_dropped_packets;
++  size_t xq_abr_adjustments;
+ } tA2DP_SBC_ENCODER_CB;
+ 
+ static tA2DP_SBC_ENCODER_CB a2dp_sbc_encoder_cb;
+@@ -119,6 +149,9 @@ static uint16_t adjust_effective_mtu(const tA2DP_ENCODER_INIT_PEER_PARAMS& peer_
+ static uint8_t calculate_max_frames_per_packet(void);
+ static uint16_t a2dp_sbc_source_rate(bool is_peer_edr);
+ static uint32_t a2dp_sbc_frame_length(void);
++static uint16_t a2dp_sbc_dual_bitrate_kbps(const SBC_ENC_PARAMS* p_encoder_params,
++                                           uint16_t sampling_freq);
++static void a2dp_sbc_xq_adjust_bitpool(void);
+ 
+ void a2dp_sbc_encoder_init(const tA2DP_ENCODER_INIT_PEER_PARAMS* p_peer_params,
+                            A2dpCodecConfig* a2dp_codec_config,
+@@ -216,9 +249,23 @@ static void a2dp_sbc_encoder_update(A2dpCodecConfig* a2dp_codec_config, bool* p_
+ 
+   // Set the initial target bit rate
+   const tA2DP_ENCODER_INIT_PEER_PARAMS& peer_params = a2dp_sbc_encoder_cb.peer_params;
+-  p_encoder_params->u16BitRate = a2dp_sbc_source_rate(peer_params.is_peer_edr);
+-
+   a2dp_sbc_encoder_cb.TxAaMtuSize = adjust_effective_mtu(peer_params);
++
++  const btav_a2dp_codec_config_t codec_config = a2dp_codec_config->getCodecConfig();
++  const bool is_xq = (codec_config.codec_specific_1 == A2DP_SBC_CODEC_SPECIFIC_XQ) &&
++                     (p_encoder_params->s16ChannelMode == SBC_DUAL);
++  if (is_xq && peer_params.is_peer_edr) {
++    // Use 552 kbps (bitpool 47) only when peer supports 3 Mbps EDR, sufficient max_bitpool, and MTU;
++    // otherwise target 452 kbps (bitpool 38) which fits 4 frames in a 2-DH5 packet.
++    if (peer_params.peer_supports_3mbps && max_bitpool >= A2DP_SBC_XQ_552_MIN_BITPOOL &&
++        a2dp_sbc_encoder_cb.TxAaMtuSize >= A2DP_SBC_XQ_552_MIN_MTU) {
++      p_encoder_params->u16BitRate = A2DP_SBC_XQ_BITRATE_552;
++    } else {
++      p_encoder_params->u16BitRate = A2DP_SBC_XQ_BITRATE_452;
++    }
++  } else {
++    p_encoder_params->u16BitRate = a2dp_sbc_source_rate(peer_params.is_peer_edr);
++  }
+   log::info("MTU={}, peer_mtu={} min_bitpool={} max_bitpool={}", a2dp_sbc_encoder_cb.TxAaMtuSize,
+             peer_params.peer_mtu, min_bitpool, max_bitpool);
+   log::info(
+@@ -309,11 +356,30 @@ static void a2dp_sbc_encoder_update(A2dpCodecConfig* a2dp_codec_config, bool* p_
+   /* Finally update the bitpool in the encoder structure */
+   p_encoder_params->s16BitPool = s16BitPool;
+ 
+-  log::info("final bit rate {}, final bit pool {}", p_encoder_params->u16BitRate,
+-            p_encoder_params->s16BitPool);
++  a2dp_sbc_encoder_cb.xq_active = is_xq && peer_params.is_peer_edr;
++  if (a2dp_sbc_encoder_cb.xq_active) {
++    a2dp_sbc_encoder_cb.xq_max_bitpool = s16BitPool;
++    a2dp_sbc_encoder_cb.xq_min_bitpool =
++            std::min<int16_t>(s16BitPool, std::max<int16_t>(min_bitpool, A2DP_SBC_XQ_FLOOR_BITPOOL));
++    a2dp_sbc_encoder_cb.xq_sampling_freq = s16SamplingFreq;
++    a2dp_sbc_encoder_cb.xq_steady_ticks = 0;
++    a2dp_sbc_encoder_cb.xq_cooldown_ticks = 0;
++    a2dp_sbc_encoder_cb.xq_last_dropped_frames =
++            a2dp_sbc_encoder_cb.stats.media_read_total_dropped_frames;
++    a2dp_sbc_encoder_cb.xq_last_dropped_packets =
++            a2dp_sbc_encoder_cb.stats.media_read_total_dropped_packets;
++    a2dp_sbc_encoder_cb.xq_abr_adjustments = 0;
++  }
+ 
+   /* Reset the SBC encoder */
++  // SBC_Encoder_Init derives the bitpool from u16BitRate again, so the XQ rate is rewritten
++  // from the actual bitpool only after it; doing it before would lose one bitpool step.
+   SBC_Encoder_Init(&a2dp_sbc_encoder_cb.sbc_encoder_params);
++  if (a2dp_sbc_encoder_cb.xq_active) {
++    p_encoder_params->u16BitRate = a2dp_sbc_dual_bitrate_kbps(p_encoder_params, s16SamplingFreq);
++  }
++  log::info("final bit rate {}, final bit pool {}, xq={}", p_encoder_params->u16BitRate,
++            p_encoder_params->s16BitPool, a2dp_sbc_encoder_cb.xq_active);
+   a2dp_sbc_encoder_cb.tx_sbc_frames = calculate_max_frames_per_packet();
+ }
+ 
+@@ -347,6 +413,7 @@ void a2dp_sbc_send_frames(uint64_t timestamp_us) {
+   uint8_t nb_frame = 0;
+   uint8_t nb_iterations = 0;
+ 
++  a2dp_sbc_xq_adjust_bitpool();
+   a2dp_sbc_get_num_frame_iteration(&nb_iterations, &nb_frame, timestamp_us);
+   log::debug("Sending {} frames per iteration, {} iterations", nb_frame, nb_iterations);
+   if (nb_frame == 0) {
+@@ -819,6 +886,91 @@ uint32_t a2dp_sbc_get_bitrate() {
+   return p_encoder_params->u16BitRate * 1000;
+ }
+ 
++void a2dp_sbc_set_transmit_queue_length(size_t transmit_queue_length) {
++  a2dp_sbc_encoder_cb.tx_queue_length = transmit_queue_length;
++}
++
++static uint16_t a2dp_sbc_dual_bitrate_kbps(const SBC_ENC_PARAMS* p_encoder_params,
++                                           uint16_t sampling_freq) {
++  uint32_t frame_len =
++          A2DP_SBC_FRAME_HEADER_SIZE_BYTES +
++          ((uint32_t)(A2DP_SBC_SCALE_FACTOR_BITS * p_encoder_params->s16NumOfSubBands *
++                      p_encoder_params->s16NumOfChannels) /
++           CHAR_BIT) +
++          ((uint32_t)(p_encoder_params->s16NumOfBlocks * p_encoder_params->s16NumOfChannels *
++                      p_encoder_params->s16BitPool) /
++           CHAR_BIT);
++  return (uint16_t)((8ULL * frame_len * sampling_freq) /
++                    (p_encoder_params->s16NumOfSubBands * p_encoder_params->s16NumOfBlocks * 1000));
++}
++
++// Adaptive bitpool controller for SBC XQ: steps down bitpool smoothly on TX queue congestion or
++// frame/packet drops without resetting the encoder (no audio cut), and slowly recovers when clean.
++static void a2dp_sbc_xq_adjust_bitpool(void) {
++  if (!a2dp_sbc_encoder_cb.xq_active) {
++    return;
++  }
++
++  SBC_ENC_PARAMS* p_encoder_params = &a2dp_sbc_encoder_cb.sbc_encoder_params;
++  const size_t txq = a2dp_sbc_encoder_cb.tx_queue_length;
++  const size_t prev_txq = a2dp_sbc_encoder_cb.prev_tx_queue_length;
++  a2dp_sbc_encoder_cb.prev_tx_queue_length = txq;
++
++  const bool dropped =
++          (a2dp_sbc_encoder_cb.stats.media_read_total_dropped_frames >
++           a2dp_sbc_encoder_cb.xq_last_dropped_frames) ||
++          (a2dp_sbc_encoder_cb.stats.media_read_total_dropped_packets >
++           a2dp_sbc_encoder_cb.xq_last_dropped_packets);
++  a2dp_sbc_encoder_cb.xq_last_dropped_frames =
++          a2dp_sbc_encoder_cb.stats.media_read_total_dropped_frames;
++  a2dp_sbc_encoder_cb.xq_last_dropped_packets =
++          a2dp_sbc_encoder_cb.stats.media_read_total_dropped_packets;
++
++  if (a2dp_sbc_encoder_cb.xq_cooldown_ticks > 0) {
++    a2dp_sbc_encoder_cb.xq_cooldown_ticks--;
++  }
++
++  int16_t cur = p_encoder_params->s16BitPool;
++  int16_t next = cur;
++
++  if (dropped || txq >= A2DP_SBC_XQ_TXQ_CRITICAL) {
++    a2dp_sbc_encoder_cb.xq_steady_ticks = 0;
++    if (cur > a2dp_sbc_encoder_cb.xq_min_bitpool) {
++      next = std::max<int16_t>(a2dp_sbc_encoder_cb.xq_min_bitpool,
++                               cur - A2DP_SBC_XQ_STEP_DOWN_FAST);
++      a2dp_sbc_encoder_cb.xq_cooldown_ticks = A2DP_SBC_XQ_COOLDOWN_TICKS;
++    }
++  } else if (txq > A2DP_SBC_XQ_TXQ_DANGEROUS && txq > prev_txq &&
++             a2dp_sbc_encoder_cb.xq_cooldown_ticks == 0) {
++    a2dp_sbc_encoder_cb.xq_steady_ticks = 0;
++    if (cur > a2dp_sbc_encoder_cb.xq_min_bitpool) {
++      next = std::max<int16_t>(a2dp_sbc_encoder_cb.xq_min_bitpool,
++                               cur - A2DP_SBC_XQ_STEP_DOWN_SLOW);
++      a2dp_sbc_encoder_cb.xq_cooldown_ticks = A2DP_SBC_XQ_COOLDOWN_TICKS;
++    }
++  } else if (txq == 0) {
++    if (cur < a2dp_sbc_encoder_cb.xq_max_bitpool) {
++      a2dp_sbc_encoder_cb.xq_steady_ticks++;
++      if (a2dp_sbc_encoder_cb.xq_steady_ticks >= A2DP_SBC_XQ_STEADY_TICKS) {
++        next = std::min<int16_t>(a2dp_sbc_encoder_cb.xq_max_bitpool, cur + A2DP_SBC_XQ_STEP_UP);
++        a2dp_sbc_encoder_cb.xq_steady_ticks = 0;
++      }
++    }
++  } else if (txq >= 2) {
++    a2dp_sbc_encoder_cb.xq_steady_ticks = 0;
++  }
++
++  if (next != cur) {
++    p_encoder_params->s16BitPool = next;
++    p_encoder_params->u16BitRate =
++            a2dp_sbc_dual_bitrate_kbps(p_encoder_params, a2dp_sbc_encoder_cb.xq_sampling_freq);
++    a2dp_sbc_encoder_cb.tx_sbc_frames = calculate_max_frames_per_packet();
++    a2dp_sbc_encoder_cb.xq_abr_adjustments++;
++    log::info("SBC XQ bitpool {} -> {} ({} kbps, tx_q={}, dropped={})", cur, next,
++              p_encoder_params->u16BitRate, txq, dropped);
++  }
++}
++
+ void A2dpCodecConfigSbcSource::debug_codec_dump(int fd) {
+   a2dp_sbc_encoder_stats_t* stats = &a2dp_sbc_encoder_cb.stats;
+ 
+@@ -836,6 +988,15 @@ void A2dpCodecConfigSbcSource::debug_codec_dump(int fd) {
+             A2DP_GetMinBitpoolSbc(codec_info), A2DP_GetMaxBitpoolSbc(codec_info));
+   }
+ 
++  dprintf(fd, "  SBC XQ active                                             : %s\n",
++          a2dp_sbc_encoder_cb.xq_active ? "true" : "false");
++  if (a2dp_sbc_encoder_cb.xq_active) {
++    dprintf(fd, "  SBC XQ bitpool (current/min/max)                          : %d / %d / %d\n",
++            a2dp_sbc_encoder_cb.sbc_encoder_params.s16BitPool, a2dp_sbc_encoder_cb.xq_min_bitpool,
++            a2dp_sbc_encoder_cb.xq_max_bitpool);
++    dprintf(fd, "  SBC XQ adaptive adjustments                               : %zu\n",
++            a2dp_sbc_encoder_cb.xq_abr_adjustments);
++  }
+   dprintf(fd, "  Encoder interval (ms): %" PRIu64 "\n", a2dp_sbc_get_encoder_interval_ms());
+   dprintf(fd, "  Effective MTU: %d\n", a2dp_sbc_get_effective_frame_size());
+   dprintf(fd,
+diff --git a/system/stack/a2dp/a2dp_vendor_ldac.cc b/system/stack/a2dp/a2dp_vendor_ldac.cc
+index 7e2aa39559..fbd1165321 100644
+--- a/system/stack/a2dp/a2dp_vendor_ldac.cc
++++ b/system/stack/a2dp/a2dp_vendor_ldac.cc
+@@ -1071,11 +1071,9 @@ tA2DP_STATUS A2dpCodecConfigLdacBase::setCodecConfig(const uint8_t* p_peer_codec
+   }
+ 
+   //
+-  // Copy the codec-specific fields if they are not zero
++  // Copy codec_specific_1 unconditionally so resetting to 0 (Auto) clears custom ABR HQ mode.
+   //
+-  if (codec_user_config_.codec_specific_1 != 0) {
+-    codec_config_.codec_specific_1 = codec_user_config_.codec_specific_1;
+-  }
++  codec_config_.codec_specific_1 = codec_user_config_.codec_specific_1;
+   if (codec_user_config_.codec_specific_2 != 0) {
+     codec_config_.codec_specific_2 = codec_user_config_.codec_specific_2;
+   }
+diff --git a/system/stack/a2dp/a2dp_vendor_ldac_encoder.cc b/system/stack/a2dp/a2dp_vendor_ldac_encoder.cc
+index 60d791c60e..363a44c3fb 100644
+--- a/system/stack/a2dp/a2dp_vendor_ldac_encoder.cc
++++ b/system/stack/a2dp/a2dp_vendor_ldac_encoder.cc
+@@ -227,7 +227,11 @@ static void a2dp_vendor_ldac_encoder_update(A2dpCodecConfig* a2dp_codec_config,
+               quality_mode_index_to_name(p_encoder_params->quality_mode_index));
+   }
+ 
+-  int ldac_eqmid = LDAC_ABR_MODE_EQMID;
++  // Start ABR at HQ (990 kbps) only when High Quality ABR is explicitly requested;
++  // default ABR keeps SQ (660 kbps) initial EQMID.
++  int ldac_eqmid = (codec_config.codec_specific_1 == A2DP_LDAC_CODEC_SPECIFIC_ABR_HQ)
++                           ? LDACBT_EQMID_HQ
++                           : LDAC_ABR_MODE_EQMID;
+   if (p_encoder_params->quality_mode_index == A2DP_LDAC_QUALITY_ABR) {
+     if (!ldac_abr_loaded) {
+       p_encoder_params->quality_mode_index = A2DP_LDAC_QUALITY_MID;
+diff --git a/system/stack/include/a2dp_sbc_constants.h b/system/stack/include/a2dp_sbc_constants.h
+index b777314147..3d9a1b6890 100644
+--- a/system/stack/include/a2dp_sbc_constants.h
++++ b/system/stack/include/a2dp_sbc_constants.h
+@@ -63,6 +63,9 @@
+ #define A2DP_SBC_IE_MAX_BITPOOL 250
+ #define A2DP_SBC_BITPOOL_MIDDLE_QUALITY 35
+ 
++/* OxygenRR SBC XQ (Dual Channel high-bitrate) flag passed in codec_specific_1 */
++#define A2DP_SBC_CODEC_SPECIFIC_XQ 0x5851
++
+ /* for media payload header */
+ #define A2DP_SBC_HDR_F_MSK 0x80
+ #define A2DP_SBC_HDR_S_MSK 0x40
+diff --git a/system/stack/include/a2dp_sbc_encoder.h b/system/stack/include/a2dp_sbc_encoder.h
+index 01143c5264..b2bfe06537 100644
+--- a/system/stack/include/a2dp_sbc_encoder.h
++++ b/system/stack/include/a2dp_sbc_encoder.h
+@@ -58,6 +58,9 @@ int a2dp_sbc_get_effective_frame_size();
+ // |timestamp_us| is the current timestamp (in microseconds).
+ void a2dp_sbc_send_frames(uint64_t timestamp_us);
+ 
++// Set transmit queue length for SBC XQ adaptive bitpool control.
++void a2dp_sbc_set_transmit_queue_length(size_t transmit_queue_length);
++
+ // Get SBC bitrate
+ // Returns |uint32_t| bitrate in bits per second
+ uint32_t a2dp_sbc_get_bitrate();
+diff --git a/system/stack/include/a2dp_vendor_ldac_constants.h b/system/stack/include/a2dp_vendor_ldac_constants.h
+index 5ecffdcbc9..faaf324907 100644
+--- a/system/stack/include/a2dp_vendor_ldac_constants.h
++++ b/system/stack/include/a2dp_vendor_ldac_constants.h
+@@ -28,6 +28,8 @@
+ #define A2DP_LDAC_QUALITY_ABR 3   // ABR mode, range: 990,660,492,396,330(kbps)
+ // ABR mode in offload, range: 990,660,492,396,330(kbps)
+ #define A2DP_LDAC_QUALITY_ABR_OFFLOAD 0x7F
++// OxygenRR High Quality ABR: % 10 == A2DP_LDAC_QUALITY_ABR (3), starts ABR at HQ (990 kbps).
++#define A2DP_LDAC_CODEC_SPECIFIC_ABR_HQ 1013
+ 
+ // Length of the LDAC Media Payload header
+ #define A2DP_LDAC_MPL_HDR_LEN 1

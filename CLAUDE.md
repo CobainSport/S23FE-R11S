@@ -3,11 +3,16 @@
 Bu repo, Windows'ta Claude Code ile yapılan bir sohbetin Linux'a (CachyOS) devri için açıldı.
 Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şeydir. Baştan araştırma.
 
-## Güncel durum (26 Aralık 2026) — aşağıdaki eski notlarla çelişirse bu bölüm geçerlidir
+## Güncel durum (31 Aralık 2026) — aşağıdaki eski notlarla çelişirse bu bölüm geçerlidir
 
-- **Telefonda: build10** (25 Ara 2026 02:35, Güncelleyici ile, veri silmeden; `user` + `release-keys`, MindTheGapps 17.0.0 kaldı).
-  Yapı Kredi açılıyor. root, Magisk, KernelSU, keybox, PIF ve `userdebug` yok ve önerilmez.
-- **Geri dönüş:** build9, build8, build7, build6, build5, sonra build4; bankalar bozulursa build1. Düzeltmeler kaynakta birikir, tam derleme yalnız kullanıcı "build al" deyince
+- **Telefonda: build11** (27 Ara 2026 00:53, Güncelleyici ile, veri silmeden; `user` + `release-keys`, MindTheGapps 17.0.0 kaldı).
+  KernelSU, keybox, PIF ve `userdebug` yok ve önerilmez. Ses modülü denemesi için Magisk geçici olarak kurulu; deneme bitince kalkacak.
+- **31 Ara işleri (kaynakta, build12 derlenmedi):** kamera elle ayar paneli ve belge tarama, Telefon'da çevrimdışı numara türü ve kurum
+  numaraları, arama sesi düzeltmesi (asama47), ses modülü (JamesDSP, `src/`), Bluetooth bit hızı, FLAC offload, dört güç modu ve OC,
+  yedi parçanın çıkarılması, OxygenRR ayar sayfası, Ayarlar görünümü, açık tema. Hangisinin telefonda olduğu:
+  `docs/oxygenrr-2026-12-31.md`. Kısaca: kamera, Telefon (kurum numaraları hariç), arama sesi düzeltmesi ve ses modülü telefonda;
+  gerisi yalnız derlendi.
+- **Geri dönüş:** build10, build9, build8, build7, build6, build5, sonra build4; bankalar bozulursa build1. Düzeltmeler kaynakta birikir, tam derleme yalnız kullanıcı "build al" deyince
   başlar. Kurulum ayrı onaydır.
 - **build7'de doğrulanan:** karanlıkta parmak izi, "Üstte" parlaklık çubuğu, "Otomatik" ile çekim ve ön/arka kamera geçişi (donma yok), video sesi (süzgeç, temiz). Ayrıntı:
   `docs/oxygenrr-user-build7-2026-12-23.md`.
@@ -18,7 +23,8 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
 - **build11 için kaynakta, telefonda DENENMEDİ:** 3x6 düzenine geçiş (asama41), aramayı cevaplayınca siyah ekran yerine "Bağlanıyor…" (asama42),
   arama ses yolu bilgisi ve gürültü bastırma komutu (asama43). Tam derleme "build al" bekliyor.
 - **Güncelleme:** ROM zip'i telefona kopyalanır, Güncelleyici > "Install local update" ile kurulur; 23 Ara'da çalıştı, GApps ve veriler kaldı.
-- **Yamalar:** `scripts/gen_patches.sh` ile `patches/` güncellenir.
+- **Yamalar:** `scripts/gen_patches.sh` ile `patches/` güncellenir. Git deposu olmayan yeni kaynaklar (`vendor/oxygenrr/jamesdsp`,
+  `packages/apps/OxygenSound`) `src/` altında ağaçtaki yollarıyla durur.
 - **Sonraki işe:** stok yazılımla madde madde karşılaştırma.
 - **Dokunma:** AOSP klavyesi (LatinIME), Updater, Jelly, NTFS (Windows) diskleri.
 - Bu depo herkese açık: seri numarası, operatör, imza anahtarı, imaj, APK ve Samsung dosyası girmez.

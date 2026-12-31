@@ -1,3 +1,68 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 6c40f9eaa..9dc0bcdaa 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -760,6 +760,28 @@
+         <activity
+             android:name="com.android.voicemail.impl.configui.VoicemailSecretCodeActivity"
+             android:exported="false" />
++
++        <activity
++            android:name="com.android.dialer.oxygenrr.CallerLabelsActivity"
++            android:exported="true"
++            android:permission="android.permission.WRITE_SECURE_SETTINGS"
++            android:label="@string/oxygenrr_caller_labels_title"
++            android:theme="@style/DialtactsTheme">
++            <intent-filter>
++                <action android:name="org.oxygenrr.dialer.CALLER_LABELS" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++        </activity>
++
++        <activity
++            android:name="com.android.dialer.oxygenrr.CallerLabelPickerActivity"
++            android:exported="false"
++            android:excludeFromRecents="true"
++            android:theme="@style/TransparentTheme" />
++
++        <receiver
++            android:name="com.android.dialer.oxygenrr.CallerLabelActionReceiver"
++            android:exported="false" />
+     </application>
+ 
+ </manifest>
+diff --git a/java/com/android/dialer/app/res/layout/oxygenrr_caller_labels_activity.xml b/java/com/android/dialer/app/res/layout/oxygenrr_caller_labels_activity.xml
+new file mode 100644
+index 000000000..1e8795778
+--- /dev/null
++++ b/java/com/android/dialer/app/res/layout/oxygenrr_caller_labels_activity.xml
+@@ -0,0 +1,26 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent">
++
++    <ListView
++        android:id="@+id/oxygenrr_caller_labels_list"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:dividerHeight="0.5dp" />
++
++    <TextView
++        android:id="@+id/oxygenrr_caller_labels_empty"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_gravity="center"
++        android:padding="24dp"
++        android:text="@string/oxygenrr_caller_labels_empty"
++        android:textSize="15sp"
++        android:visibility="gone" />
++
++</FrameLayout>
 diff --git a/java/com/android/dialer/app/res/values-night/colors.xml b/java/com/android/dialer/app/res/values-night/colors.xml
 index 01b176cea..9fb71fa6d 100644
 --- a/java/com/android/dialer/app/res/values-night/colors.xml
@@ -9,6 +74,945 @@ index 01b176cea..9fb71fa6d 100644
 -  <color name="dialer_fab_icon_color">#ff000000</color>
 +  <color name="dialer_fab_icon_color">@android:color/system_on_primary_dark</color>
  </resources>
+diff --git a/java/com/android/dialer/app/res/values-tr/oxygenrr_caller_label_strings.xml b/java/com/android/dialer/app/res/values-tr/oxygenrr_caller_label_strings.xml
+new file mode 100644
+index 000000000..3030446d0
+--- /dev/null
++++ b/java/com/android/dialer/app/res/values-tr/oxygenrr_caller_label_strings.xml
+@@ -0,0 +1,31 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="oxygenrr_caller_labels_title">Etiketlediklerin</string>
++    <string name="oxygenrr_caller_labels_empty">Henüz etiketlenmiş numara yok</string>
++    <string name="oxygenrr_caller_label_channel_name">Arayan etiketleri</string>
++    <string name="oxygenrr_caller_label_notif_title">Bu numarayı etiketle</string>
++    <string name="oxygenrr_caller_label_picker_title">%s numarasını etiketle</string>
++
++    <string name="oxygenrr_caller_label_delivery">Kargo</string>
++    <string name="oxygenrr_caller_label_bank">Banka</string>
++    <string name="oxygenrr_caller_label_official">Resmî</string>
++    <string name="oxygenrr_caller_label_spam">Spam</string>
++    <string name="oxygenrr_caller_label_other">Diğer</string>
++
++    <string name="oxygenrr_caller_label_line_format">%1$s · %2$s</string>
++    <plurals name="oxygenrr_caller_label_call_count">
++        <item quantity="one">%d kez aradı</item>
++        <item quantity="other">%d kez aradı</item>
++    </plurals>
++
++    <string name="oxygenrr_caller_label_saved_toast">%s olarak kaydedildi</string>
++    <string name="oxygenrr_caller_label_spam_saved_title">Spam olarak etiketlendi</string>
++    <string name="oxygenrr_caller_label_block_action">Engelle</string>
++    <string name="oxygenrr_caller_label_block_confirm_message">%s numarası engellensin mi?</string>
++    <string name="oxygenrr_caller_label_blocked_toast">Numara engellendi</string>
++    <string name="oxygenrr_caller_label_delete">Sil</string>
++</resources>
+diff --git a/java/com/android/dialer/app/res/values-tr/strings.xml b/java/com/android/dialer/app/res/values-tr/strings.xml
+index e29896f56..6e92be61a 100644
+--- a/java/com/android/dialer/app/res/values-tr/strings.xml
++++ b/java/com/android/dialer/app/res/values-tr/strings.xml
+@@ -118,4 +118,14 @@
+   <string name="call_log_action_remove_spam">Spam değil</string>
+   <string name="call_log_action_unblock_number">Numaranın engellemesini kaldır</string>
+   <string name="spam_number_call_log_label">Spam</string>
++    <!-- OxygenRR: bilinmeyen arayan için çevrimdışı numara türü -->
++    <string name="oxygen_number_foreign">Yabancı numara · <xliff:g id="country">%1$s</xliff:g></string>
++    <string name="oxygen_number_call_center">Çağrı merkezi (0850)</string>
++    <string name="oxygen_number_business">Kurumsal numara</string>
++    <string name="oxygen_number_mobile">Cep telefonu</string>
++    <string name="oxygen_number_landline">Sabit hat</string>
++    <string name="oxygen_number_toll_free">Ücretsiz hat</string>
++    <string name="oxygen_number_premium">Ücretli hat</string>
++    <string name="oxygen_number_voip">İnternet hattı</string>
++    <string name="oxygen_number_institution">%1$s numarası</string>
+ </resources>
+diff --git a/java/com/android/dialer/app/res/values/oxygenrr_caller_label_strings.xml b/java/com/android/dialer/app/res/values/oxygenrr_caller_label_strings.xml
+new file mode 100644
+index 000000000..98285a4bd
+--- /dev/null
++++ b/java/com/android/dialer/app/res/values/oxygenrr_caller_label_strings.xml
+@@ -0,0 +1,31 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++  SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <string name="oxygenrr_caller_labels_title">Your labels</string>
++    <string name="oxygenrr_caller_labels_empty">No labeled numbers yet</string>
++    <string name="oxygenrr_caller_label_channel_name">Caller labels</string>
++    <string name="oxygenrr_caller_label_notif_title">Label this number</string>
++    <string name="oxygenrr_caller_label_picker_title">Label %s</string>
++
++    <string name="oxygenrr_caller_label_delivery">Delivery</string>
++    <string name="oxygenrr_caller_label_bank">Bank</string>
++    <string name="oxygenrr_caller_label_official">Official</string>
++    <string name="oxygenrr_caller_label_spam">Spam</string>
++    <string name="oxygenrr_caller_label_other">Other</string>
++
++    <string name="oxygenrr_caller_label_line_format">%1$s · %2$s</string>
++    <plurals name="oxygenrr_caller_label_call_count">
++        <item quantity="one">Called %d time</item>
++        <item quantity="other">Called %d times</item>
++    </plurals>
++
++    <string name="oxygenrr_caller_label_saved_toast">Saved as %s</string>
++    <string name="oxygenrr_caller_label_spam_saved_title">Labeled as Spam</string>
++    <string name="oxygenrr_caller_label_block_action">Block</string>
++    <string name="oxygenrr_caller_label_block_confirm_message">Block %s as well?</string>
++    <string name="oxygenrr_caller_label_blocked_toast">Number blocked</string>
++    <string name="oxygenrr_caller_label_delete">Delete</string>
++</resources>
+diff --git a/java/com/android/dialer/app/res/values/strings.xml b/java/com/android/dialer/app/res/values/strings.xml
+index 7800d41c5..1a952b8a4 100644
+--- a/java/com/android/dialer/app/res/values/strings.xml
++++ b/java/com/android/dialer/app/res/values/strings.xml
+@@ -516,4 +516,14 @@
+ 
+   <!-- Label under the name of a spam number in the call log. [CHAR LIMIT=15] -->
+   <string name="spam_number_call_log_label">Spam</string>
++    <!-- OxygenRR: offline number type shown for unknown callers -->
++    <string name="oxygen_number_foreign">Foreign number · %1$s</string>
++    <string name="oxygen_number_call_center">Call center (0850)</string>
++    <string name="oxygen_number_business">Business number</string>
++    <string name="oxygen_number_mobile">Mobile</string>
++    <string name="oxygen_number_landline">Landline</string>
++    <string name="oxygen_number_toll_free">Toll-free line</string>
++    <string name="oxygen_number_premium">Premium-rate line</string>
++    <string name="oxygen_number_voip">Internet line</string>
++    <string name="oxygen_number_institution">%1$s number</string>
+ </resources>
+diff --git a/java/com/android/dialer/oxygenrr/CallerLabelActionReceiver.java b/java/com/android/dialer/oxygenrr/CallerLabelActionReceiver.java
+new file mode 100644
+index 000000000..788a3defc
+--- /dev/null
++++ b/java/com/android/dialer/oxygenrr/CallerLabelActionReceiver.java
+@@ -0,0 +1,82 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.dialer.oxygenrr;
++
++import android.content.BroadcastReceiver;
++import android.content.ContentValues;
++import android.content.Context;
++import android.content.Intent;
++import android.provider.BlockedNumberContract;
++import android.text.TextUtils;
++import android.widget.Toast;
++import com.android.dialer.R;
++
++/** Handles quick label and optional spam-block actions from the post-call notification. */
++public class CallerLabelActionReceiver extends BroadcastReceiver {
++
++  static final String ACTION_SET_LABEL = "org.oxygenrr.dialer.action.SET_CALLER_LABEL";
++  static final String ACTION_BLOCK_NUMBER = "org.oxygenrr.dialer.action.BLOCK_CALLER_NUMBER";
++
++  @Override
++  public void onReceive(Context context, Intent intent) {
++    if (intent == null || intent.getAction() == null) {
++      return;
++    }
++    String number = intent.getStringExtra(CallerLabelNotifier.EXTRA_NUMBER);
++    int notifId = intent.getIntExtra(CallerLabelNotifier.EXTRA_NOTIF_ID, -1);
++    if (TextUtils.isEmpty(number)) {
++      return;
++    }
++
++    if (ACTION_SET_LABEL.equals(intent.getAction())) {
++      String labelKey = intent.getStringExtra(CallerLabelNotifier.EXTRA_LABEL_KEY);
++      if (TextUtils.isEmpty(labelKey)) {
++        return;
++      }
++      CallerLabelStore.putLabel(context, number, labelKey);
++      if (CallerLabelStore.LABEL_SPAM.equals(labelKey) && notifId >= 0) {
++        CallerLabelNotifier.showSpamBlockOfferNotification(context, number, notifId);
++      } else {
++        if (notifId >= 0) {
++          CallerLabelNotifier.cancel(context, notifId);
++        }
++        String labelName = CallerLabelStore.getLabelDisplayName(context, labelKey);
++        Toast.makeText(
++                context,
++                context.getString(R.string.oxygenrr_caller_label_saved_toast, labelName),
++                Toast.LENGTH_SHORT)
++            .show();
++      }
++    } else if (ACTION_BLOCK_NUMBER.equals(intent.getAction())) {
++      boolean blocked = blockNumber(context, number);
++      if (notifId >= 0) {
++        CallerLabelNotifier.cancel(context, notifId);
++      }
++      if (blocked) {
++        Toast.makeText(
++                context,
++                context.getString(R.string.oxygenrr_caller_label_blocked_toast),
++                Toast.LENGTH_SHORT)
++            .show();
++      }
++    }
++  }
++
++  static boolean blockNumber(Context context, String number) {
++    try {
++      if (!BlockedNumberContract.canCurrentUserBlockNumbers(context)) {
++        return false;
++      }
++      ContentValues values = new ContentValues();
++      values.put(BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number);
++      context
++          .getContentResolver()
++          .insert(BlockedNumberContract.BlockedNumbers.CONTENT_URI, values);
++      return true;
++    } catch (RuntimeException e) {
++      return false;
++    }
++  }
++}
+diff --git a/java/com/android/dialer/oxygenrr/CallerLabelNotifier.java b/java/com/android/dialer/oxygenrr/CallerLabelNotifier.java
+new file mode 100644
+index 000000000..a94a28ed7
+--- /dev/null
++++ b/java/com/android/dialer/oxygenrr/CallerLabelNotifier.java
+@@ -0,0 +1,176 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.dialer.oxygenrr;
++
++import android.app.Notification;
++import android.app.NotificationChannel;
++import android.app.NotificationManager;
++import android.app.PendingIntent;
++import android.content.Context;
++import android.content.Intent;
++import android.telecom.TelecomManager;
++import android.text.TextUtils;
++import androidx.annotation.NonNull;
++import androidx.core.app.NotificationCompat;
++import com.android.dialer.R;
++import com.android.incallui.call.DialerCall;
++
++/** Posts a single post-call notification to label an unknown number. */
++public final class CallerLabelNotifier {
++
++  static final String CHANNEL_ID = "oxygenrr_caller_label";
++  static final String EXTRA_NUMBER = "oxygenrr_number";
++  static final String EXTRA_LABEL_KEY = "oxygenrr_label_key";
++  static final String EXTRA_NOTIF_ID = "oxygenrr_notif_id";
++
++  private static final int NOTIF_ID_BASE = 41000;
++
++  private CallerLabelNotifier() {}
++
++  public static void onCallDisconnected(@NonNull Context context, @NonNull DialerCall call) {
++    if (call.isEmergencyCall() || call.isVoiceMailNumber()) {
++      return;
++    }
++    if (call.getNumberPresentation() != TelecomManager.PRESENTATION_ALLOWED) {
++      return;
++    }
++    String number = call.getNumber();
++    if (TextUtils.isEmpty(number) || number.length() <= 3) {
++      return;
++    }
++
++    Context appCtx = context.getApplicationContext();
++    // Rehber sorgusu, arama ekranını kapatan ana iş parçacığını bekletmesin.
++    android.os.AsyncTask.THREAD_POOL_EXECUTOR.execute(() -> {
++      CallerLabelStore.incrementCallCountIfLabeled(appCtx, number);
++      if (!CallerLabelStore.isAskEnabled(appCtx)
++          || CallerLabelStore.isInContacts(appCtx, number)) {
++        return;
++      }
++      showLabelPromptNotification(appCtx, number);
++    });
++  }
++
++  public static void showLabelPromptNotification(
++      @NonNull Context context, @NonNull String number) {
++    NotificationManager nm = context.getSystemService(NotificationManager.class);
++    if (nm == null) {
++      return;
++    }
++    ensureChannel(context, nm);
++
++    int notifId = notifIdFor(number);
++    Intent pickerIntent = new Intent(context, CallerLabelPickerActivity.class);
++    pickerIntent.putExtra(EXTRA_NUMBER, number);
++    pickerIntent.putExtra(EXTRA_NOTIF_ID, notifId);
++    pickerIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
++    PendingIntent contentPi =
++        PendingIntent.getActivity(
++            context,
++            notifId,
++            pickerIntent,
++            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
++
++    NotificationCompat.Builder builder =
++        new NotificationCompat.Builder(context, CHANNEL_ID)
++            .setSmallIcon(R.drawable.quantum_ic_call_vd_theme_24)
++            .setContentTitle(context.getString(R.string.oxygenrr_caller_label_notif_title))
++            .setContentText(number)
++            .setAutoCancel(true)
++            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
++            .setContentIntent(contentPi)
++            .addAction(
++                0,
++                context.getString(R.string.oxygenrr_caller_label_delivery),
++                createLabelAction(context, number, CallerLabelStore.LABEL_DELIVERY, notifId, 1))
++            .addAction(
++                0,
++                context.getString(R.string.oxygenrr_caller_label_bank),
++                createLabelAction(context, number, CallerLabelStore.LABEL_BANK, notifId, 2))
++            .addAction(
++                0,
++                context.getString(R.string.oxygenrr_caller_label_spam),
++                createLabelAction(context, number, CallerLabelStore.LABEL_SPAM, notifId, 3));
++
++    Notification notification = builder.build();
++    nm.notify(notifId, notification);
++  }
++
++  static void showSpamBlockOfferNotification(
++      @NonNull Context context, @NonNull String number, int notifId) {
++    NotificationManager nm = context.getSystemService(NotificationManager.class);
++    if (nm == null) {
++      return;
++    }
++    ensureChannel(context, nm);
++
++    Intent blockIntent = new Intent(context, CallerLabelActionReceiver.class);
++    blockIntent.setAction(CallerLabelActionReceiver.ACTION_BLOCK_NUMBER);
++    blockIntent.putExtra(EXTRA_NUMBER, number);
++    blockIntent.putExtra(EXTRA_NOTIF_ID, notifId);
++    PendingIntent blockPi =
++        PendingIntent.getBroadcast(
++            context,
++            notifId * 10 + 9,
++            blockIntent,
++            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
++
++    Notification notification =
++        new NotificationCompat.Builder(context, CHANNEL_ID)
++            .setSmallIcon(R.drawable.quantum_ic_call_vd_theme_24)
++            .setContentTitle(context.getString(R.string.oxygenrr_caller_label_spam_saved_title))
++            .setContentText(number)
++            .setAutoCancel(true)
++            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
++            .addAction(
++                0,
++                context.getString(R.string.oxygenrr_caller_label_block_action),
++                blockPi)
++            .build();
++
++    nm.notify(notifId, notification);
++  }
++
++  static void cancel(@NonNull Context context, int notifId) {
++    NotificationManager nm = context.getSystemService(NotificationManager.class);
++    if (nm != null) {
++      nm.cancel(notifId);
++    }
++  }
++
++  private static PendingIntent createLabelAction(
++      @NonNull Context context,
++      @NonNull String number,
++      @NonNull String labelKey,
++      int notifId,
++      int salt) {
++    Intent intent = new Intent(context, CallerLabelActionReceiver.class);
++    intent.setAction(CallerLabelActionReceiver.ACTION_SET_LABEL);
++    intent.putExtra(EXTRA_NUMBER, number);
++    intent.putExtra(EXTRA_LABEL_KEY, labelKey);
++    intent.putExtra(EXTRA_NOTIF_ID, notifId);
++    return PendingIntent.getBroadcast(
++        context,
++        notifId * 10 + salt,
++        intent,
++        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
++  }
++
++  private static void ensureChannel(@NonNull Context context, @NonNull NotificationManager nm) {
++    if (nm.getNotificationChannel(CHANNEL_ID) != null) {
++      return;
++    }
++    NotificationChannel channel =
++        new NotificationChannel(
++            CHANNEL_ID,
++            context.getString(R.string.oxygenrr_caller_label_channel_name),
++            NotificationManager.IMPORTANCE_DEFAULT);
++    nm.createNotificationChannel(channel);
++  }
++
++  private static int notifIdFor(@NonNull String number) {
++    return NOTIF_ID_BASE + (Math.abs(number.hashCode()) % 1000);
++  }
++}
+diff --git a/java/com/android/dialer/oxygenrr/CallerLabelPickerActivity.java b/java/com/android/dialer/oxygenrr/CallerLabelPickerActivity.java
+new file mode 100644
+index 000000000..45bf5c4cf
+--- /dev/null
++++ b/java/com/android/dialer/oxygenrr/CallerLabelPickerActivity.java
+@@ -0,0 +1,72 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.dialer.oxygenrr;
++
++import android.app.Activity;
++import android.app.AlertDialog;
++import android.os.Bundle;
++import android.text.TextUtils;
++import android.widget.Toast;
++import com.android.dialer.R;
++
++/** Dialog activity launched when tapping the post-call notification to pick from all 5 labels. */
++public class CallerLabelPickerActivity extends Activity {
++
++  @Override
++  protected void onCreate(Bundle savedInstanceState) {
++    super.onCreate(savedInstanceState);
++    String number = getIntent().getStringExtra(CallerLabelNotifier.EXTRA_NUMBER);
++    int notifId = getIntent().getIntExtra(CallerLabelNotifier.EXTRA_NOTIF_ID, -1);
++    if (TextUtils.isEmpty(number)) {
++      finish();
++      return;
++    }
++
++    String[] labels = CallerLabelStore.getAllLabelDisplayNames(this);
++    new AlertDialog.Builder(this)
++        .setTitle(getString(R.string.oxygenrr_caller_label_picker_title, number))
++        .setItems(
++            labels,
++            (dialog, which) -> {
++              String key = CallerLabelStore.ALL_LABEL_KEYS[which];
++              CallerLabelStore.putLabel(this, number, key);
++              if (notifId >= 0) {
++                CallerLabelNotifier.cancel(this, notifId);
++              }
++              if (CallerLabelStore.LABEL_SPAM.equals(key)) {
++                promptOptionalBlock(number);
++              } else {
++                Toast.makeText(
++                        this,
++                        getString(R.string.oxygenrr_caller_label_saved_toast, labels[which]),
++                        Toast.LENGTH_SHORT)
++                    .show();
++                finish();
++              }
++            })
++        .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
++        .setOnCancelListener(d -> finish())
++        .show();
++  }
++
++  private void promptOptionalBlock(String number) {
++    new AlertDialog.Builder(this)
++        .setTitle(R.string.oxygenrr_caller_label_spam_saved_title)
++        .setMessage(getString(R.string.oxygenrr_caller_label_block_confirm_message, number))
++        .setPositiveButton(
++            R.string.oxygenrr_caller_label_block_action,
++            (d, w) -> {
++              if (CallerLabelActionReceiver.blockNumber(this, number)) {
++                Toast.makeText(
++                        this, R.string.oxygenrr_caller_label_blocked_toast, Toast.LENGTH_SHORT)
++                    .show();
++              }
++              finish();
++            })
++        .setNegativeButton(android.R.string.no, (d, w) -> finish())
++        .setOnCancelListener(d -> finish())
++        .show();
++  }
++}
+diff --git a/java/com/android/dialer/oxygenrr/CallerLabelStore.java b/java/com/android/dialer/oxygenrr/CallerLabelStore.java
+new file mode 100644
+index 000000000..86e09bb8d
+--- /dev/null
++++ b/java/com/android/dialer/oxygenrr/CallerLabelStore.java
+@@ -0,0 +1,248 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.dialer.oxygenrr;
++
++import android.Manifest;
++import android.content.Context;
++import android.content.SharedPreferences;
++import android.content.pm.PackageManager;
++import android.database.Cursor;
++import android.net.Uri;
++import android.provider.ContactsContract;
++import android.provider.Settings;
++import android.telephony.PhoneNumberUtils;
++import android.text.TextUtils;
++import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
++import androidx.core.content.ContextCompat;
++import com.android.dialer.R;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Map;
++import org.json.JSONException;
++import org.json.JSONObject;
++
++/**
++ * Local-only storage for OxygenRR caller labels inside Dialer's private SharedPreferences.
++ * No network calls, no background services.
++ */
++public final class CallerLabelStore {
++
++  public static final String SETTING_ASK = "oxygenrr_caller_label_ask";
++  public static final String SETTING_SHOW = "oxygenrr_caller_label_show";
++
++  public static final String LABEL_DELIVERY = "delivery";
++  public static final String LABEL_BANK = "bank";
++  public static final String LABEL_OFFICIAL = "official";
++  public static final String LABEL_SPAM = "spam";
++  public static final String LABEL_OTHER = "other";
++
++  public static final String[] ALL_LABEL_KEYS = {
++    LABEL_DELIVERY, LABEL_BANK, LABEL_OFFICIAL, LABEL_SPAM, LABEL_OTHER
++  };
++
++  private static final String PREFS_NAME = "oxygenrr_caller_labels";
++  private static final String FIELD_DISPLAY = "display";
++  private static final String FIELD_LABEL = "label";
++  private static final String FIELD_COUNT = "count";
++  private static final String FIELD_UPDATED = "updated";
++
++  public static final class Entry {
++    public final String normalizedNumber;
++    public final String displayNumber;
++    public final String labelKey;
++    public final int callCount;
++    public final long updatedAt;
++
++    public Entry(
++        String normalizedNumber,
++        String displayNumber,
++        String labelKey,
++        int callCount,
++        long updatedAt) {
++      this.normalizedNumber = normalizedNumber;
++      this.displayNumber = displayNumber;
++      this.labelKey = labelKey;
++      this.callCount = Math.max(1, callCount);
++      this.updatedAt = updatedAt;
++    }
++  }
++
++  private CallerLabelStore() {}
++
++  public static boolean isAskEnabled(@NonNull Context context) {
++    return Settings.Secure.getInt(context.getContentResolver(), SETTING_ASK, 0) == 1;
++  }
++
++  public static boolean isShowEnabled(@NonNull Context context) {
++    return Settings.Secure.getInt(context.getContentResolver(), SETTING_SHOW, 0) == 1;
++  }
++
++  @Nullable
++  public static String normalize(@Nullable String rawNumber) {
++    if (TextUtils.isEmpty(rawNumber)) {
++      return null;
++    }
++    String stripped = PhoneNumberUtils.normalizeNumber(rawNumber);
++    if (TextUtils.isEmpty(stripped)) {
++      return null;
++    }
++    return stripped;
++  }
++
++  @Nullable
++  public static Entry get(@NonNull Context context, @Nullable String rawNumber) {
++    String key = normalize(rawNumber);
++    if (key == null) {
++      return null;
++    }
++    String json = prefs(context).getString(key, null);
++    if (TextUtils.isEmpty(json)) {
++      return null;
++    }
++    return parseEntry(key, json);
++  }
++
++  public static void putLabel(
++      @NonNull Context context, @NonNull String rawNumber, @NonNull String labelKey) {
++    String key = normalize(rawNumber);
++    if (key == null) {
++      return;
++    }
++    Entry existing = get(context, key);
++    int count = existing != null ? existing.callCount : 1;
++    String display =
++        existing != null && !TextUtils.isEmpty(existing.displayNumber)
++            ? existing.displayNumber
++            : rawNumber.trim();
++    saveEntry(context, new Entry(key, display, labelKey, count, System.currentTimeMillis()));
++  }
++
++  public static void incrementCallCountIfLabeled(
++      @NonNull Context context, @Nullable String rawNumber) {
++    Entry existing = get(context, rawNumber);
++    if (existing == null) {
++      return;
++    }
++    saveEntry(
++        context,
++        new Entry(
++            existing.normalizedNumber,
++            existing.displayNumber,
++            existing.labelKey,
++            existing.callCount + 1,
++            System.currentTimeMillis()));
++  }
++
++  public static void remove(@NonNull Context context, @Nullable String rawNumber) {
++    String key = normalize(rawNumber);
++    if (key == null) {
++      return;
++    }
++    prefs(context).edit().remove(key).apply();
++  }
++
++  @NonNull
++  public static List<Entry> getAll(@NonNull Context context) {
++    Map<String, ?> all = prefs(context).getAll();
++    List<Entry> entries = new ArrayList<>();
++    for (Map.Entry<String, ?> item : all.entrySet()) {
++      if (item.getValue() instanceof String) {
++        Entry entry = parseEntry(item.getKey(), (String) item.getValue());
++        if (entry != null) {
++          entries.add(entry);
++        }
++      }
++    }
++    Collections.sort(entries, (a, b) -> Long.compare(b.updatedAt, a.updatedAt));
++    return entries;
++  }
++
++  @NonNull
++  public static String getLabelDisplayName(@NonNull Context context, @Nullable String labelKey) {
++    if (LABEL_DELIVERY.equals(labelKey)) {
++      return context.getString(R.string.oxygenrr_caller_label_delivery);
++    } else if (LABEL_BANK.equals(labelKey)) {
++      return context.getString(R.string.oxygenrr_caller_label_bank);
++    } else if (LABEL_OFFICIAL.equals(labelKey)) {
++      return context.getString(R.string.oxygenrr_caller_label_official);
++    } else if (LABEL_SPAM.equals(labelKey)) {
++      return context.getString(R.string.oxygenrr_caller_label_spam);
++    }
++    return context.getString(R.string.oxygenrr_caller_label_other);
++  }
++
++  @NonNull
++  public static String[] getAllLabelDisplayNames(@NonNull Context context) {
++    String[] names = new String[ALL_LABEL_KEYS.length];
++    for (int i = 0; i < ALL_LABEL_KEYS.length; i++) {
++      names[i] = getLabelDisplayName(context, ALL_LABEL_KEYS[i]);
++    }
++    return names;
++  }
++
++  @NonNull
++  public static String formatLabelAndCount(@NonNull Context context, @NonNull Entry entry) {
++    String label = getLabelDisplayName(context, entry.labelKey);
++    String countText =
++        context
++            .getResources()
++            .getQuantityString(
++                R.plurals.oxygenrr_caller_label_call_count, entry.callCount, entry.callCount);
++    return context.getString(R.string.oxygenrr_caller_label_line_format, label, countText);
++  }
++
++  public static boolean isInContacts(@NonNull Context context, @Nullable String number) {
++    if (TextUtils.isEmpty(number)) {
++      return false;
++    }
++    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
++        != PackageManager.PERMISSION_GRANTED) {
++      return false;
++    }
++    Uri uri =
++        Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
++    try (Cursor cursor =
++        context
++            .getContentResolver()
++            .query(uri, new String[] {ContactsContract.PhoneLookup._ID}, null, null, null)) {
++      return cursor != null && cursor.moveToFirst();
++    } catch (RuntimeException e) {
++      return false;
++    }
++  }
++
++  private static SharedPreferences prefs(@NonNull Context context) {
++    return context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
++  }
++
++  private static void saveEntry(@NonNull Context context, @NonNull Entry entry) {
++    JSONObject obj = new JSONObject();
++    try {
++      obj.put(FIELD_DISPLAY, entry.displayNumber);
++      obj.put(FIELD_LABEL, entry.labelKey);
++      obj.put(FIELD_COUNT, entry.callCount);
++      obj.put(FIELD_UPDATED, entry.updatedAt);
++      prefs(context).edit().putString(entry.normalizedNumber, obj.toString()).apply();
++    } catch (JSONException ignored) {
++      // Unreachable for primitive/String fields
++    }
++  }
++
++  @Nullable
++  private static Entry parseEntry(@NonNull String key, @NonNull String json) {
++    try {
++      JSONObject obj = new JSONObject(json);
++      String display = obj.optString(FIELD_DISPLAY, key);
++      String label = obj.optString(FIELD_LABEL, LABEL_OTHER);
++      int count = obj.optInt(FIELD_COUNT, 1);
++      long updated = obj.optLong(FIELD_UPDATED, 0L);
++      return new Entry(key, display, label, count, updated);
++    } catch (JSONException e) {
++      return null;
++    }
++  }
++}
+diff --git a/java/com/android/dialer/oxygenrr/CallerLabelsActivity.java b/java/com/android/dialer/oxygenrr/CallerLabelsActivity.java
+new file mode 100644
+index 000000000..9c1f5d8e9
+--- /dev/null
++++ b/java/com/android/dialer/oxygenrr/CallerLabelsActivity.java
+@@ -0,0 +1,109 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.dialer.oxygenrr;
++
++import android.app.AlertDialog;
++import android.os.Bundle;
++import android.view.MenuItem;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.ArrayAdapter;
++import android.widget.ListView;
++import android.widget.TextView;
++import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
++import androidx.appcompat.app.ActionBar;
++import androidx.appcompat.app.AppCompatActivity;
++import com.android.dialer.R;
++import java.util.ArrayList;
++import java.util.List;
++
++/** Lists all locally saved caller labels and lets the user edit or delete each one. */
++public class CallerLabelsActivity extends AppCompatActivity {
++
++  private final List<CallerLabelStore.Entry> entries = new ArrayList<>();
++  private ArrayAdapter<CallerLabelStore.Entry> adapter;
++  private TextView emptyView;
++  private ListView listView;
++
++  @Override
++  protected void onCreate(@Nullable Bundle savedInstanceState) {
++    super.onCreate(savedInstanceState);
++    setContentView(R.layout.oxygenrr_caller_labels_activity);
++
++    ActionBar bar = getSupportActionBar();
++    if (bar != null) {
++      bar.setDisplayHomeAsUpEnabled(true);
++      bar.setTitle(R.string.oxygenrr_caller_labels_title);
++    }
++
++    listView = findViewById(R.id.oxygenrr_caller_labels_list);
++    emptyView = findViewById(R.id.oxygenrr_caller_labels_empty);
++
++    adapter =
++        new ArrayAdapter<CallerLabelStore.Entry>(
++            this, android.R.layout.simple_list_item_2, android.R.id.text1, entries) {
++          @NonNull
++          @Override
++          public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
++            View view = super.getView(position, convertView, parent);
++            CallerLabelStore.Entry entry = entries.get(position);
++            TextView title = view.findViewById(android.R.id.text1);
++            TextView subtitle = view.findViewById(android.R.id.text2);
++            title.setText(entry.displayNumber);
++            subtitle.setText(CallerLabelStore.formatLabelAndCount(CallerLabelsActivity.this, entry));
++            return view;
++          }
++        };
++
++    listView.setAdapter(adapter);
++    listView.setOnItemClickListener((parent, view, position, id) -> showEditDialog(entries.get(position)));
++  }
++
++  @Override
++  protected void onResume() {
++    super.onResume();
++    reload();
++  }
++
++  @Override
++  public boolean onOptionsItemSelected(@NonNull MenuItem item) {
++    if (item.getItemId() == android.R.id.home) {
++      finish();
++      return true;
++    }
++    return super.onOptionsItemSelected(item);
++  }
++
++  private void reload() {
++    entries.clear();
++    entries.addAll(CallerLabelStore.getAll(this));
++    adapter.notifyDataSetChanged();
++    boolean isEmpty = entries.isEmpty();
++    emptyView.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
++    listView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
++  }
++
++  private void showEditDialog(@NonNull CallerLabelStore.Entry entry) {
++    String[] labels = CallerLabelStore.getAllLabelDisplayNames(this);
++    new AlertDialog.Builder(this)
++        .setTitle(entry.displayNumber)
++        .setItems(
++            labels,
++            (dialog, which) -> {
++              CallerLabelStore.putLabel(
++                  this, entry.displayNumber, CallerLabelStore.ALL_LABEL_KEYS[which]);
++              reload();
++            })
++        .setNeutralButton(
++            R.string.oxygenrr_caller_label_delete,
++            (dialog, which) -> {
++              CallerLabelStore.remove(this, entry.normalizedNumber);
++              reload();
++            })
++        .setNegativeButton(android.R.string.cancel, null)
++        .show();
++  }
++}
+diff --git a/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java b/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java
+index dd803203f..e036a7440 100644
+--- a/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java
++++ b/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java
+@@ -20,6 +20,7 @@ package com.android.dialer.phonenumbergeoutil.impl;
+ import android.content.Context;
+ import android.text.TextUtils;
+ 
++import com.android.dialer.R;
+ import com.android.dialer.common.LogUtil;
+ import com.android.dialer.i18n.LocaleUtils;
+ import com.android.dialer.phonenumbergeoutil.PhoneNumberGeoUtil;
+@@ -30,6 +31,7 @@ import com.google.i18n.phonenumbers.Phonenumber;
+ import com.google.i18n.phonenumbers.geocoding.PhoneNumberOfflineGeocoder;
+ 
+ import java.util.Locale;
++import java.util.Map;
+ 
+ import javax.inject.Inject;
+ 
+@@ -72,9 +74,88 @@ public class PhoneNumberGeoUtilImpl implements PhoneNumberGeoUtil {
+       String description = geocoder.getDescriptionForNumber(pn, locale);
+       LogUtil.v(
+           "PhoneNumberGeoUtilImpl.getGeoDescription", "- got description: '" + description + "'");
+-      return description;
++      return describeNumber(context, util, pn, countryIso, description);
+     }
+ 
+     return null;
+   }
++
++  /**
++   * Numbers that institutions publish on their own pages, national form without the leading 0.
++   * Sources (checked 2026-12-31):
++   * 160 https://turkiye.gov.tr/iletisim
++   * 170 https://aile.gov.tr/btgmd/e-hizmetler-yeni/cagri-merkezi/
++   * 182 https://arhavidh.saglik.gov.tr/EN-326400/mhrs-appointment.html
++   * 4441788, 8502221788 https://www.mfa.gov.tr/ptt-hizmetleri.en.mfa
++   */
++  private static final Map<String, String> TR_INSTITUTIONS =
++      Map.of(
++          "160", "e-Devlet",
++          "170", "ALO 170",
++          "182", "MHRS",
++          "4441788", "PTT",
++          "8502221788", "PTT");
++
++  /**
++   * Adds what kind of line the number is to the place name, from offline data only, so an unknown
++   * caller can be judged before answering. Nothing is looked up online.
++   */
++  private static String describeNumber(
++      Context context,
++      PhoneNumberUtil util,
++      Phonenumber.PhoneNumber pn,
++      String countryIso,
++      String place) {
++    String institution = TR_INSTITUTIONS.get(String.valueOf(pn.getNationalNumber()));
++    if (institution != null && pn.getCountryCode() == 90) {
++      // Caller numbers can be faked, so this says whose number it is, not that the call is safe
++      return context.getString(R.string.oxygen_number_institution, institution);
++    }
++
++    String region = util.getRegionCodeForNumber(pn);
++    if (region != null && countryIso != null && !region.equalsIgnoreCase(countryIso)) {
++      String country = new Locale("", region).getDisplayCountry(LocaleUtils.getLocale(context));
++      return context.getString(R.string.oxygen_number_foreign, country);
++    }
++
++    String national = String.valueOf(pn.getNationalNumber());
++    int type;
++    if ("TR".equalsIgnoreCase(region) && national.startsWith("850")) {
++      type = R.string.oxygen_number_call_center;
++    } else if ("TR".equalsIgnoreCase(region) && national.startsWith("444") && national.length() == 7) {
++      type = R.string.oxygen_number_business;
++    } else {
++      switch (util.getNumberType(pn)) {
++        case MOBILE:
++          type = R.string.oxygen_number_mobile;
++          place = null; // Mobile numbers say nothing about where the caller is
++          break;
++        case FIXED_LINE:
++        case FIXED_LINE_OR_MOBILE:
++          type = R.string.oxygen_number_landline;
++          break;
++        case TOLL_FREE:
++          type = R.string.oxygen_number_toll_free;
++          break;
++        case PREMIUM_RATE:
++          type = R.string.oxygen_number_premium;
++          break;
++        case SHARED_COST:
++        case UAN:
++          type = R.string.oxygen_number_business;
++          break;
++        case VOIP:
++          type = R.string.oxygen_number_voip;
++          break;
++        default:
++          return place;
++      }
++    }
++
++    String label = context.getString(type);
++    if (TextUtils.isEmpty(place) || type != R.string.oxygen_number_landline) {
++      return label;
++    }
++    return label + " · " + place;
++  }
+ }
 diff --git a/java/com/android/dialer/theme/common/res/values-night/colors.xml b/java/com/android/dialer/theme/common/res/values-night/colors.xml
 index 41b308d20..ddeca8c86 100644
 --- a/java/com/android/dialer/theme/common/res/values-night/colors.xml
@@ -65,6 +1069,71 @@ index 15ebb4f92..487f78efd 100644
    @Override
    public boolean isActionTimeout() {
      return false;
+diff --git a/java/com/android/incallui/CallCardPresenter.java b/java/com/android/incallui/CallCardPresenter.java
+index 44f4d37f1..6d7625009 100644
+--- a/java/com/android/incallui/CallCardPresenter.java
++++ b/java/com/android/incallui/CallCardPresenter.java
+@@ -50,6 +50,7 @@ import com.android.dialer.common.LogUtil;
+ import com.android.dialer.contacts.ContactsComponent;
+ import com.android.dialer.multimedia.MultimediaData;
+ import com.android.dialer.oem.MotorolaUtils;
++import com.android.dialer.oxygenrr.CallerLabelStore;
+ import com.android.dialer.phonenumberutil.PhoneNumberHelper;
+ import com.android.dialer.postcall.PostCall;
+ import com.android.dialer.preferredsim.suggestion.SuggestionProvider;
+@@ -636,15 +637,25 @@ public class CallCardPresenter
+ 
+       // DialerCall with caller that is a work contact.
+       boolean isWorkContact = (primaryContactInfo.userType == ContactsUtils.USER_TYPE_WORK);
++      String locationText =
++          shouldShowLocationAsLabel(nameIsNumber, primaryContactInfo.shouldShowLocation)
++              ? primaryContactInfo.location
++              : null;
++      int callState = primary.getState();
++      if ((callState == com.android.incallui.call.state.DialerCallState.INCOMING
++              || callState == com.android.incallui.call.state.DialerCallState.CALL_WAITING)
++          && CallerLabelStore.isShowEnabled(context)) {
++        CallerLabelStore.Entry callerLabel = CallerLabelStore.get(context, primary.getNumber());
++        if (callerLabel != null) {
++          locationText = CallerLabelStore.formatLabelAndCount(context, callerLabel);
++        }
++      }
+       inCallScreen.setPrimary(
+           PrimaryInfo.builder()
+               .setNumber(number)
+               .setName(primary.updateNameIfRestricted(name))
+               .setNameIsNumber(nameIsNumber)
+-              .setLocation(
+-                  shouldShowLocationAsLabel(nameIsNumber, primaryContactInfo.shouldShowLocation)
+-                      ? primaryContactInfo.location
+-                      : null)
++              .setLocation(locationText)
+               .setLabel(isChildNumberShown || isCallSubjectShown ? null : primaryContactInfo.label)
+               .setPhoto(primaryContactInfo.photo)
+               .setPhotoUri(primaryContactInfo.displayPhotoUri)
+diff --git a/java/com/android/incallui/InCallPresenter.java b/java/com/android/incallui/InCallPresenter.java
+index e3b4904df..c53d0771b 100644
+--- a/java/com/android/incallui/InCallPresenter.java
++++ b/java/com/android/incallui/InCallPresenter.java
+@@ -50,6 +50,7 @@ import com.android.dialer.R;
+ import com.android.dialer.common.Assert;
+ import com.android.dialer.common.LogUtil;
+ import com.android.dialer.common.concurrent.DialerExecutorComponent;
++import com.android.dialer.oxygenrr.CallerLabelNotifier;
+ import com.android.dialer.postcall.PostCall;
+ import com.android.dialer.telecom.TelecomUtil;
+ import com.android.dialer.util.EmergencyCallUtil;
+@@ -811,6 +812,10 @@ public class InCallPresenter implements CallList.Listener, AudioModeProvider.Aud
+         && !call.isVoiceMailNumber()) {
+       PostCall.onCallDisconnected(context, call.getNumber(), call.getConnectTimeMillis());
+     }
++
++    if (!isSecretCode(call.getNumber())) {
++      CallerLabelNotifier.onCallDisconnected(context, call);
++    }
+   }
+ 
+   private boolean isSecretCode(@Nullable String number) {
 diff --git a/java/com/android/incallui/StatusBarNotifier.java b/java/com/android/incallui/StatusBarNotifier.java
 index 8c6aa125d..6d7bbde2a 100644
 --- a/java/com/android/incallui/StatusBarNotifier.java

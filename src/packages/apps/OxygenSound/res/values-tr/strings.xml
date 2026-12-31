@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_title">Ses</string>
+    <string name="tile_title">Ses</string>
+    <string name="processing">Ses işleme</string>
+
+    <string name="out_speaker">Telefon hoparlörü</string>
+    <string name="out_wired">Kablolu kulaklık</string>
+    <string name="out_usb">USB ses</string>
+    <string name="out_bluetooth">Bluetooth</string>
+    <string name="out_other">Başka çıkış</string>
+    <string name="out_saved_here">Ayarlar bu çıkış için saklanır</string>
+
+    <string name="cat_sound">Ses</string>
+    <string name="preset">Hazır ayar</string>
+    <string name="preset_flat">Düz</string>
+    <string name="preset_bass">Bas</string>
+    <string name="preset_warm">Sıcak</string>
+    <string name="preset_clear">Net</string>
+    <string name="preset_vocal">Vokal</string>
+    <string name="preset_vshape">V</string>
+    <string name="preset_custom">Özel</string>
+    <string name="bass">Bas</string>
+    <string name="bass_summary">Müziğe göre bas ekler, sesi boğmaz</string>
+    <string name="treble">Tiz</string>
+    <string name="treble_summary">2,5 kHz üstündeki ayrıntıyı artırır ya da azaltır</string>
+
+    <string name="cat_bluetooth">Bluetooth kalitesi</string>
+    <string name="quality">Bağlantı kalitesi</string>
+
+    <string name="detailed">Ayrıntılı ayarlar</string>
+    <string name="detailed_summary">Eğri, alan, düzeltme ve seviye</string>
+
+    <string name="cat_space">Alan</string>
+    <string name="width">Stereo genişlik</string>
+    <string name="width_summary">0 kaydı olduğu gibi bırakır</string>
+    <string name="crossfeed">Çapraz besleme</string>
+    <string name="warmth">Sıcaklık</string>
+    <string name="warmth_summary">Tüp tınısı, dB olarak</string>
+
+    <string name="cat_correction">Kulaklık düzeltme</string>
+    <string name="autoeq">AutoEQ profili</string>
+    <string name="autoeq_summary">Kulaklığının GraphicEQ dosyasını seç</string>
+    <string name="convolver">Dürtü yanıtı</string>
+    <string name="convolver_summary">WAV dosyası seç (evrişim)</string>
+    <string name="ddc">ViPER-DDC</string>
+    <string name="ddc_summary">.vdc dosyası seç</string>
+    <string name="change">Değiştir</string>
+    <string name="remove">Kaldır</string>
+    <string name="import_failed">Dosya okunamadı</string>
+    <string name="import_bad_wav">Motorun kullanabileceği bir WAV değil</string>
+    <string name="import_bad_autoeq">Dosyada GraphicEQ satırı yok</string>
+
+    <string name="cat_level">Seviye</string>
+    <string name="gain">Çıkış kazancı</string>
+    <string name="gain_summary">dB, bütün işlemden sonra</string>
+    <string name="limiter">Sınırlayıcı</string>
+    <string name="limiter_summary">Tavan, dB\'nin onda biri; cızırtıyı önler</string>
+
+    <string-array name="quality_entries">
+        <item>Otomatik</item>
+        <item>Yüksek kalite</item>
+    </string-array>
+    <string-array name="crossfeed_entries">
+        <item>Kapalı</item>
+        <item>Doğal</item>
+        <item>Güçlü</item>
+        <item>Oda 1</item>
+        <item>Oda 2</item>
+        <item>Oda 3</item>
+        <item>Gerçekçi oda</item>
+    </string-array>
+</resources>

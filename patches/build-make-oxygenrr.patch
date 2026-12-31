@@ -1,0 +1,56 @@
+diff --git a/target/product/aosp_product.mk b/target/product/aosp_product.mk
+index 67ab7a7433..5c855c41df 100644
+--- a/target/product/aosp_product.mk
++++ b/target/product/aosp_product.mk
+@@ -33,7 +33,6 @@ PRODUCT_PRODUCT_PROPERTIES += \
+ PRODUCT_PACKAGES += \
+     initial-package-stopped-states-aosp.xml \
+     messaging \
+-    PhotoTable \
+     preinstalled-packages-platform-aosp-product.xml \
+     ThemePicker \
+ 
+diff --git a/target/product/generic_system.mk b/target/product/generic_system.mk
+index 7ee2abc701..58f0fecff4 100644
+--- a/target/product/generic_system.mk
++++ b/target/product/generic_system.mk
+@@ -34,7 +34,6 @@ PRODUCT_PACKAGES += \
+     PartnerBookmarksProvider \
+     preinstalled-packages-platform-generic-system.xml \
+     Stk \
+-    Tag \
+ 
+ # OTA support
+ PRODUCT_PACKAGES += \
+diff --git a/target/product/handheld_system.mk b/target/product/handheld_system.mk
+index 6bd76e6582..7b043beaa6 100644
+--- a/target/product/handheld_system.mk
++++ b/target/product/handheld_system.mk
+@@ -35,7 +35,6 @@ $(call inherit-product-if-exists, frameworks/webview/chromium/chromium.mk)
+ 
+ PRODUCT_PACKAGES += \
+     android.software.window_magnification.prebuilt.xml \
+-    BasicDreams \
+     BlockedNumberProvider \
+     BluetoothMidiService \
+     BookmarkProvider \
+@@ -46,11 +45,9 @@ PRODUCT_PACKAGES += \
+     CaptivePortalLogin \
+     CertInstaller \
+     CredentialManager \
+-    DeviceAsWebcam \
+     DeviceDiagnostics \
+     DocumentsUI \
+     DownloadProviderUi \
+-    EasterEgg \
+     ExternalStorageProvider \
+     FusedLocation \
+     InputDevices \
+@@ -62,7 +59,6 @@ PRODUCT_PACKAGES += \
+     MusicFX \
+     PacProcessor \
+     preinstalled-packages-platform-handheld-system.xml \
+-    PrintRecommendationService \
+     PrintSpooler \
+     PrivateSpace \
+     ProxyHandler \

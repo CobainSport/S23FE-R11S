@@ -29,7 +29,7 @@ index 3fa11db..164868c 100644
                      return ret;
                  }
 diff --git a/libaudio/audiohal_comv1/proxy/audio_proxy.c b/libaudio/audiohal_comv1/proxy/audio_proxy.c
-index 194b8f5..5655f34 100644
+index 194b8f5..a63f602 100644
 --- a/libaudio/audiohal_comv1/proxy/audio_proxy.c
 +++ b/libaudio/audiohal_comv1/proxy/audio_proxy.c
 @@ -2719,6 +2719,24 @@ static int read_and_process_frames(struct audio_proxy_stream *apstream, void* bu
@@ -112,6 +112,42 @@ index 194b8f5..5655f34 100644
              // Update call-param index once routing is completed
              if (is_usage_Call(routed_ausage) || routed_ausage == AUSAGE_REMOTE_MIC ||
                  (routed_ausage == AUSAGE_LOOPBACK || routed_ausage == AUSAGE_LOOPBACK_NODELAY))
+@@ -5447,15 +5492,8 @@ void proxy_clear_apcall_txse(void)
+     ALOGI("proxy-%s: entered", __func__);
+ 
+ #ifdef SEC_AUDIO_DYNAMIC_NREC
+-    struct mixer_ctl *ctrl = NULL;
+-    uint32_t value[MIXER_CTL_ABOX_NREC_CONTROL_PARAMS_CNT] = {0, };
+-
+-    value[0] = 1;
+-    pthread_rwlock_rdlock(&aproxy->mixer_update_lock);
+-    /* Set DNN(NREC) Control Info to Kernel */
+-    proxy_set_mixer_value_array(aproxy, ABOX_DNN_CONTROL_NAME, value,
+-                                MIXER_CTL_ABOX_NREC_CONTROL_PARAMS_CNT);
+-    pthread_rwlock_unlock(&aproxy->mixer_update_lock);
++    /* An int array here would be read as longs by tinyalsa and rejected by the kernel */
++    proxy_set_mixer_value_int(aproxy, ABOX_DNN_CONTROL_NAME, 1);
+ #endif
+ 
+     return ;
+@@ -5467,15 +5505,8 @@ void proxy_set_apcall_txse(void)
+     ALOGI("proxy-%s: entered", __func__);
+ 
+ #ifdef SEC_AUDIO_DYNAMIC_NREC
+-    struct mixer_ctl *ctrl = NULL;
+-    uint32_t value[MIXER_CTL_ABOX_NREC_CONTROL_PARAMS_CNT] = {0, };
+-
+-    value[0] = 0;
+-    pthread_rwlock_rdlock(&aproxy->mixer_update_lock);
+-    /* Set DNN(NREC) Control Info to Kernel */
+-    proxy_set_mixer_value_array(aproxy, ABOX_DNN_CONTROL_NAME, value,
+-                                MIXER_CTL_ABOX_NREC_CONTROL_PARAMS_CNT);
+-    pthread_rwlock_unlock(&aproxy->mixer_update_lock);
++    /* An int array here would be read as longs by tinyalsa and rejected by the kernel */
++    proxy_set_mixer_value_int(aproxy, ABOX_DNN_CONTROL_NAME, 0);
+ #endif
+ 
+     return ;
 diff --git a/libaudio/audiohal_comv1/proxy/audio_proxy.h b/libaudio/audiohal_comv1/proxy/audio_proxy.h
 index 9f4f9d8..aeb4c73 100644
 --- a/libaudio/audiohal_comv1/proxy/audio_proxy.h

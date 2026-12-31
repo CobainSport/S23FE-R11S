@@ -11,6 +11,7 @@ yama(){ # <ağaçtaki yol> <yama adı> [alınmayacak yollar...]
   GIT_INDEX_FILE=$T/index git -C "$d" add -N -- . "${h[@]}"
   GIT_INDEX_FILE=$T/index git -C "$d" diff --no-color --no-ext-diff "$b" -- . "${h[@]}" > "$o"
   printf '%-52s %4s dosya\n' "$(basename "$o")" "$(grep -c '^diff --git' "$o" || true)"; }
+yama build/make                       build-make-oxygenrr
 yama device/lineage/sepolicy          device-lineage-sepolicy-recovery
 yama device/samsung/r11s              device-samsung-r11s
 yama device/samsung/s5e9925-common    device-samsung-s5e9925-common
@@ -30,8 +31,10 @@ yama packages/apps/LineageParts       packages-apps-LineageParts-oxygenrr
 yama packages/apps/Settings           packages-apps-Settings-oxygenrr
 yama packages/apps/ThemePicker        packages-apps-ThemePicker-oxygenrr
 yama packages/apps/Twelve             packages-apps-Twelve-oxygenrr
+yama packages/modules/Bluetooth       packages-modules-Bluetooth-oxygenrr
 yama packages/modules/Wifi            packages-modules-Wifi-oxygenrr
 yama packages/overlays/Lineage        packages-overlays-Lineage-blacktheme
 yama packages/services/Telecomm       packages-services-Telecomm-oxygenrr
 yama system/sepolicy                  system-sepolicy-recovery
 yama vendor/lineage                   vendor-lineage-oxygenrr
+yama vendor/samsung/s5e9925-common    vendor-samsung-s5e9925-common  # yalnız .mk paket listesi, Samsung dosyası değil

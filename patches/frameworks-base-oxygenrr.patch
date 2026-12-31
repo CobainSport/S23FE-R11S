@@ -29,6 +29,33 @@ index b244b1c5a3eb..10de42d31916 100644
                      new PhysicalCaptureResultInfo[0]);
              final long ident = Binder.clearCallingIdentity();
              try {
+diff --git a/core/java/android/provider/Settings.java b/core/java/android/provider/Settings.java
+index 090c41d92bc7..e40347e56928 100644
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@ -20854,6 +20854,22 @@ public final class Settings {
+          */
+         public static final String SCENE_CONTAINER_ENABLED = "scene_container_enabled";
+ 
++        /**
++         * OxygenRR active power mode: 0 = Ultra, 1 = Daily (default), 2 = Performance, 3 = OC.
++         *
++         * @hide
++         */
++        @Readable
++        public static final String OXYGEN_POWER_MODE = "oxygen_power_mode";
++
++        /**
++         * JSON snapshot of pre-Ultra system settings, restored on Ultra exit or boot recovery.
++         *
++         * @hide
++         */
++        @Readable
++        public static final String OXYGEN_POWER_MODE_SNAPSHOT = "oxygen_power_mode_snapshot";
++
+         /**
+          * Settings migrated from Wear OS settings provider.
+          * @hide
 diff --git a/core/java/com/android/internal/content/MicrogUtils.java b/core/java/com/android/internal/content/MicrogUtils.java
 index 71b32ff6bb24..867ece2d80af 100644
 --- a/core/java/com/android/internal/content/MicrogUtils.java
@@ -337,10 +364,10 @@ index 000000000000..5fffc53f7e0f
 +        android:pathData="M9.5,8.5H12V7H8v4h1.5V8.5zM12,17h4v-4h-1.5v2.5H12V17z" />
 +</vector>
 diff --git a/packages/SystemUI/res/values-night/colors.xml b/packages/SystemUI/res/values-night/colors.xml
-index acfe5edf74cc..6fa578562d5f 100644
+index acfe5edf74cc..5f942fc0f983 100644
 --- a/packages/SystemUI/res/values-night/colors.xml
 +++ b/packages/SystemUI/res/values-night/colors.xml
-@@ -129,10 +129,14 @@
+@@ -129,10 +129,15 @@
       programmatically to match the spec -->
      <color name="notification_scrim_base">@android:color/system_accent1_800</color>
  
@@ -357,6 +384,7 @@ index acfe5edf74cc..6fa578562d5f 100644
 +    <!-- OxygenRR accent: the chosen color in the dark theme, red in the light one -->
 +    <color name="oxygen_accent">@android:color/system_primary_dark</color>
 +    <color name="oxygen_on_accent">@android:color/system_on_primary_dark</color>
++    <color name="oxygen_tile_inactive">#242424</color>
  </resources>
 diff --git a/packages/SystemUI/res/values-tr/oxygenrr_strings.xml b/packages/SystemUI/res/values-tr/oxygenrr_strings.xml
 new file mode 100644
@@ -379,17 +407,18 @@ index 000000000000..1b1a8c4d32b4
 +    <string name="oxygenrr_charging_standard">Standart</string>
 +</resources>
 diff --git a/packages/SystemUI/res/values/colors.xml b/packages/SystemUI/res/values/colors.xml
-index 49e2bebedcdc..f517fd948eb3 100644
+index 49e2bebedcdc..c8e932f34c2c 100644
 --- a/packages/SystemUI/res/values/colors.xml
 +++ b/packages/SystemUI/res/values/colors.xml
-@@ -295,4 +295,8 @@
+@@ -295,4 +295,9 @@
          <item>#1AA64A</item>
          <item>#D37B00</item>
      </array>
 +
-+    <!-- OxygenRR accent: the chosen color in the dark theme, red in the light one -->
-+    <color name="oxygen_accent">#FF0030</color>
-+    <color name="oxygen_on_accent">#FFFFFF</color>
++    <!-- OxygenRR accent: follows the chosen system accent in light theme too -->
++    <color name="oxygen_accent">@android:color/system_primary_light</color>
++    <color name="oxygen_on_accent">@android:color/system_on_primary_light</color>
++    <color name="oxygen_tile_inactive">#FFFFFF</color>
  </resources>
 diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
 index 140bb805af52..ba0b4734adb6 100644
@@ -1545,7 +1574,7 @@ index b82d259725c6..af34a57e29d1 100644
      val FooterHeight = 48.dp
      val InterPageSpacing = 16.dp
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
-index 2d6145d17d76..0a5f5600b90a 100644
+index 2d6145d17d76..9217bf67bee5 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/infinitegrid/Tile.kt
 @@ -36,12 +36,16 @@ import androidx.compose.foundation.layout.Arrangement
@@ -1788,23 +1817,6 @@ index 2d6145d17d76..0a5f5600b90a 100644
 +                                    // For those tile's who doesn't have a detailed view, process with
 +                                    // their `onClick` behavior.
 +                                    tile.mainClick(expandable)
-+                                }
-+
-+                                // Side effects of the click
-+                                hapticsViewModel.setTileInteractionState(
-+                                    TileHapticsViewModel.TileInteractionState.CLICKED
-+                                )
-+
-+                                coroutineScope.launch {
-+                                    // Bounce the content of the tile if we're not animating the
-+                                    // container.
-+                                    if (!bounceContainer) {
-+                                        currentBounceableInfo.bounceable.animateContentBounce(iconOnly)
-+                                    }
-+                                }
-+                                if (uiState.isToggleable && iconOnly) {
-+                                    // And show footer text feedback for icons
-+                                    requestToggleTextFeedback(tile.spec)
                                  }
 -                                .takeIf { isDualTarget }
 -                        LargeTileContent(
@@ -1825,6 +1837,23 @@ index 2d6145d17d76..0a5f5600b90a 100644
 -                                    isDualTarget = uiState.handlesSettingsClick
 -                                ),
 -                        )
++
++                                // Side effects of the click
++                                hapticsViewModel.setTileInteractionState(
++                                    TileHapticsViewModel.TileInteractionState.CLICKED
++                                )
++
++                                coroutineScope.launch {
++                                    // Bounce the content of the tile if we're not animating the
++                                    // container.
++                                    if (!bounceContainer) {
++                                        currentBounceableInfo.bounceable.animateContentBounce(iconOnly)
++                                    }
++                                }
++                                if (uiState.isToggleable && iconOnly) {
++                                    // And show footer text feedback for icons
++                                    requestToggleTextFeedback(tile.spec)
++                                }
 +                            },
 +                        onLongClick = longClick,
 +                        accessibilityUiState = uiState.accessibilityUiState,
@@ -1923,7 +1952,7 @@ index 2d6145d17d76..0a5f5600b90a 100644
              .background(colors.background)
              .size(TileHeight)
              .clickable(onClick = onClick)
-@@ -523,16 +576,30 @@ object TileMotionTestKeys {
+@@ -523,16 +576,34 @@ object TileMotionTestKeys {
  }
  
  private object TileDefaults {
@@ -1939,7 +1968,11 @@ index 2d6145d17d76..0a5f5600b90a 100644
 +        @ReadOnlyComposable
 +        get() = colorResource(R.color.oxygen_on_accent)
 +
-+    val OxygenInactive = Color(0xFF242424)
++    /** Kapalı kutu: koyu temada #242424, açık temada beyaz kart; yazı onSurface ile okunur kalsın. */
++    val OxygenInactive: Color
++        @Composable
++        @ReadOnlyComposable
++        get() = colorResource(R.color.oxygen_tile_inactive)
 +
      /** An active tile uses the active color as background */
      @Composable
@@ -1959,7 +1992,7 @@ index 2d6145d17d76..0a5f5600b90a 100644
          )
  
      /** An active tile with dual target only show the active color on the icon */
-@@ -540,18 +607,18 @@ private object TileDefaults {
+@@ -540,18 +611,18 @@ private object TileDefaults {
      @ReadOnlyComposable
      fun activeDualTargetTileColors(): TileColors =
          TileColors(
@@ -1982,7 +2015,7 @@ index 2d6145d17d76..0a5f5600b90a 100644
              iconBackground = LocalAndroidColorScheme.current.surfaceEffect2,
              label = MaterialTheme.colorScheme.onSurface,
              secondaryLabel = MaterialTheme.colorScheme.onSurface,
-@@ -562,7 +629,7 @@ private object TileDefaults {
+@@ -562,7 +633,7 @@ private object TileDefaults {
      @ReadOnlyComposable
      fun inactiveTileColors(): TileColors =
          TileColors(
@@ -1991,7 +2024,7 @@ index 2d6145d17d76..0a5f5600b90a 100644
              iconBackground = Color.Transparent,
              label = MaterialTheme.colorScheme.onSurface,
              secondaryLabel = MaterialTheme.colorScheme.onSurface,
-@@ -617,7 +684,9 @@ private object TileDefaults {
+@@ -617,7 +688,9 @@ private object TileDefaults {
      }
  
      @Composable
@@ -2002,7 +2035,7 @@ index 2d6145d17d76..0a5f5600b90a 100644
          return when (uiState.visualState) {
              STATE_ACTIVE -> ActiveTileCornerRadius
              STATE_INACTIVE -> InactiveTileCornerRadius
-@@ -634,8 +703,14 @@ private object TileDefaults {
+@@ -634,8 +707,14 @@ private object TileDefaults {
      }
  
      @Composable
@@ -2309,147 +2342,506 @@ index c36c479d2697..b0fc58f77f22 100644
          return mContext.getString(R.string.quick_settings_profiles_label);
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
 new file mode 100644
-index 000000000000..a828467f301a
+index 000000000000..c729b1f11329
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeController.kt
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,497 @@
 +package com.android.systemui.qs.tiles.impl.battery.domain
 +
++import android.app.UiModeManager
 +import android.content.Context
 +import android.database.ContentObserver
 +import android.os.Handler
++import android.os.IBinder
 +import android.os.IPowerManager
 +import android.os.Looper
++import android.os.Parcel
++import android.os.PowerManager
 +import android.os.ServiceManager
++import android.os.SystemClock
 +import android.provider.Settings
++import android.telephony.SubscriptionManager
++import android.telephony.TelephonyManager
++import android.util.Log
 +import com.android.systemui.animation.Expandable
 +import com.android.systemui.statusbar.policy.BatteryController
 +import java.util.concurrent.atomic.AtomicBoolean
 +import kotlinx.coroutines.flow.MutableStateFlow
 +import kotlinx.coroutines.flow.StateFlow
 +import kotlinx.coroutines.flow.asStateFlow
++import org.json.JSONObject
 +
 +/**
-+ * Coordinates the 3-tier OxygenRR hardware power profiles via Power HAL:
-+ *  - Normal (default): Exynos 2200 efficiency caps (powerhint.json DefaultIndex)
-+ *  - Performance: android.hardware.power.Mode.FIXED_PERFORMANCE (full CPU/GPU/EMS)
-+ *  - Ultra: android.hardware.power.Mode.LOW_POWER (hard caps + OxygenDummyPhone)
++ * Single owner of OxygenRR's 4-tier power mode state, Power HAL transitions, and Ultra snapshot.
 + *
-+ * Strictly enforces mutual exclusion between FIXED_PERFORMANCE and LOW_POWER.
++ * Portable by design: knows only mode numbers (0..3) and standard/extension Power HAL hints.
++ * All SoC-specific frequencies, core masks, and sysfs nodes live in powerhint.json + DT.
++ *
++ * Modes (Settings.Global.OXYGEN_POWER_MODE):
++ *  - 0 (MODE_ULTRA): Mode.LOW_POWER + Battery Saver + Ultra system settings snapshot
++ *  - 1 (MODE_DAILY): Default powerhint.json caps (no active override mode)
++ *  - 2 (MODE_PERFORMANCE): Mode.FIXED_PERFORMANCE
++ *  - 3 (MODE_OC): PowerExt custom mode "OXYGEN_OC"
 + */
 +object OxygenPowerModeController {
-+    // Matches android.hardware.power.Mode.FIXED_PERFORMANCE (hardware/interfaces/power/.../Mode.aidl)
-+    private const val MODE_FIXED_PERFORMANCE = 3
-+    private const val SETTING_PERF_MODE = "oxygen_perf_mode"
++    private const val TAG = "OxygenPowerMode"
++
++    const val MODE_ULTRA = 0
++    const val MODE_DAILY = 1
++    const val MODE_PERFORMANCE = 2
++    const val MODE_OC = 3
++
++    // Matches android.hardware.power.Mode (hardware/interfaces/power/aidl/.../Mode.aidl)
++    private const val HAL_MODE_LOW_POWER = 1
++    private const val HAL_MODE_FIXED_PERFORMANCE = 3
++
++    // Pixel libperfmgr PowerExt AIDL extension attached to IPower/default
++    private const val POWER_HAL_SERVICE = "android.hardware.power.IPower/default"
++    private const val POWER_EXT_DESCRIPTOR = "google.hardware.power.extension.pixel.IPowerExt"
++    private const val POWER_EXT_TX_SET_MODE = IBinder.FIRST_CALL_TRANSACTION + 0
++    private const val HINT_OXYGEN_OC = "OXYGEN_OC"
++
++    private const val SETTING_POWER_MODE = Settings.Global.OXYGEN_POWER_MODE
++    private const val SETTING_SNAPSHOT = Settings.Global.OXYGEN_POWER_MODE_SNAPSHOT
++    private const val LEGACY_SETTING_PERF_MODE = "oxygen_perf_mode"
++
++    // Ultra screen settings (chip-independent)
++    private const val ULTRA_REFRESH_RATE_HZ = 60f
++    private const val ULTRA_MAX_BRIGHTNESS = 128 // ~50% of 0..255
++    private const val BOOT_UPTIME_THRESHOLD_MS = 120_000L
 +
 +    private val initialized = AtomicBoolean(false)
-+    private val _isPerformanceMode = MutableStateFlow(false)
-+    val isPerformanceMode: StateFlow<Boolean> = _isPerformanceMode.asStateFlow()
++    private val applyLock = Any()
++    private val _powerMode = MutableStateFlow(MODE_DAILY)
++    val powerMode: StateFlow<Int> = _powerMode.asStateFlow()
++
++    @Volatile private var appliedMode: Int = -1
 +
 +    @JvmStatic
-+    fun isPerformanceModeEnabled(): Boolean = _isPerformanceMode.value
++    fun getCurrentMode(): Int = _powerMode.value
++
++    /** Kept for source compatibility with legacy BatterySaverTile.java. */
++    @JvmStatic
++    fun isPerformanceModeEnabled(): Boolean =
++        _powerMode.value == MODE_PERFORMANCE || _powerMode.value == MODE_OC
 +
 +    @JvmStatic
 +    fun ensureInitialized(context: Context, isPowerSaving: Boolean) {
 +        if (!initialized.compareAndSet(false, true)) return
 +        val appContext = context.applicationContext ?: context
-+        val saved =
-+            runCatching {
-+                    Settings.Global.getInt(appContext.contentResolver, SETTING_PERF_MODE, 0) == 1
-+                }
-+                .getOrDefault(false)
-+        if (saved && isPowerSaving) {
-+            // Also clears the saved setting, otherwise it would claim Performance later on.
-+            setPerformanceMode(appContext, false)
-+        } else {
-+            _isPerformanceMode.value = saved
-+            applyFixedPerformance(saved)
++        val resolver = appContext.contentResolver
++
++        // One-time migration from legacy oxygen_perf_mode -> oxygen_power_mode.
++        var mode = readModeWithMigration(resolver)
++
++        // Safety: never auto-enable OC across a fresh boot.
++        if (mode == MODE_OC && SystemClock.elapsedRealtime() < BOOT_UPTIME_THRESHOLD_MS) {
++            Log.i(TAG, "Resetting OC mode to Daily on boot")
++            mode = MODE_DAILY
++            writeModeSetting(resolver, mode)
 +        }
 +
-+        // Observe external changes (e.g. OxygenRR Settings page) so the QS tile stays in sync.
++        // If battery saver is already active on startup and saved mode is Perf/OC, fall back to
++        // Daily (never promote automatic Battery Saver into Ultra).
++        if (isPowerSaving && (mode == MODE_PERFORMANCE || mode == MODE_OC)) {
++            mode = MODE_DAILY
++            writeModeSetting(resolver, mode)
++        }
++
++        synchronized(applyLock) {
++            _powerMode.value = mode
++            reconcileSnapshotOnStartup(appContext, mode)
++            applyHalModeLocked(appContext, mode)
++            appliedMode = mode
++        }
++
++        // Observe external changes (e.g. OxygenRR Settings page) so SystemUI stays the single
++        // owner of Power HAL hints and Ultra system settings.
 +        runCatching {
 +            val observer =
 +                object : ContentObserver(Handler(Looper.getMainLooper())) {
 +                    override fun onChange(selfChange: Boolean) {
-+                        val updated =
-+                            runCatching {
-+                                    Settings.Global.getInt(
-+                                        appContext.contentResolver,
-+                                        SETTING_PERF_MODE,
-+                                        0,
-+                                    ) == 1
-+                                }
-+                                .getOrDefault(false)
-+                        if (_isPerformanceMode.value != updated) {
-+                            _isPerformanceMode.value = updated
-+                        }
++                        val updated = readMode(resolver)
++                        applyModeInternal(appContext, updated, writeSetting = false)
 +                    }
 +                }
-+            appContext.contentResolver.registerContentObserver(
-+                Settings.Global.getUriFor(SETTING_PERF_MODE),
++            resolver.registerContentObserver(
++                Settings.Global.getUriFor(SETTING_POWER_MODE),
 +                false,
 +                observer,
 +            )
 +        }
 +    }
 +
++    /**
++     * Called when Android Battery Saver changes externally (e.g. auto schedule or charger plug).
++     * Automatic Battery Saver must NOT activate Ultra; only drop Perf/OC to Daily to avoid
++     * conflicting Power HAL hints.
++     */
 +    @JvmStatic
 +    fun onPowerSaveChanged(context: Context, isPowerSaving: Boolean) {
-+        if (isPowerSaving && _isPerformanceMode.value) {
-+            setPerformanceMode(context, false)
++        if (!isPowerSaving) return
++        val current = _powerMode.value
++        if (current == MODE_PERFORMANCE || current == MODE_OC) {
++            setMode(context, MODE_DAILY)
 +        }
 +    }
 +
 +    @JvmStatic
-+    fun setPerformanceMode(context: Context, enabled: Boolean) {
-+        _isPerformanceMode.value = enabled
-+        runCatching {
-+            Settings.Global.putInt(
-+                context.contentResolver,
-+                SETTING_PERF_MODE,
-+                if (enabled) 1 else 0,
-+            )
-+        }
-+        applyFixedPerformance(enabled)
++    fun setMode(context: Context, mode: Int) {
++        val clamped = clampMode(mode)
++        applyModeInternal(context.applicationContext ?: context, clamped, writeSetting = true)
 +    }
 +
-+    /**
-+     * Cycles: Normal -> Performance -> Ultra (or Normal when plugged in) -> Normal.
-+     */
++    /** Cycles: Daily -> Performance -> OC -> Ultra -> Daily. */
 +    @JvmStatic
 +    fun cycleMode(
 +        context: Context,
-+        batteryController: BatteryController,
-+        isPluggedIn: Boolean,
-+        isPowerSaving: Boolean,
-+        expandable: Expandable?,
++        @Suppress("UNUSED_PARAMETER") batteryController: BatteryController,
++        @Suppress("UNUSED_PARAMETER") isPluggedIn: Boolean,
++        @Suppress("UNUSED_PARAMETER") isPowerSaving: Boolean,
++        @Suppress("UNUSED_PARAMETER") expandable: Expandable?,
 +    ) {
-+        when {
-+            isPowerSaving -> {
-+                // Ultra -> Normal
-+                setPerformanceMode(context, false)
-+                batteryController.setPowerSaveMode(false, expandable)
++        val next =
++            when (_powerMode.value) {
++                MODE_DAILY -> MODE_PERFORMANCE
++                MODE_PERFORMANCE -> MODE_OC
++                MODE_OC -> MODE_ULTRA
++                else -> MODE_DAILY
 +            }
-+            _isPerformanceMode.value -> {
-+                // Performance -> Ultra (if on battery), otherwise wrap to Normal
-+                setPerformanceMode(context, false)
-+                if (!isPluggedIn) {
-+                    batteryController.setPowerSaveMode(true, expandable)
++        setMode(context, next)
++    }
++
++    private fun applyModeInternal(context: Context, mode: Int, writeSetting: Boolean) {
++        synchronized(applyLock) {
++            if (writeSetting) {
++                writeModeSetting(context.contentResolver, mode)
++            }
++            _powerMode.value = mode
++            if (appliedMode == mode) {
++                // Still ensure snapshot consistency if called externally.
++                if (mode == MODE_ULTRA && readSnapshot(context).isNullOrEmpty()) {
++                    enterUltraSettings(context)
++                } else if (mode != MODE_ULTRA && !readSnapshot(context).isNullOrEmpty()) {
++                    exitUltraSettings(context)
 +                }
++                return
 +            }
-+            else -> {
-+                // Normal -> Performance
-+                setPerformanceMode(context, true)
++
++            if (mode == MODE_ULTRA) {
++                enterUltraSettings(context)
++            } else if (!readSnapshot(context).isNullOrEmpty()) {
++                exitUltraSettings(context)
++            }
++
++            applyHalModeLocked(context, mode)
++            appliedMode = mode
++        }
++    }
++
++    private fun reconcileSnapshotOnStartup(context: Context, mode: Int) {
++        val hasSnapshot = !readSnapshot(context).isNullOrEmpty()
++        when {
++            mode != MODE_ULTRA && hasSnapshot -> {
++                Log.i(TAG, "Recovering pre-Ultra settings from snapshot on startup")
++                exitUltraSettings(context)
++            }
++            mode == MODE_ULTRA && !hasSnapshot -> {
++                Log.i(TAG, "Applying Ultra settings and capturing snapshot on startup")
++                enterUltraSettings(context)
 +            }
 +        }
 +    }
 +
-+    private fun applyFixedPerformance(enabled: Boolean) {
-+        runCatching {
-+            val pm = IPowerManager.Stub.asInterface(ServiceManager.getService(Context.POWER_SERVICE))
-+            pm?.setPowerMode(MODE_FIXED_PERFORMANCE, enabled)
++    private fun applyHalModeLocked(context: Context, mode: Int) {
++        // Mutual exclusion: always clear all non-target modes first.
++        if (mode != MODE_OC) setPowerExtMode(HINT_OXYGEN_OC, false)
++        if (mode != MODE_PERFORMANCE) setStandardPowerMode(HAL_MODE_FIXED_PERFORMANCE, false)
++        if (mode != MODE_ULTRA) setStandardPowerMode(HAL_MODE_LOW_POWER, false)
++
++        when (mode) {
++            MODE_ULTRA -> {
++                setStandardPowerMode(HAL_MODE_LOW_POWER, true)
++                setBatterySaver(context, true)
++            }
++            MODE_DAILY -> {
++                // Default powerhint.json values apply with no override hints active.
++            }
++            MODE_PERFORMANCE -> {
++                setStandardPowerMode(HAL_MODE_FIXED_PERFORMANCE, true)
++            }
++            MODE_OC -> {
++                setPowerExtMode(HINT_OXYGEN_OC, true)
++            }
 +        }
 +    }
++
++    private fun enterUltraSettings(context: Context) {
++        // Never overwrite an existing snapshot (prevents corrupting user defaults across restarts).
++        if (!readSnapshot(context).isNullOrEmpty()) return
++
++        val resolver = context.contentResolver
++        val snapshot = JSONObject()
++
++        // 1. Refresh rate (peak & min)
++        val prevPeakHz = Settings.System.getString(resolver, Settings.System.PEAK_REFRESH_RATE)
++        val prevMinHz = Settings.System.getString(resolver, Settings.System.MIN_REFRESH_RATE)
++        snapshot.put("peak_refresh_rate", prevPeakHz ?: JSONObject.NULL)
++        snapshot.put("min_refresh_rate", prevMinHz ?: JSONObject.NULL)
++
++        // 2. Always-On Display
++        val prevAod = Settings.Secure.getString(resolver, Settings.Secure.DOZE_ALWAYS_ON)
++        snapshot.put("doze_always_on", prevAod ?: JSONObject.NULL)
++
++        // 3. Screen brightness & mode
++        val prevBrightMode =
++            Settings.System.getString(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE)
++        val prevBright = Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS, -1)
++        snapshot.put("brightness_mode", prevBrightMode ?: JSONObject.NULL)
++        snapshot.put("brightness", prevBright)
++
++        // 4. Dark theme
++        val uiModeManager = context.getSystemService(UiModeManager::class.java)
++        val prevNightMode = uiModeManager?.nightMode ?: UiModeManager.MODE_NIGHT_NO
++        snapshot.put("night_mode", prevNightMode)
++
++        // 5. Android Battery Saver state prior to Ultra
++        val pm = context.getSystemService(PowerManager::class.java)
++        snapshot.put("power_save", pm?.isPowerSaveMode == true)
++
++        // 6. 5G (NR) allowed network type bitmask per active subscription
++        val nrMasks = JSONObject()
++        runCatching {
++            val subMgr = context.getSystemService(SubscriptionManager::class.java)
++            val tm = context.getSystemService(TelephonyManager::class.java)
++            if (subMgr != null && tm != null) {
++                val subs = subMgr.activeSubscriptionInfoList.orEmpty()
++                for (info in subs) {
++                    val subTm = tm.createForSubscriptionId(info.subscriptionId)
++                    val prevMask =
++                        subTm.getAllowedNetworkTypesForReason(
++                            TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_POWER
++                        )
++                    nrMasks.put(info.subscriptionId.toString(), prevMask)
++                }
++            }
++        }
++        snapshot.put("nr_masks", nrMasks)
++
++        // Persist snapshot BEFORE modifying any system setting.
++        Settings.Global.putString(resolver, SETTING_SNAPSHOT, snapshot.toString())
++
++        // Apply Ultra settings (calls, SMS, alarms, emergency remain untouched).
++        runCatching {
++            Settings.System.putFloat(
++                resolver,
++                Settings.System.PEAK_REFRESH_RATE,
++                ULTRA_REFRESH_RATE_HZ,
++            )
++            Settings.System.putFloat(
++                resolver,
++                Settings.System.MIN_REFRESH_RATE,
++                ULTRA_REFRESH_RATE_HZ,
++            )
++        }
++        runCatching {
++            Settings.Secure.putInt(resolver, Settings.Secure.DOZE_ALWAYS_ON, 0)
++        }
++        runCatching {
++            if (prevBright > ULTRA_MAX_BRIGHTNESS) {
++                Settings.System.putInt(
++                    resolver,
++                    Settings.System.SCREEN_BRIGHTNESS_MODE,
++                    Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL,
++                )
++                Settings.System.putInt(
++                    resolver,
++                    Settings.System.SCREEN_BRIGHTNESS,
++                    ULTRA_MAX_BRIGHTNESS,
++                )
++            }
++        }
++        runCatching {
++            uiModeManager?.nightMode = UiModeManager.MODE_NIGHT_YES
++        }
++        runCatching {
++            val tm = context.getSystemService(TelephonyManager::class.java)
++            if (tm != null) {
++                val keys = nrMasks.keys()
++                while (keys.hasNext()) {
++                    val subIdStr = keys.next()
++                    val subId = subIdStr.toIntOrNull() ?: continue
++                    val prevMask = nrMasks.getLong(subIdStr)
++                    val noNrMask = prevMask and TelephonyManager.NETWORK_TYPE_BITMASK_NR.inv()
++                    tm.createForSubscriptionId(subId)
++                        .setAllowedNetworkTypesForReason(
++                            TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_POWER,
++                            noNrMask,
++                        )
++                }
++            }
++        }
++    }
++
++    private fun exitUltraSettings(context: Context) {
++        val raw = readSnapshot(context)
++        if (raw.isNullOrEmpty()) return
++
++        val resolver = context.contentResolver
++        runCatching {
++            val snapshot = JSONObject(raw)
++
++            // 1. Refresh rate
++            restoreSystemString(
++                resolver,
++                Settings.System.PEAK_REFRESH_RATE,
++                snapshot.opt("peak_refresh_rate"),
++            )
++            restoreSystemString(
++                resolver,
++                Settings.System.MIN_REFRESH_RATE,
++                snapshot.opt("min_refresh_rate"),
++            )
++
++            // 2. Always-On Display
++            restoreSecureString(
++                resolver,
++                Settings.Secure.DOZE_ALWAYS_ON,
++                snapshot.opt("doze_always_on"),
++            )
++
++            // 3. Screen brightness & mode
++            restoreSystemString(
++                resolver,
++                Settings.System.SCREEN_BRIGHTNESS_MODE,
++                snapshot.opt("brightness_mode"),
++            )
++            val prevBright = snapshot.optInt("brightness", -1)
++            if (prevBright >= 0) {
++                Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, prevBright)
++            }
++
++            // 4. Dark theme
++            val uiModeManager = context.getSystemService(UiModeManager::class.java)
++            if (snapshot.has("night_mode")) {
++                uiModeManager?.nightMode =
++                    snapshot.optInt("night_mode", UiModeManager.MODE_NIGHT_NO)
++            }
++
++            // 5. 5G (NR) allowed network types
++            val nrMasks = snapshot.optJSONObject("nr_masks")
++            val tm = context.getSystemService(TelephonyManager::class.java)
++            if (nrMasks != null && tm != null) {
++                val keys = nrMasks.keys()
++                while (keys.hasNext()) {
++                    val subIdStr = keys.next()
++                    val subId = subIdStr.toIntOrNull() ?: continue
++                    val prevMask = nrMasks.getLong(subIdStr)
++                    tm.createForSubscriptionId(subId)
++                        .setAllowedNetworkTypesForReason(
++                            TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_POWER,
++                            prevMask,
++                        )
++                }
++            }
++
++            // 6. Android Battery Saver (restore only if it was off before Ultra)
++            val prevPowerSave = snapshot.optBoolean("power_save", false)
++            if (!prevPowerSave) {
++                setBatterySaver(context, false)
++            }
++        }
++
++        // Clear snapshot after restore.
++        Settings.Global.putString(resolver, SETTING_SNAPSHOT, null)
++    }
++
++    private fun restoreSystemString(
++        resolver: android.content.ContentResolver,
++        key: String,
++        value: Any?,
++    ) {
++        if (value == null || value === JSONObject.NULL) {
++            Settings.System.putString(resolver, key, null)
++        } else {
++            Settings.System.putString(resolver, key, value.toString())
++        }
++    }
++
++    private fun restoreSecureString(
++        resolver: android.content.ContentResolver,
++        key: String,
++        value: Any?,
++    ) {
++        if (value == null || value === JSONObject.NULL) {
++            Settings.Secure.putString(resolver, key, null)
++        } else {
++            Settings.Secure.putString(resolver, key, value.toString())
++        }
++    }
++
++    private fun setBatterySaver(context: Context, enabled: Boolean) {
++        runCatching {
++            val pm = context.getSystemService(PowerManager::class.java)
++            if (pm != null && pm.isPowerSaveMode != enabled) {
++                pm.setPowerSaveModeEnabled(enabled)
++            }
++        }
++    }
++
++    private fun setStandardPowerMode(halMode: Int, enabled: Boolean) {
++        runCatching {
++            val pm = IPowerManager.Stub.asInterface(ServiceManager.getService(Context.POWER_SERVICE))
++            pm?.setPowerMode(halMode, enabled)
++        }
++    }
++
++    private fun setPowerExtMode(mode: String, enabled: Boolean) {
++        runCatching {
++            val powerBinder = ServiceManager.getService(POWER_HAL_SERVICE) ?: return
++            val extBinder = powerBinder.extension ?: return
++            val data = Parcel.obtain()
++            try {
++                data.writeInterfaceToken(POWER_EXT_DESCRIPTOR)
++                data.writeString(mode)
++                data.writeBoolean(enabled)
++                extBinder.transact(POWER_EXT_TX_SET_MODE, data, null, IBinder.FLAG_ONEWAY)
++            } finally {
++                data.recycle()
++            }
++        }
++    }
++
++    private fun readModeWithMigration(resolver: android.content.ContentResolver): Int {
++        val existing = runCatching { Settings.Global.getString(resolver, SETTING_POWER_MODE) }.getOrNull()
++        if (existing != null) {
++            return clampMode(existing.toIntOrNull() ?: MODE_DAILY)
++        }
++        val legacyPerf =
++            runCatching { Settings.Global.getInt(resolver, LEGACY_SETTING_PERF_MODE, 0) }
++                .getOrDefault(0)
++        val migrated = if (legacyPerf == 1) MODE_PERFORMANCE else MODE_DAILY
++        writeModeSetting(resolver, migrated)
++        runCatching { Settings.Global.putString(resolver, LEGACY_SETTING_PERF_MODE, null) }
++        return migrated
++    }
++
++    private fun readMode(resolver: android.content.ContentResolver): Int =
++        clampMode(
++            runCatching { Settings.Global.getInt(resolver, SETTING_POWER_MODE, MODE_DAILY) }
++                .getOrDefault(MODE_DAILY)
++        )
++
++    private fun writeModeSetting(resolver: android.content.ContentResolver, mode: Int) {
++        runCatching { Settings.Global.putInt(resolver, SETTING_POWER_MODE, mode) }
++    }
++
++    private fun readSnapshot(context: Context): String? =
++        runCatching { Settings.Global.getString(context.contentResolver, SETTING_SNAPSHOT) }
++            .getOrNull()
++
++    private fun clampMode(mode: Int): Int =
++        if (mode in MODE_ULTRA..MODE_OC) mode else MODE_DAILY
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeStartable.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/OxygenPowerModeStartable.kt
 new file mode 100644
@@ -2507,7 +2899,7 @@ index 000000000000..86ea3f4a1107
 +    private fun isPowerSaveMode(): Boolean = powerManager?.isPowerSaveMode == true
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
-index 5168b034e351..2f717f69f59c 100644
+index 5168b034e351..b970405a063a 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/interactor/BatterySaverTileDataInteractor.kt
 @@ -19,6 +19,7 @@ package com.android.systemui.qs.tiles.impl.battery.domain.interactor
@@ -2523,15 +2915,15 @@ index 5168b034e351..2f717f69f59c 100644
  import kotlinx.coroutines.flow.flowOf
  
 -/** Observes BatterySaver mode state changes providing the [BatterySaverTileModel.Standard]. */
-+/** Observes OxygenRR 3-tier Power Mode (Normal / Performance / Ultra) state changes. */
++/** Observes OxygenRR 4-tier Power Mode (Ultra / Daily / Performance / OC) state changes. */
  open class BatterySaverTileDataInteractor
  @Inject
  constructor(private val batteryRepository: BatteryRepository) :
-@@ -40,12 +41,17 @@ constructor(private val batteryRepository: BatteryRepository) :
+@@ -40,12 +41,20 @@ constructor(private val batteryRepository: BatteryRepository) :
              batteryRepository.isPluggedIn,
              batteryRepository.isPowerSaveEnabled,
              batteryRepository.level,
-+            OxygenPowerModeController.isPerformanceMode,
++            OxygenPowerModeController.powerMode,
          ) {
              isPluggedIn: Boolean,
              isPowerSaverEnabled: Boolean,
@@ -2539,11 +2931,14 @@ index 5168b034e351..2f717f69f59c 100644
 -             ->
 -            BatterySaverTileModel.Standard(isPluggedIn, isPowerSaverEnabled)
 +            _, // we are only interested in battery level change, not the actual level
-+            isPerformanceMode: Boolean ->
++            powerMode: Int ->
 +            BatterySaverTileModel.Standard(
 +                isPluggedIn = isPluggedIn,
 +                isPowerSaving = isPowerSaverEnabled,
-+                isPerformanceMode = isPerformanceMode && !isPowerSaverEnabled,
++                isPerformanceMode =
++                    powerMode == OxygenPowerModeController.MODE_PERFORMANCE ||
++                        powerMode == OxygenPowerModeController.MODE_OC,
++                powerMode = powerMode,
 +            )
          }
  
@@ -2596,42 +2991,53 @@ index 2eb05a2461f0..45edbc9266f1 100644
                  is QSTileUserAction.LongClick -> {
                      qsTileIntentUserActionHandler.handle(
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt
-index dbec50dacf0e..6c8290fdd4c0 100644
+index dbec50dacf0e..6e70e38b3583 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/domain/model/BatterySaverTileModel.kt
-@@ -21,11 +21,13 @@ sealed interface BatterySaverTileModel {
+@@ -21,11 +21,15 @@ sealed interface BatterySaverTileModel {
  
      val isPluggedIn: Boolean
      val isPowerSaving: Boolean
 +    val isPerformanceMode: Boolean
++    val powerMode: Int
  
      /** For when the device does not support extreme battery saver mode. */
      data class Standard(
          override val isPluggedIn: Boolean,
          override val isPowerSaving: Boolean,
 +        override val isPerformanceMode: Boolean = false,
++        override val powerMode: Int = 1,
      ) : BatterySaverTileModel
  
      /**
-@@ -36,5 +38,6 @@ sealed interface BatterySaverTileModel {
+@@ -36,5 +40,7 @@ sealed interface BatterySaverTileModel {
          override val isPluggedIn: Boolean,
          override val isPowerSaving: Boolean,
          val isExtremeSaving: Boolean,
 +        override val isPerformanceMode: Boolean = false,
++        override val powerMode: Int = 1,
      ) : BatterySaverTileModel
  }
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt
-index 7bc3d2bfc809..bb21299cdd38 100644
+index 7bc3d2bfc809..0294fb96bbe3 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/battery/ui/mapper/BatterySaverTileMapper.kt
-@@ -36,38 +36,31 @@ constructor(
+@@ -21,6 +21,7 @@ import com.android.systemui.common.shared.model.Icon
+ import com.android.systemui.qs.tiles.base.shared.model.QSTileConfig
+ import com.android.systemui.qs.tiles.base.shared.model.QSTileState
+ import com.android.systemui.qs.tiles.base.ui.model.QSTileDataToStateMapper
++import com.android.systemui.qs.tiles.impl.battery.domain.OxygenPowerModeController
+ import com.android.systemui.qs.tiles.impl.battery.domain.model.BatterySaverTileModel
+ import com.android.systemui.res.R
+ import com.android.systemui.shade.ShadeDisplayAware
+@@ -36,38 +37,35 @@ constructor(
  
      override fun map(config: QSTileConfig, data: BatterySaverTileModel): QSTileState =
          QSTileState.build(resources, theme, config.uiConfig) {
 -            label = resources.getString(R.string.battery_detail_switch_title)
 -            contentDescription = label
 +            label = resources.getString(R.string.oxygenrr_power_mode_title)
-+            val isElevated = data.isPowerSaving || data.isPerformanceMode
++            val isElevated = data.powerMode != OxygenPowerModeController.MODE_DAILY
              val iconRes =
 -                if (data.isPowerSaving) R.drawable.qs_battery_saver_icon_on
 +                if (isElevated) R.drawable.qs_battery_saver_icon_on
@@ -2659,14 +3065,18 @@ index 7bc3d2bfc809..bb21299cdd38 100644
 -                    stateDescription = secondaryLabel
 -                } else {
 -                    secondaryLabel = ""
-+            when {
-+                data.isPowerSaving -> {
++            when (data.powerMode) {
++                OxygenPowerModeController.MODE_ULTRA -> {
 +                    activationState = QSTileState.ActivationState.ACTIVE
 +                    secondaryLabel = resources.getString(R.string.oxygenrr_power_mode_ultra)
 +                }
-+                data.isPerformanceMode -> {
++                OxygenPowerModeController.MODE_PERFORMANCE -> {
 +                    activationState = QSTileState.ActivationState.ACTIVE
 +                    secondaryLabel = resources.getString(R.string.oxygenrr_power_mode_performance)
++                }
++                OxygenPowerModeController.MODE_OC -> {
++                    activationState = QSTileState.ActivationState.ACTIVE
++                    secondaryLabel = "OC"
 +                }
 +                else -> {
 +                    activationState = QSTileState.ActivationState.INACTIVE

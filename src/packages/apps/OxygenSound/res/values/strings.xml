@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_title">Sound</string>
+    <string name="tile_title">Sound</string>
+    <string name="processing">Sound processing</string>
+
+    <string name="out_speaker">Phone speaker</string>
+    <string name="out_wired">Wired headphones</string>
+    <string name="out_usb">USB audio</string>
+    <string name="out_bluetooth">Bluetooth</string>
+    <string name="out_other">Other output</string>
+    <string name="out_saved_here">Settings are kept for this output</string>
+
+    <string name="cat_sound">Sound</string>
+    <string name="preset">Preset</string>
+    <string name="preset_flat">Flat</string>
+    <string name="preset_bass">Bass</string>
+    <string name="preset_warm">Warm</string>
+    <string name="preset_clear">Clear</string>
+    <string name="preset_vocal">Vocal</string>
+    <string name="preset_vshape">V-shape</string>
+    <string name="preset_custom">Custom</string>
+    <string name="bass">Bass</string>
+    <string name="bass_summary">Adds low end that follows the music, without muddying it</string>
+    <string name="treble">Treble</string>
+    <string name="treble_summary">Raises or lowers detail above 2.5 kHz</string>
+
+    <string name="cat_bluetooth">Bluetooth quality</string>
+    <string name="quality">Connection quality</string>
+
+    <string name="detailed">Detailed settings</string>
+    <string name="detailed_summary">Edit the curve, space, correction and level</string>
+
+    <string name="cat_space">Space</string>
+    <string name="width">Stereo width</string>
+    <string name="width_summary">0 leaves the stereo image as recorded</string>
+    <string name="crossfeed">Crossfeed</string>
+    <string name="warmth">Warmth</string>
+    <string name="warmth_summary">Tube-style harmonics, in dB of drive</string>
+
+    <string name="cat_correction">Headphone correction</string>
+    <string name="autoeq">AutoEQ profile</string>
+    <string name="autoeq_summary">Pick a GraphicEQ text file for your headphones</string>
+    <string name="convolver">Impulse response</string>
+    <string name="convolver_summary">Pick a WAV file (convolver)</string>
+    <string name="ddc">ViPER-DDC</string>
+    <string name="ddc_summary">Pick a .vdc file</string>
+    <string name="change">Change</string>
+    <string name="remove">Remove</string>
+    <string name="import_failed">Could not read the file</string>
+    <string name="import_bad_wav">Not a WAV file the engine can use</string>
+    <string name="import_bad_autoeq">No GraphicEQ line in this file</string>
+
+    <string name="cat_level">Level</string>
+    <string name="gain">Output gain</string>
+    <string name="gain_summary">dB, after all processing</string>
+    <string name="limiter">Limiter</string>
+    <string name="limiter_summary">Ceiling in tenths of a dB; stops clipping</string>
+
+    <string-array name="quality_entries">
+        <item>Automatic</item>
+        <item>High quality</item>
+    </string-array>
+    <string-array name="crossfeed_entries">
+        <item>Off</item>
+        <item>Natural</item>
+        <item>Strong</item>
+        <item>Room 1</item>
+        <item>Room 2</item>
+        <item>Room 3</item>
+        <item>Realistic room</item>
+    </string-array>
+</resources>
