@@ -2605,6 +2605,69 @@ index 65216246ca..385e7f5bac 100644
          @Provides
          @JvmStatic
          @ElementsIntoSet
+diff --git a/src/com/android/launcher3/graphics/GridCustomizationsProxy.java b/src/com/android/launcher3/graphics/GridCustomizationsProxy.java
+index a27eda9db9..491de8f7fe 100644
+--- a/src/com/android/launcher3/graphics/GridCustomizationsProxy.java
++++ b/src/com/android/launcher3/graphics/GridCustomizationsProxy.java
+@@ -202,11 +202,14 @@ public class GridCustomizationsProxy implements ProxyProvider {
+                             + " available shape options");
+                 }
+ 
+-                // Assign first available shape as default if current shape doesn't exist.
++                // OxygenRR: default to rounded square when no shape preference is saved.
++                String effectiveShape = TextUtils.isEmpty(currentShape)
++                        ? ShapesProvider.SQUARE_KEY
++                        : currentShape;
+                 boolean doesCurrentShapeExist = Arrays.stream(availableShapes)
+-                        .anyMatch(shape -> shape.getKey().equals(currentShape));
+-                String selectedShape = !TextUtils.isEmpty(currentShape) && doesCurrentShapeExist
+-                        ? currentShape
++                        .anyMatch(shape -> shape.getKey().equals(effectiveShape));
++                String selectedShape = doesCurrentShapeExist
++                        ? effectiveShape
+                         : availableShapes[0].getKey();
+ 
+                 for (IconShapeModel shape : availableShapes) {
+diff --git a/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt b/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt
+index 057a3d6a03..6927ca990f 100644
+--- a/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt
++++ b/src/com/android/launcher3/graphics/LauncherCustomizationProvider.kt
+@@ -16,6 +16,7 @@
+ package com.android.launcher3.graphics
+ 
+ import android.Manifest.permission.BIND_WALLPAPER
++import android.Manifest.permission.WRITE_SECURE_SETTINGS
+ import android.content.Context
+ import android.content.pm.PackageManager
+ import android.net.Uri
+@@ -39,6 +40,9 @@ class LauncherCustomizationProvider : ContentProviderProxy() {
+         if (ctx.checkCallingPermission(BIND_WALLPAPER) == PackageManager.PERMISSION_GRANTED) return
+         if (ctx.checkCallingPermission(PERM_GRID_CONTROL) == PackageManager.PERMISSION_GRANTED)
+             return
++        // OxygenRR: allow Settings (privileged, holds WRITE_SECURE_SETTINGS) to sync icon shape.
++        if (ctx.checkCallingPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED)
++            return
+ 
+         // Temporary change until the clients migrate to the new permission
+         val source = callingAttributionSource?.packageName ?: throw genericAccessException()
+diff --git a/src/com/android/launcher3/graphics/ThemeManager.kt b/src/com/android/launcher3/graphics/ThemeManager.kt
+index 5ed1a6315c..09bedfea13 100644
+--- a/src/com/android/launcher3/graphics/ThemeManager.kt
++++ b/src/com/android/launcher3/graphics/ThemeManager.kt
+@@ -145,10 +145,9 @@ constructor(
+     }
+ 
+     private fun parseIconState(oldState: IconState?): IconState {
+-        val shapeModel =
+-            prefs.get(PREF_ICON_SHAPE).let { shapeOverride ->
+-                ShapesProvider.iconShapes.firstOrNull { it.key == shapeOverride }
+-            }
++        // OxygenRR: default to rounded square ("square") when no shape has been chosen yet.
++        val shapeOverride = prefs.get(PREF_ICON_SHAPE).ifEmpty { ShapesProvider.SQUARE_KEY }
++        val shapeModel = ShapesProvider.iconShapes.firstOrNull { it.key == shapeOverride }
+         val iconMask =
+             when {
+                 shapeModel != null -> shapeModel.pathString
 diff --git a/src/com/android/launcher3/graphics/theme/ThemePreference.kt b/src/com/android/launcher3/graphics/theme/ThemePreference.kt
 index 3f8f102fda..3cd4f914f8 100644
 --- a/src/com/android/launcher3/graphics/theme/ThemePreference.kt

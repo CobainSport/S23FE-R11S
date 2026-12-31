@@ -36,5 +36,5 @@ yama packages/modules/Wifi            packages-modules-Wifi-oxygenrr
 yama packages/overlays/Lineage        packages-overlays-Lineage-blacktheme
 yama packages/services/Telecomm       packages-services-Telecomm-oxygenrr
 yama system/sepolicy                  system-sepolicy-recovery
-yama vendor/lineage                   vendor-lineage-oxygenrr
+yama vendor/lineage                   vendor-lineage-oxygenrr ':(exclude)*.ogg'  # sesler src/ altında
 yama vendor/samsung/s5e9925-common    vendor-samsung-s5e9925-common  # yalnız .mk paket listesi, Samsung dosyası değil

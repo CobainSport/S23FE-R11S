@@ -904,7 +904,7 @@ index 000000000..9c1f5d8e9
 +  }
 +}
 diff --git a/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java b/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java
-index dd803203f..e036a7440 100644
+index dd803203f..b5c48def2 100644
 --- a/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java
 +++ b/java/com/android/dialer/phonenumbergeoutil/impl/PhoneNumberGeoUtilImpl.java
 @@ -20,6 +20,7 @@ package com.android.dialer.phonenumbergeoutil.impl;
@@ -923,7 +923,7 @@ index dd803203f..e036a7440 100644
  
  import javax.inject.Inject;
  
-@@ -72,9 +74,88 @@ public class PhoneNumberGeoUtilImpl implements PhoneNumberGeoUtil {
+@@ -72,9 +74,171 @@ public class PhoneNumberGeoUtilImpl implements PhoneNumberGeoUtil {
        String description = geocoder.getDescriptionForNumber(pn, locale);
        LogUtil.v(
            "PhoneNumberGeoUtilImpl.getGeoDescription", "- got description: '" + description + "'");
@@ -935,20 +935,103 @@ index dd803203f..e036a7440 100644
    }
 +
 +  /**
-+   * Numbers that institutions publish on their own pages, national form without the leading 0.
-+   * Sources (checked 2026-12-31):
-+   * 160 https://turkiye.gov.tr/iletisim
-+   * 170 https://aile.gov.tr/btgmd/e-hizmetler-yeni/cagri-merkezi/
-+   * 182 https://arhavidh.saglik.gov.tr/EN-326400/mhrs-appointment.html
-+   * 4441788, 8502221788 https://www.mfa.gov.tr/ptt-hizmetleri.en.mfa
++   * Numbers of institutions and large companies, national form without the leading 0. These are
++   * the published numbers; an institution often calls from other lines too. Sources (2026-12-31):
++   * 1xx: BTK short number allocation list, https://www.btk.gov.tr/kisa-numaralar (KN.pdf, 30.12.2026)
++   * PTT: https://www.mfa.gov.tr/ptt-hizmetleri.en.mfa
++   * Garanti BBVA: https://garantibbva.com.tr/dijital-bankacilik/musteri-iletisim-merkezi
++   * Yapı Kredi: https://www.yapikredi.com.tr/sinirsiz-bankacilik/cagri-merkezi/
++   * Halkbank: https://www.halkbank.com.tr/en/retail/channels/dialog-sme-dialog
++   * VakıfBank: https://www.vakifbank.com.tr/en/digital-banking/customer-contact-center/customer-contact-center-frequently-asked-questions
++   * Akbank: https://www.akbank.com/bankamiz/destek-merkezi/musteri-iletisim-merkezi
++   * Other banks, Türk Telekom and cargo firms: news and consumer guides (technopat.net,
++   * kartvekredi.com, hurriyet.com.tr, cnnturk.com), not the firms' own pages
 +   */
 +  private static final Map<String, String> TR_INSTITUTIONS =
-+      Map.of(
-+          "160", "e-Devlet",
-+          "170", "ALO 170",
-+          "182", "MHRS",
-+          "4441788", "PTT",
-+          "8502221788", "PTT");
++      Map.ofEntries(
++          Map.entry("110", "İtfaiye"),
++          Map.entry("112", "Acil Çağrı"),
++          Map.entry("113", "Alo Sağlık Yardım"),
++          Map.entry("114", "Zehir Danışma"),
++          Map.entry("115", "Yeşilay YEDAM"),
++          Map.entry("120", "BTK Tüketici"),
++          Map.entry("121", "Türk Telekom Arıza"),
++          Map.entry("122", "AFAD"),
++          Map.entry("123", "Alo Ulaştırma"),
++          Map.entry("124", "TÜİK"),
++          Map.entry("125", "DASK"),
++          Map.entry("126", "Türksat Kablo Arıza"),
++          Map.entry("130", "Ürün Güvenliği"),
++          Map.entry("131", "TCDD Acil"),
++          Map.entry("132", "Sağlık Acil Destek"),
++          Map.entry("133", "USOM"),
++          Map.entry("135", "Alo Adalet"),
++          Map.entry("136", "Gümrük Kaçakçılığı"),
++          Map.entry("140", "Terör İhbar"),
++          Map.entry("141", "Güvenli İnternet"),
++          Map.entry("144", "Alo Sosyal Yardım"),
++          Map.entry("150", "CİMER"),
++          Map.entry("151", "Kıyı Emniyeti"),
++          Map.entry("152", "BOTAŞ İhbar"),
++          Map.entry("153", "Zabıta"),
++          Map.entry("155", "Polis İmdat"),
++          Map.entry("156", "Jandarma İmdat"),
++          Map.entry("157", "Göç İdaresi"),
++          Map.entry("158", "Sahil Güvenlik"),
++          Map.entry("159", "Alo Karayolları"),
++          Map.entry("160", "e-Devlet"),
++          Map.entry("161", "Otoyol Acil"),
++          Map.entry("163", "Türk Telekom Borç"),
++          Map.entry("166", "Alo İnternet İhbar"),
++          Map.entry("168", "Kızılay"),
++          Map.entry("170", "ALO 170 (SGK)"),
++          Map.entry("171", "Sigara Bırakma"),
++          Map.entry("172", "TARSİM"),
++          Map.entry("174", "Alo Gıda"),
++          Map.entry("175", "Alo Tüketici"),
++          Map.entry("176", "Kültür ve Turizm"),
++          Map.entry("177", "Orman Yangını"),
++          Map.entry("178", "RTÜK"),
++          Map.entry("179", "Alo Valilik"),
++          Map.entry("180", "Tarım ve Orman"),
++          Map.entry("181", "Çevre ve Tapu"),
++          Map.entry("182", "MHRS"),
++          Map.entry("183", "Kadın ve Sosyal Hizmetler"),
++          Map.entry("184", "SABİM"),
++          Map.entry("185", "Su Arıza"),
++          Map.entry("186", "Elektrik Arıza"),
++          Map.entry("187", "Doğalgaz Arıza"),
++          Map.entry("188", "Cenaze Hizmetleri"),
++          Map.entry("189", "Vergi (VİMER)"),
++          Map.entry("190", "Diyanet Danışma"),
++          Map.entry("191", "Uyuşturucu Destek"),
++          Map.entry("192", "Yeşilay"),
++          Map.entry("193", "Sigorta Hasar"),
++          Map.entry("198", "Kişisel Veri Koruma"),
++          Map.entry("199", "Alo Nüfus"),
++          Map.entry("4441788", "PTT"),
++          Map.entry("8502221788", "PTT"),
++          Map.entry("4440333", "Garanti BBVA"),
++          Map.entry("4440444", "Yapı Kredi"),
++          Map.entry("8502220444", "Yapı Kredi"),
++          Map.entry("4440400", "Halkbank"),
++          Map.entry("8502220400", "Halkbank"),
++          Map.entry("8502220724", "VakıfBank"),
++          Map.entry("8502222525", "Akbank"),
++          Map.entry("4440000", "Ziraat Bankası"),
++          Map.entry("8507240724", "İş Bankası"),
++          Map.entry("4440800", "DenizBank"),
++          Map.entry("8502220800", "DenizBank"),
++          Map.entry("8502220900", "QNB"),
++          Map.entry("8502220600", "ING"),
++          Map.entry("8502000666", "TEB"),
++          Map.entry("4440666", "TEB"),
++          Map.entry("4440123", "Kuveyt Türk"),
++          Map.entry("4441444", "Türk Telekom"),
++          Map.entry("4442552", "Aras Kargo"),
++          Map.entry("4449999", "Yurtiçi Kargo"),
++          Map.entry("8502220606", "MNG Kargo"),
++          Map.entry("8502020202", "Sürat Kargo"));
 +
 +  /**
 +   * Adds what kind of line the number is to the place name, from offline data only, so an unknown

@@ -9,7 +9,8 @@ Aşağıdakiler o sohbette öğrenilen, ölçülen ve kararlaştırılan her şe
   KernelSU, keybox, PIF ve `userdebug` yok ve önerilmez. Ses modülü denemesi için Magisk geçici olarak kurulu; deneme bitince kalkacak.
 - **31 Ara işleri (kaynakta, build12 derlenmedi):** kamera elle ayar paneli ve belge tarama, Telefon'da çevrimdışı numara türü ve kurum
   numaraları, arama sesi düzeltmesi (asama47), ses modülü (JamesDSP, `src/`), Bluetooth bit hızı, FLAC offload, dört güç modu ve OC,
-  yedi parçanın çıkarılması, OxygenRR ayar sayfası, Ayarlar görünümü, açık tema. Hangisinin telefonda olduğu:
+  yedi parçanın çıkarılması, OxygenRR ayar sayfası, Ayarlar görünümü, açık tema, üç kilit ekranı saati, üç simge şekli, OxygenRR ses seti
+  (`src/vendor/lineage/...`). Hangisinin telefonda olduğu:
   `docs/oxygenrr-2026-12-31.md`. Kısaca: kamera ve Telefon'un numara türü uygulama güncellemesiyle, arama sesi düzeltmesi ve ses modülü
   Magisk deneme modülüyle telefonda; kurum numaraları, arayan etiketleri ve gerisi telefonda değil.
 - **Geri dönüş:** build10, build9, build8, build7, build6, build5, sonra build4; bankalar bozulursa build1. Düzeltmeler kaynakta birikir, tam derleme yalnız kullanıcı "build al" deyince

@@ -300,6 +300,693 @@ index 5ee4b9536446..ec413675ebad 100644
          val FIDGET_HAPTICS: VibrationEffect =
              VibrationEffect.startComposition()
                  .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1.0f, 0)
+diff --git a/packages/SystemUI/customization/res/values-tr/strings.xml b/packages/SystemUI/customization/res/values-tr/strings.xml
+index a90e9852ef2f..67089875f7d3 100644
+--- a/packages/SystemUI/customization/res/values-tr/strings.xml
++++ b/packages/SystemUI/customization/res/values-tr/strings.xml
+@@ -18,5 +18,10 @@
+ -->
+ <resources xmlns:android="http://schemas.android.com/apk/res/android"
+         xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+-        <string name="clock_default_description" msgid="5309401440896597541">"Dijital varsayılan"</string>
++        <string name="clock_default_name">"İki satır"</string>
++        <string name="clock_default_description" msgid="5309401440896597541">"İki satır kalın kilit ekranı saati"</string>
++        <string name="clock_oxygen_thin_name">"İnce"</string>
++        <string name="clock_oxygen_thin_description">"Tek satır ince kilit ekranı saati"</string>
++        <string name="clock_oxygen_compact_name">"Küçük"</string>
++        <string name="clock_oxygen_compact_description">"Üstte küçük kilit ekranı saati"</string>
+ </resources>
+\ No newline at end of file
+diff --git a/packages/SystemUI/customization/res/values/strings.xml b/packages/SystemUI/customization/res/values/strings.xml
+index 897c842b6d4b..7efab72b95c8 100644
+--- a/packages/SystemUI/customization/res/values/strings.xml
++++ b/packages/SystemUI/customization/res/values/strings.xml
+@@ -18,8 +18,16 @@
+ -->
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+     <!-- default clock face name [CHAR LIMIT=NONE]-->
+-    <string name="clock_default_name">Default</string>
++    <string name="clock_default_name">Two-line</string>
+ 
+     <!-- default clock face description [CHAR LIMIT=NONE]-->
+-    <string name="clock_default_description">Digital default</string>
++    <string name="clock_default_description">Two-line bold lock screen clock</string>
++
++    <!-- OxygenRR thin clock face name [CHAR LIMIT=NONE]-->
++    <string name="clock_oxygen_thin_name">Thin</string>
++    <string name="clock_oxygen_thin_description">Single-line thin lock screen clock</string>
++
++    <!-- OxygenRR compact clock face name [CHAR LIMIT=NONE]-->
++    <string name="clock_oxygen_compact_name">Compact</string>
++    <string name="clock_oxygen_compact_description">Small top lock screen clock</string>
+ </resources>
+\ No newline at end of file
+diff --git a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/DefaultClockProvider.kt b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/DefaultClockProvider.kt
+index 379a414206da..dbcd2bbd7a12 100644
+--- a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/DefaultClockProvider.kt
++++ b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/DefaultClockProvider.kt
+@@ -33,15 +33,17 @@ import com.android.systemui.plugins.keyguard.ui.clocks.ClockMetadata
+ import com.android.systemui.plugins.keyguard.ui.clocks.ClockPickerConfig
+ import com.android.systemui.plugins.keyguard.ui.clocks.ClockProvider
+ import com.android.systemui.plugins.keyguard.ui.clocks.ClockSettings
+-import com.android.systemui.shared.clocks.controller.FlexClockController
+ import com.android.systemui.shared.clocks.controller.FlexClockController.Companion.buildPresetGroup
+-import com.android.systemui.shared.clocks.controller.FlexClockController.Companion.getDefaultAxes
++import com.android.systemui.shared.clocks.controller.OxygenClockController
++import com.android.systemui.shared.clocks.controller.OxygenClockStyle
+ 
+ private val TAG = DefaultClockProvider::class.simpleName
+ const val DEFAULT_CLOCK_ID = "DEFAULT"
+ const val FLEX_CLOCK_ID = "DIGITAL_CLOCK_FLEX"
++const val OXYGEN_THIN_CLOCK_ID = "OXYGEN_THIN"
++const val OXYGEN_COMPACT_CLOCK_ID = "OXYGEN_COMPACT"
+ 
+-/** Provides the default system clock */
++/** Provides the default system clocks (OxygenRR A/B/C). */
+ class DefaultClockProvider
+ @JvmOverloads
+ constructor(
+@@ -59,6 +61,8 @@ constructor(
+     override fun getClocks(): List<ClockMetadata> {
+         return listOf(
+             ClockMetadata(DEFAULT_CLOCK_ID),
++            ClockMetadata(OXYGEN_THIN_CLOCK_ID),
++            ClockMetadata(OXYGEN_COMPACT_CLOCK_ID),
+             ClockMetadata(FLEX_CLOCK_ID, isDeprecated = true, replacementTarget = DEFAULT_CLOCK_ID),
+         )
+     }
+@@ -69,13 +73,15 @@ constructor(
+         }
+ 
+         val buffers = messageBuffers ?: ClockMessageBuffers(ClockLogger.DEFAULT_MESSAGE_BUFFER)
+-        val fontAxes = getDefaultAxes(settings).merge(settings.axes)
++        val style = OxygenClockStyle.fromClockId(settings.clockId)
++        val fontAxes = style.defaultFontAxes().merge(settings.axes)
+         val clockSettings = settings.copy(axes = ClockAxisStyle(fontAxes))
+         val typefaceCache =
+             TypefaceCache<Unit>(buffers.infraMessageBuffer, NUM_CLOCK_FONT_ANIMATION_STEPS) {
+                 FLEX_TYPEFACE
+             }
+-        return FlexClockController(
++        return OxygenClockController(
++            style,
+             FlexClockContext(
+                 typefaceCache,
+                 ClockContextImpl(
+@@ -97,11 +103,12 @@ constructor(
+             throw IllegalArgumentException("${settings.clockId} is unsupported by $TAG")
+         }
+ 
+-        val fontAxes = getDefaultAxes(settings).merge(settings.axes)
++        val style = OxygenClockStyle.fromClockId(settings.clockId)
++        val fontAxes = style.defaultFontAxes().merge(settings.axes)
+         return ClockPickerConfig(
+             settings.clockId ?: DEFAULT_CLOCK_ID,
+-            resources.getString(R.string.clock_default_name),
+-            resources.getString(R.string.clock_default_description),
++            resources.getString(style.nameResId),
++            resources.getString(style.descResId),
+             resources.getDrawable(R.drawable.clock_default_thumbnail, null),
+             isReactiveToTone = true,
+             axes = fontAxes,
+diff --git a/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/controller/OxygenClockController.kt b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/controller/OxygenClockController.kt
+new file mode 100644
+index 000000000000..99f1f5a6a267
+--- /dev/null
++++ b/packages/SystemUI/customization/src/com/android/systemui/shared/clocks/controller/OxygenClockController.kt
+@@ -0,0 +1,572 @@
++/*
++ * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.systemui.shared.clocks.controller
++
++import android.content.Context
++import android.graphics.Color
++import android.graphics.Typeface
++import android.icu.text.NumberFormat
++import android.icu.util.TimeZone
++import android.os.BatteryManager
++import android.text.format.DateFormat
++import android.util.TypedValue
++import android.view.Gravity
++import android.view.View
++import android.view.ViewGroup
++import android.view.ViewGroup.LayoutParams.MATCH_PARENT
++import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
++import android.widget.FrameLayout
++import android.widget.LinearLayout
++import android.widget.TextView
++import androidx.constraintlayout.widget.ConstraintSet
++import androidx.constraintlayout.widget.ConstraintSet.BOTTOM
++import androidx.constraintlayout.widget.ConstraintSet.END
++import androidx.constraintlayout.widget.ConstraintSet.MATCH_CONSTRAINT
++import androidx.constraintlayout.widget.ConstraintSet.PARENT_ID
++import androidx.constraintlayout.widget.ConstraintSet.START
++import androidx.constraintlayout.widget.ConstraintSet.TOP
++import androidx.constraintlayout.widget.ConstraintSet.WRAP_CONTENT as CS_WRAP_CONTENT
++import com.android.app.animation.Interpolators
++import com.android.systemui.animation.GSFAxes
++import com.android.systemui.customization.R
++import com.android.systemui.customization.clocks.DigitalTimeFormatter
++import com.android.systemui.customization.clocks.DigitalTimespec
++import com.android.systemui.customization.clocks.FontTextStyleImpl
++import com.android.systemui.customization.clocks.R as clocksR
++import com.android.systemui.customization.clocks.utils.FontUtils.put
++import com.android.systemui.customization.clocks.utils.FontUtils.toClockAxis
++import com.android.systemui.customization.clocks.view.DefaultClockFaceLayout
++import com.android.systemui.customization.clocks.view.DigitalAlignment
++import com.android.systemui.customization.clocks.view.HorizontalAlignment
++import com.android.systemui.customization.clocks.view.VerticalAlignment
++import com.android.systemui.plugins.keyguard.VRect
++import com.android.systemui.plugins.keyguard.data.model.AlarmData
++import com.android.systemui.plugins.keyguard.data.model.WeatherData
++import com.android.systemui.plugins.keyguard.data.model.ZenData
++import com.android.systemui.plugins.keyguard.ui.clocks.AxisType
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockAnimations
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockAxisStyle
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockConfig
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockController
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockEventListeners
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockEvents
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockFaceConfig
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockFaceController
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockFaceEvents
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockFaceLayout
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockFontAxis
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockMessageBuffers
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockPositionAnimationArgs
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockPreviewConfig
++import com.android.systemui.plugins.keyguard.ui.clocks.ClockViewIds
++import com.android.systemui.plugins.keyguard.ui.clocks.ThemeConfig
++import com.android.systemui.plugins.keyguard.ui.clocks.TimeFormatKind
++import com.android.systemui.shared.clocks.DEFAULT_CLOCK_ID
++import com.android.systemui.shared.clocks.FlexClockContext
++import com.android.systemui.shared.clocks.OXYGEN_COMPACT_CLOCK_ID
++import com.android.systemui.shared.clocks.OXYGEN_THIN_CLOCK_ID
++import com.android.systemui.shared.clocks.view.FlexClockViewGroup
++import java.io.PrintWriter
++import java.text.SimpleDateFormat
++import java.util.Locale
++
++enum class OxygenClockStyle(
++    val clockId: String,
++    val nameResId: Int,
++    val descResId: Int,
++    val largeWeight: Float,
++    val largeWidth: Float,
++    val smallWeight: Float,
++    val smallWidth: Float,
++) {
++    /** B: Two-line bold (default, matches the existing stacked FlexClock layout). */
++    TWO_LINE(
++        clockId = DEFAULT_CLOCK_ID,
++        nameResId = R.string.clock_default_name,
++        descResId = R.string.clock_default_description,
++        largeWeight = 700f,
++        largeWidth = 92f,
++        smallWeight = 600f,
++        smallWidth = 95f,
++    ),
++    /** A: Single-line thin, large, full date underneath. */
++    THIN(
++        clockId = OXYGEN_THIN_CLOCK_ID,
++        nameResId = R.string.clock_oxygen_thin_name,
++        descResId = R.string.clock_oxygen_thin_description,
++        largeWeight = 150f,
++        largeWidth = 95f,
++        smallWeight = 220f,
++        smallWidth = 95f,
++    ),
++    /** C: Small top single-line with short date + battery on the right. */
++    COMPACT(
++        clockId = OXYGEN_COMPACT_CLOCK_ID,
++        nameResId = R.string.clock_oxygen_compact_name,
++        descResId = R.string.clock_oxygen_compact_description,
++        largeWeight = 650f,
++        largeWidth = 95f,
++        smallWeight = 650f,
++        smallWidth = 95f,
++    );
++
++    fun largeAxisStyle(): ClockAxisStyle = ClockAxisStyle {
++        put(GSFAxes.WEIGHT, largeWeight)
++        put(GSFAxes.WIDTH, largeWidth)
++        put(GSFAxes.ROUND, 0f)
++        put(GSFAxes.SLANT, 0f)
++    }
++
++    fun smallAxisStyle(): ClockAxisStyle = ClockAxisStyle {
++        put(GSFAxes.WEIGHT, smallWeight)
++        put(GSFAxes.WIDTH, smallWidth)
++        put(GSFAxes.ROUND, 0f)
++        put(GSFAxes.SLANT, 0f)
++    }
++
++    fun defaultFontAxes(): List<ClockFontAxis> = listOf(
++        GSFAxes.WEIGHT.toClockAxis(AxisType.Float, largeWeight, "Weight", "Glyph Weight"),
++        GSFAxes.WIDTH.toClockAxis(AxisType.Float, largeWidth, "Width", "Glyph Width"),
++        GSFAxes.ROUND.toClockAxis(AxisType.Boolean, 0f, "Round", "Glyph Roundness"),
++        GSFAxes.SLANT.toClockAxis(AxisType.Boolean, 0f, "Slant", "Glyph Slant"),
++    )
++
++    companion object {
++        fun fromClockId(clockId: String?): OxygenClockStyle =
++            entries.firstOrNull { it.clockId == clockId } ?: TWO_LINE
++    }
++}
++
++/**
++ * Shared controller for the three OxygenRR lock screen clocks (A Thin, B Two-line, C Compact).
++ * Reuses FlexClockTextView / DigitalClockTextView so OXYGEN_RED ('1') stays in one place.
++ */
++class OxygenClockController(
++    private val style: OxygenClockStyle,
++    private val clockCtx: FlexClockContext,
++    messageBuffers: ClockMessageBuffers,
++) : ClockController {
++
++    override val smallClock =
++        OxygenClockFaceController(
++            style = style,
++            clockCtx = clockCtx.copy(messageBuffer = messageBuffers.smallClockMessageBuffer),
++            isLargeClock = false,
++        )
++
++    override val largeClock =
++        OxygenClockFaceController(
++            style = style,
++            clockCtx = clockCtx.copy(messageBuffer = messageBuffers.largeClockMessageBuffer),
++            isLargeClock = true,
++        )
++
++    override val config: ClockConfig by lazy {
++        ClockConfig(
++            id = style.clockId,
++            name = clockCtx.resources.getString(style.nameResId),
++            description = clockCtx.resources.getString(style.descResId),
++        )
++    }
++
++    override val events =
++        object : ClockEvents {
++            override fun onTimeZoneChanged(timeZone: TimeZone) {
++                smallClock.events.onTimeZoneChanged(timeZone)
++                largeClock.events.onTimeZoneChanged(timeZone)
++            }
++
++            override fun onTimeFormatChanged(formatKind: TimeFormatKind) {
++                smallClock.events.onTimeFormatChanged(formatKind)
++                largeClock.events.onTimeFormatChanged(formatKind)
++            }
++
++            override fun onLocaleChanged(locale: Locale) {
++                smallClock.events.onLocaleChanged(locale)
++                largeClock.events.onLocaleChanged(locale)
++            }
++
++            override fun onWeatherDataChanged(data: WeatherData) {
++                smallClock.events.onWeatherDataChanged(data)
++                largeClock.events.onWeatherDataChanged(data)
++            }
++
++            override fun onAlarmDataChanged(data: AlarmData) {
++                smallClock.events.onAlarmDataChanged(data)
++                largeClock.events.onAlarmDataChanged(data)
++            }
++
++            override fun onZenDataChanged(data: ZenData) {
++                smallClock.events.onZenDataChanged(data)
++                largeClock.events.onZenDataChanged(data)
++            }
++        }
++
++    override val eventListeners = ClockEventListeners()
++
++    override fun initialize(isDarkTheme: Boolean, dozeFraction: Float, foldFraction: Float) {
++        initFace(smallClock, style.smallAxisStyle(), isDarkTheme, dozeFraction, foldFraction)
++        initFace(largeClock, style.largeAxisStyle(), isDarkTheme, dozeFraction, foldFraction)
++    }
++
++    private fun initFace(
++        face: ClockFaceController,
++        axes: ClockAxisStyle,
++        isDarkTheme: Boolean,
++        dozeFraction: Float,
++        foldFraction: Float,
++    ) {
++        face.events.onThemeChanged(face.theme.copy(isDarkTheme = isDarkTheme))
++        face.animations.onFontAxesChanged(axes)
++        face.animations.doze(dozeFraction)
++        face.animations.fold(foldFraction)
++        face.events.onTimeTick()
++    }
++
++    override fun dump(pw: PrintWriter) {}
++}
++
++class OxygenClockFaceController(
++    private val style: OxygenClockStyle,
++    private val clockCtx: FlexClockContext,
++    private val isLargeClock: Boolean,
++) : ClockFaceController {
++
++    private val ctx: Context = clockCtx.context
++    private val timeFormatter =
++        DigitalTimeFormatter("h:mm", clockCtx.timeKeeper, enableContentDescription = true)
++
++    private val digitController: FlexClockViewController
++    private val metaView: TextView?
++    override val view: View
++
++    private var currentLocale: Locale = Locale.getDefault()
++    private var dozeFraction: Float = 0f
++
++    override var theme: ThemeConfig = ThemeConfig(true, clockCtx.settings.seedColor)
++
++    // Large clocks render their own date/battery line so the default smartspace doesn't duplicate.
++    override val config: ClockFaceConfig =
++        ClockFaceConfig(
++            hasCustomWeatherDataDisplay = isLargeClock,
++            hasCustomPositionUpdatedAnimation = false,
++        )
++
++    init {
++        val density = ctx.resources.displayMetrics.density
++        val dp = { value: Int -> (value * density).toInt() }
++
++        when {
++            style == OxygenClockStyle.COMPACT -> {
++                val cfg =
++                    LayerConfig(
++                        style =
++                            FontTextStyleImpl(
++                                fontSizeScale = if (isLargeClock) 0.42f else 0.72f,
++                                fontFeatureSettings = "pnum",
++                            ),
++                        aodStyle =
++                            FontTextStyleImpl(
++                                fontSizeScale = if (isLargeClock) 0.38f else 0.68f,
++                                transitionInterpolator = Interpolators.EMPHASIZED,
++                                transitionDuration = FlexClockViewGroup.AOD_TRANSITION_DURATION,
++                                fontFeatureSettings = "pnum",
++                            ),
++                        alignment =
++                            DigitalAlignment(HorizontalAlignment.START, VerticalAlignment.CENTER),
++                        timespec = DigitalTimespec.TIME_FULL_FORMAT,
++                        timeFormatter = timeFormatter,
++                    )
++                digitController = FlexClockTextViewController(clockCtx, cfg, isLargeClock = false)
++                val meta = createMetaTextView(14f)
++                metaView = meta
++                view =
++                    LinearLayout(ctx).apply {
++                        orientation = LinearLayout.HORIZONTAL
++                        gravity = Gravity.CENTER_VERTICAL
++                        clipChildren = false
++                        clipToPadding = false
++                        setPaddingRelative(dp(24), dp(8), dp(24), dp(8))
++                        addView(
++                            digitController.view,
++                            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT),
++                        )
++                        addView(
++                            View(ctx),
++                            LinearLayout.LayoutParams(0, 1, 1f),
++                        )
++                        addView(
++                            meta,
++                            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
++                                marginStart = dp(12)
++                            },
++                        )
++                    }
++            }
++            style == OxygenClockStyle.THIN && isLargeClock -> {
++                val cfg =
++                    LayerConfig(
++                        style =
++                            FontTextStyleImpl(
++                                fontSizeScale = 0.78f,
++                                fontFeatureSettings = "pnum",
++                            ),
++                        aodStyle =
++                            FontTextStyleImpl(
++                                fontSizeScale = 0.72f,
++                                transitionInterpolator = Interpolators.EMPHASIZED,
++                                transitionDuration = FlexClockViewGroup.AOD_TRANSITION_DURATION,
++                                fontFeatureSettings = "pnum",
++                            ),
++                        alignment =
++                            DigitalAlignment(HorizontalAlignment.START, VerticalAlignment.CENTER),
++                        timespec = DigitalTimespec.TIME_FULL_FORMAT,
++                        timeFormatter = timeFormatter,
++                    )
++                digitController = FlexClockTextViewController(clockCtx, cfg, isLargeClock = true)
++                val meta = createMetaTextView(15f)
++                metaView = meta
++                view =
++                    LinearLayout(ctx).apply {
++                        orientation = LinearLayout.VERTICAL
++                        gravity = Gravity.START
++                        clipChildren = false
++                        clipToPadding = false
++                        setPaddingRelative(dp(24), 0, dp(24), 0)
++                        addView(
++                            digitController.view,
++                            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT),
++                        )
++                        addView(
++                            meta,
++                            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
++                                topMargin = dp(8)
++                            },
++                        )
++                    }
++            }
++            style == OxygenClockStyle.TWO_LINE && isLargeClock -> {
++                digitController = FlexClockViewGroupController(clockCtx)
++                val meta = createMetaTextView(15f)
++                metaView = meta
++                view =
++                    LinearLayout(ctx).apply {
++                        orientation = LinearLayout.VERTICAL
++                        gravity = Gravity.CENTER_HORIZONTAL
++                        clipChildren = false
++                        clipToPadding = false
++                        addView(
++                            digitController.view,
++                            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT),
++                        )
++                        addView(
++                            meta,
++                            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
++                                topMargin = dp(12)
++                            },
++                        )
++                    }
++            }
++            else -> {
++                // Small clock for A (Thin) and B (Two-line) when notifications are visible.
++                val cfg =
++                    FlexClockFaceController.SMALL_LAYER_CONFIG.copy(timeFormatter = timeFormatter)
++                digitController = FlexClockTextViewController(clockCtx, cfg, isLargeClock = false)
++                digitController.view.layoutParams =
++                    FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply {
++                        gravity = Gravity.CENTER
++                    }
++                metaView = null
++                view = digitController.view
++            }
++        }
++
++        view.id =
++            if (isLargeClock) ClockViewIds.LOCKSCREEN_CLOCK_VIEW_LARGE
++            else ClockViewIds.LOCKSCREEN_CLOCK_VIEW_SMALL
++    }
++
++    override val layout: ClockFaceLayout =
++        object : DefaultClockFaceLayout(view) {
++            override fun applyConstraints(constraints: ConstraintSet): ConstraintSet {
++                super.applyConstraints(constraints)
++                if (isLargeClock && style == OxygenClockStyle.COMPACT) {
++                    applyCompactTopConstraints(constraints)
++                } else if (isLargeClock && style == OxygenClockStyle.THIN) {
++                    constraints.constrainWidth(ClockViewIds.LOCKSCREEN_CLOCK_VIEW_LARGE, MATCH_CONSTRAINT)
++                }
++                return constraints
++            }
++
++            override fun applyPreviewConstraints(
++                clockPreviewConfig: ClockPreviewConfig,
++                constraints: ConstraintSet,
++            ): ConstraintSet {
++                super.applyPreviewConstraints(clockPreviewConfig, constraints)
++                if (isLargeClock && style == OxygenClockStyle.COMPACT) {
++                    applyCompactTopConstraints(constraints)
++                } else if (isLargeClock && style == OxygenClockStyle.THIN) {
++                    constraints.constrainWidth(ClockViewIds.LOCKSCREEN_CLOCK_VIEW_LARGE, MATCH_CONSTRAINT)
++                }
++                return constraints
++            }
++
++            private fun applyCompactTopConstraints(constraints: ConstraintSet) {
++                val id = ClockViewIds.LOCKSCREEN_CLOCK_VIEW_LARGE
++                val topMargin =
++                    ctx.resources.getDimensionPixelSize(clocksR.dimen.keyguard_smartspace_top_offset)
++                constraints.clear(id, BOTTOM)
++                constraints.constrainWidth(id, MATCH_CONSTRAINT)
++                constraints.constrainHeight(id, CS_WRAP_CONTENT)
++                constraints.connect(id, START, PARENT_ID, START)
++                constraints.connect(id, END, PARENT_ID, END)
++                constraints.connect(id, TOP, PARENT_ID, TOP, topMargin)
++            }
++        }
++
++    private fun createMetaTextView(textSizeSp: Float): TextView =
++        TextView(ctx).apply {
++            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
++            setTextColor(META_COLOR)
++            typeface = Typeface.create("google-sans-flex", Typeface.NORMAL)
++            maxLines = 1
++            includeFontPadding = false
++        }
++
++    private fun updateMetaText() {
++        val target = metaView ?: return
++        val now = clockCtx.timeKeeper.time
++        val skeleton =
++            when (style) {
++                OxygenClockStyle.THIN -> "EEEEdMMMM"
++                OxygenClockStyle.TWO_LINE -> "EEEdMMM"
++                OxygenClockStyle.COMPACT -> "dMMM"
++            }
++        val pattern = DateFormat.getBestDateTimePattern(currentLocale, skeleton)
++        val rawDate = SimpleDateFormat(pattern, currentLocale).format(now)
++        val dateText = rawDate.replaceFirstChar { it.titlecase(currentLocale) }
++
++        target.text =
++            when (style) {
++                OxygenClockStyle.THIN -> dateText
++                OxygenClockStyle.TWO_LINE,
++                OxygenClockStyle.COMPACT -> {
++                    val pct = readBatteryPercent()
++                    if (pct != null) "$dateText · $pct" else dateText
++                }
++            }
++    }
++
++    /** Instant property read only when the lock screen updates; no receivers or background work. */
++    private fun readBatteryPercent(): String? {
++        val bm = ctx.getSystemService(BatteryManager::class.java) ?: return null
++        val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
++        if (level !in 0..100) return null
++        return NumberFormat.getPercentInstance(currentLocale).format(level / 100.0)
++    }
++
++    override val events = OxygenClockFaceEvents()
++
++    inner class OxygenClockFaceEvents : ClockEvents, ClockFaceEvents {
++            override fun onTimeTick() {
++                clockCtx.timeKeeper.updateTime()
++                view.contentDescription = timeFormatter.getContentDescription()
++                digitController.faceEvents.onTimeTick()
++                updateMetaText()
++            }
++
++            override fun onTimeZoneChanged(timeZone: TimeZone) {
++                clockCtx.timeKeeper.timeZone = timeZone
++                digitController.events.onTimeZoneChanged(timeZone)
++                updateMetaText()
++            }
++
++            override fun onTimeFormatChanged(formatKind: TimeFormatKind) {
++                timeFormatter.formatKind = formatKind
++                digitController.events.onTimeFormatChanged(formatKind)
++            }
++
++            override fun onLocaleChanged(locale: Locale) {
++                currentLocale = locale
++                timeFormatter.locale = locale
++                digitController.events.onLocaleChanged(locale)
++                updateMetaText()
++            }
++
++            override fun onFontSettingChanged(fontSizePx: Float) {
++                digitController.faceEvents.onFontSettingChanged(fontSizePx)
++                view.requestLayout()
++            }
++
++            override fun onThemeChanged(theme: ThemeConfig) {
++                this@OxygenClockFaceController.theme = theme
++                digitController.faceEvents.onThemeChanged(theme)
++                metaView?.setTextColor(if (dozeFraction > 0.5f) META_AOD_COLOR else META_COLOR)
++            }
++
++            override fun onTargetRegionChanged(targetRegion: VRect) {
++                digitController.faceEvents.onTargetRegionChanged(targetRegion)
++            }
++
++            override fun onSecondaryDisplayChanged(onSecondaryDisplay: Boolean) {}
++
++            override fun onWeatherDataChanged(data: WeatherData) {}
++
++            override fun onAlarmDataChanged(data: AlarmData) {}
++
++            override fun onZenDataChanged(data: ZenData) {}
++        }
++
++    override val animations =
++        object : ClockAnimations {
++            override fun enter() {
++                digitController.animations.enter()
++                updateMetaText()
++            }
++
++            override fun doze(fraction: Float) {
++                dozeFraction = fraction
++                digitController.animations.doze(fraction)
++                metaView?.apply {
++                    alpha = 1f - 0.35f * fraction
++                    setTextColor(if (fraction > 0.5f) META_AOD_COLOR else META_COLOR)
++                }
++            }
++
++            override fun fold(fraction: Float) {
++                digitController.animations.fold(fraction)
++            }
++
++            override fun charge() {
++                digitController.animations.charge()
++                updateMetaText()
++            }
++
++            override fun onPickerCarouselSwiping(swipingFraction: Float) {
++                digitController.animations.onPickerCarouselSwiping(swipingFraction)
++            }
++
++            override fun onPositionAnimated(anim: ClockPositionAnimationArgs) {
++                digitController.animations.onPositionAnimated(anim)
++            }
++
++            override fun onFidgetTap(x: Float, y: Float) {
++                digitController.animations.onFidgetTap(x, y)
++            }
++
++            override fun onFontAxesChanged(style: ClockAxisStyle) {
++                val fixed =
++                    if (isLargeClock) this@OxygenClockFaceController.style.largeAxisStyle()
++                    else this@OxygenClockFaceController.style.smallAxisStyle()
++                digitController.animations.onFontAxesChanged(fixed)
++            }
++        }
++
++    companion object {
++        private const val META_COLOR = 0xFFA6A6A6.toInt()
++        private const val META_AOD_COLOR = 0xB3FFFFFF.toInt()
++    }
++}
 diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/domain/interactor/QSColumnsInteractorTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/domain/interactor/QSColumnsInteractorTest.kt
 index 4a830dd7dd8b..36d9270f0011 100644
 --- a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/panels/domain/interactor/QSColumnsInteractorTest.kt

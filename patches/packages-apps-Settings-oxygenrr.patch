@@ -508,10 +508,10 @@ index 386a7630151..32163788357 100644
  
 diff --git a/res/values-tr/oxygenrr_strings.xml b/res/values-tr/oxygenrr_strings.xml
 new file mode 100644
-index 00000000000..bc1084824ab
+index 00000000000..90b35128806
 --- /dev/null
 +++ b/res/values-tr/oxygenrr_strings.xml
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,168 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -624,6 +624,13 @@ index 00000000000..bc1084824ab
 +        <item>köşeli</item>
 +    </string-array>
 +
++    <string name="oxygenrr_icon_shape_title">Simge şekli</string>
++    <string-array name="oxygenrr_icon_shape_entries">
++        <item>Yuvarlak kare</item>
++        <item>Daire</item>
++        <item>Kare</item>
++    </string-array>
++
 +    <!-- Quick Settings & Lock Screen -->
 +    <string name="oxygenrr_qs_brightness_pos_title">Parlaklık çubuğu konumu</string>
 +    <string name="oxygenrr_qs_brightness_pos_dialog_title">Parlaklık çubuğu konumu</string>
@@ -648,6 +655,13 @@ index 00000000000..bc1084824ab
 +
 +    <string name="oxygenrr_status_bar_brightness_title">Durum çubuğundan parlaklık</string>
 +    <string name="oxygenrr_status_bar_brightness_summary">Durum çubuğunda parmağını yana kaydırınca parlaklık değişir</string>
++
++    <string name="oxygenrr_lockscreen_clock_title">Kilit ekranı saati</string>
++    <string-array name="oxygenrr_lockscreen_clock_entries">
++        <item>İnce</item>
++        <item>İki satır</item>
++        <item>Küçük</item>
++    </string-array>
 +
 +    <string name="oxygenrr_lockscreen_watt_title">Kilit ekranında şarj gücü</string>
 +    <string name="oxygenrr_lockscreen_watt_summary">Kilit ekranında canlı şarj hızını ve gücünü göster</string>
@@ -699,10 +713,10 @@ index 0bec725f6c1..be033083504 100644
      <string name="menu_key_connected_devices" translatable="false">top_level_connected_devices</string>
 diff --git a/res/values/oxygenrr_strings.xml b/res/values/oxygenrr_strings.xml
 new file mode 100644
-index 00000000000..06a6536fd3c
+index 00000000000..d71f625b11b
 --- /dev/null
 +++ b/res/values/oxygenrr_strings.xml
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,207 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -833,6 +847,18 @@ index 00000000000..06a6536fd3c
 +        <item>og</item>
 +    </string-array>
 +
++    <string name="oxygenrr_icon_shape_title">Icon shape</string>
++    <string-array name="oxygenrr_icon_shape_entries">
++        <item>Rounded square</item>
++        <item>Circle</item>
++        <item>Square</item>
++    </string-array>
++    <string-array name="oxygenrr_icon_shape_values" translatable="false">
++        <item>square</item>
++        <item>circle</item>
++        <item>rounded_rect</item>
++    </string-array>
++
 +    <!-- Quick Settings & Lock Screen -->
 +    <string name="oxygenrr_qs_brightness_pos_title">Brightness slider position</string>
 +    <string name="oxygenrr_qs_brightness_pos_dialog_title">Brightness slider position</string>
@@ -867,6 +893,18 @@ index 00000000000..06a6536fd3c
 +
 +    <string name="oxygenrr_status_bar_brightness_title">Status bar brightness</string>
 +    <string name="oxygenrr_status_bar_brightness_summary">Slide sideways on the status bar to change brightness</string>
++
++    <string name="oxygenrr_lockscreen_clock_title">Lock screen clock</string>
++    <string-array name="oxygenrr_lockscreen_clock_entries">
++        <item>Thin</item>
++        <item>Two-line</item>
++        <item>Compact</item>
++    </string-array>
++    <string-array name="oxygenrr_lockscreen_clock_values" translatable="false">
++        <item>OXYGEN_THIN</item>
++        <item>DEFAULT</item>
++        <item>OXYGEN_COMPACT</item>
++    </string-array>
 +
 +    <string name="oxygenrr_lockscreen_watt_title">Lockscreen charging power</string>
 +    <string name="oxygenrr_lockscreen_watt_summary">Show live charging speed and wattage on the lock screen</string>
@@ -935,10 +973,10 @@ index f970791c584..7882a861663 100644
      <style name="SyncSwitchPreference.Expressive" parent="@style/SettingsLibPreference.SwitchPreferenceCompat.Expressive">
 diff --git a/res/xml/oxygenrr_appearance_settings.xml b/res/xml/oxygenrr_appearance_settings.xml
 new file mode 100644
-index 00000000000..c56e193fb51
+index 00000000000..6b5b3c94e2d
 --- /dev/null
 +++ b/res/xml/oxygenrr_appearance_settings.xml
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,49 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -967,6 +1005,16 @@ index 00000000000..c56e193fb51
 +        android:entries="@array/oxygenrr_corners_entries"
 +        android:entryValues="@array/oxygenrr_corners_values"
 +        android:defaultValue="round"
++        android:persistent="false"
++        app:useSimpleSummaryProvider="true" />
++
++    <ListPreference
++        android:key="oxygenrr_icon_shape"
++        android:title="@string/oxygenrr_icon_shape_title"
++        android:dialogTitle="@string/oxygenrr_icon_shape_title"
++        android:entries="@array/oxygenrr_icon_shape_entries"
++        android:entryValues="@array/oxygenrr_icon_shape_values"
++        android:defaultValue="square"
 +        android:persistent="false"
 +        app:useSimpleSummaryProvider="true" />
 +
@@ -1182,10 +1230,10 @@ index 00000000000..4869b06b6f7
 +</PreferenceScreen>
 diff --git a/res/xml/oxygenrr_qs_lockscreen_settings.xml b/res/xml/oxygenrr_qs_lockscreen_settings.xml
 new file mode 100644
-index 00000000000..758a5af80a9
+index 00000000000..af44e4cc14e
 --- /dev/null
 +++ b/res/xml/oxygenrr_qs_lockscreen_settings.xml
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,66 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!--
 +  SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
@@ -1233,6 +1281,16 @@ index 00000000000..758a5af80a9
 +        android:summary="@string/oxygenrr_status_bar_brightness_summary"
 +        android:defaultValue="false"
 +        android:persistent="false" />
++
++    <ListPreference
++        android:key="oxygenrr_lockscreen_clock"
++        android:title="@string/oxygenrr_lockscreen_clock_title"
++        android:dialogTitle="@string/oxygenrr_lockscreen_clock_title"
++        android:entries="@array/oxygenrr_lockscreen_clock_entries"
++        android:entryValues="@array/oxygenrr_lockscreen_clock_values"
++        android:defaultValue="DEFAULT"
++        android:persistent="false"
++        app:useSimpleSummaryProvider="true" />
 +
 +    <SwitchPreferenceCompat
 +        android:key="oxygenrr_lockscreen_watt"
@@ -1655,10 +1713,10 @@ index 0dbf65dfa38..f2ec43af2da 100644
              // Set default highlight menu key for 1-pane homepage since it will show the placeholder
 diff --git a/src/com/android/settings/oxygenrr/OxygenRRAppearanceFragment.kt b/src/com/android/settings/oxygenrr/OxygenRRAppearanceFragment.kt
 new file mode 100644
-index 00000000000..2ca31141c20
+index 00000000000..a6c91f11cad
 --- /dev/null
 +++ b/src/com/android/settings/oxygenrr/OxygenRRAppearanceFragment.kt
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,75 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 + * SPDX-License-Identifier: Apache-2.0
@@ -1676,6 +1734,7 @@ index 00000000000..2ca31141c20
 +
 +    private var accentPref: ListPreference? = null
 +    private var cornersPref: ListPreference? = null
++    private var iconShapePref: ListPreference? = null
 +
 +    override fun getPreferenceScreenResId(): Int = R.xml.oxygenrr_appearance_settings
 +
@@ -1703,6 +1762,14 @@ index 00000000000..2ca31141c20
 +                OxygenRRHelpers.applyCorners(ctx, corners == OxygenRRHelpers.CORNERS_OG)
 +            }
 +        }
++
++        iconShapePref = findPreference<ListPreference>(KEY_ICON_SHAPE)?.apply {
++            setOnPreferenceChangeListener { _, newValue ->
++                val shape = newValue as? String ?: return@setOnPreferenceChangeListener false
++                val ctx = context ?: return@setOnPreferenceChangeListener false
++                OxygenRRHelpers.applyIconShape(ctx, shape)
++            }
++        }
 +    }
 +
 +    override fun onResume() {
@@ -1716,11 +1783,13 @@ index 00000000000..2ca31141c20
 +            } else {
 +                OxygenRRHelpers.CORNERS_ROUND
 +            }
++        iconShapePref?.value = OxygenRRHelpers.readIconShape(ctx)
 +    }
 +
 +    companion object {
 +        private const val KEY_ACCENT = "oxygenrr_accent"
 +        private const val KEY_CORNERS = "oxygenrr_corners"
++        private const val KEY_ICON_SHAPE = "oxygenrr_icon_shape"
 +    }
 +}
 diff --git a/src/com/android/settings/oxygenrr/OxygenRRBatteryCardPreference.kt b/src/com/android/settings/oxygenrr/OxygenRRBatteryCardPreference.kt
@@ -2162,21 +2231,23 @@ index 00000000000..47af5c1ee5b
 +}
 diff --git a/src/com/android/settings/oxygenrr/OxygenRRHelpers.kt b/src/com/android/settings/oxygenrr/OxygenRRHelpers.kt
 new file mode 100644
-index 00000000000..7868a462690
+index 00000000000..b3c985959b2
 --- /dev/null
 +++ b/src/com/android/settings/oxygenrr/OxygenRRHelpers.kt
-@@ -0,0 +1,308 @@
+@@ -0,0 +1,394 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 + * SPDX-License-Identifier: Apache-2.0
 + */
 +package com.android.settings.oxygenrr
 +
++import android.content.ContentValues
 +import android.content.Context
 +import android.content.Intent
 +import android.content.om.OverlayIdentifier
 +import android.content.om.OverlayManager
 +import android.content.om.OverlayManagerTransaction
++import android.net.Uri
 +import android.os.IPowerManager
 +import android.os.PowerManager
 +import android.os.ServiceManager
@@ -2188,6 +2259,7 @@ index 00000000000..7868a462690
 +import com.android.settings.R
 +import lineageos.health.HealthInterface
 +import lineageos.providers.LineageSettings
++import org.json.JSONObject
 +
 +/** Shared helpers and setting keys for OxygenRR Settings pages. */
 +internal object OxygenRRHelpers {
@@ -2209,6 +2281,21 @@ index 00000000000..7868a462690
 +    const val ACCENT_RED = "red"
 +    const val CORNERS_ROUND = "round"
 +    const val CORNERS_OG = "og"
++
++    const val CLOCK_DEFAULT = "DEFAULT"
++    const val CLOCK_THIN = "OXYGEN_THIN"
++    const val CLOCK_COMPACT = "OXYGEN_COMPACT"
++
++    const val SHAPE_ROUNDED_SQUARE = "square"
++    const val SHAPE_CIRCLE = "circle"
++    const val SHAPE_SQUARE = "rounded_rect"
++
++    private val LAUNCHER_GRID_AUTHORITY = "com.android.launcher3.grid_control"
++    private val URI_SHAPE_OPTIONS: Uri =
++        Uri.parse("content://$LAUNCHER_GRID_AUTHORITY/shape_options")
++    private val URI_SET_SHAPE: Uri = Uri.parse("content://$LAUNCHER_GRID_AUTHORITY/shape")
++    private const val COL_SHAPE_KEY = "shape_key"
++    private const val COL_IS_DEFAULT = "is_default"
 +
 +    const val QS_GRID_DEFAULT = 4
 +
@@ -2363,6 +2450,74 @@ index 00000000000..7868a462690
 +        val index = if (areOgCornersEnabled(ctx)) 1 else 0
 +        return labels.getOrElse(index) { labels.first() }
 +    }
++
++    fun readLockscreenClockId(ctx: Context): String {
++        val raw = Settings.Secure.getString(
++            ctx.contentResolver,
++            Settings.Secure.LOCK_SCREEN_CUSTOM_CLOCK_FACE,
++        )
++        if (raw.isNullOrBlank()) return CLOCK_DEFAULT
++        val clockId = runCatching { JSONObject(raw).optString("clockId", "") }.getOrDefault("")
++        return when (clockId) {
++            CLOCK_THIN, CLOCK_COMPACT, CLOCK_DEFAULT -> clockId
++            else -> CLOCK_DEFAULT
++        }
++    }
++
++    /** Writes ClockRegistry's JSON format so SystemUI and ThemePicker stay in sync. */
++    fun applyLockscreenClockId(ctx: Context, clockId: String): Boolean =
++        runCatching {
++            val cr = ctx.contentResolver
++            val existing = Settings.Secure.getString(
++                cr,
++                Settings.Secure.LOCK_SCREEN_CUSTOM_CLOCK_FACE,
++            )
++            val json = runCatching {
++                if (!existing.isNullOrBlank()) JSONObject(existing) else JSONObject()
++            }.getOrDefault(JSONObject())
++            json.put("clockId", clockId)
++            val metadata = json.optJSONObject("metadata") ?: JSONObject()
++            metadata.put("appliedTimestamp", System.currentTimeMillis())
++            json.put("metadata", metadata)
++            Settings.Secure.putString(
++                cr,
++                Settings.Secure.LOCK_SCREEN_CUSTOM_CLOCK_FACE,
++                json.toString(),
++            )
++        }.onFailure { e ->
++            Log.w(TAG, "Failed to update lockscreen clock=$clockId", e)
++        }.getOrDefault(false)
++
++    /** Reads the active shape directly from Launcher3's customization provider (shared with ThemePicker). */
++    fun readIconShape(ctx: Context): String =
++        runCatching {
++            ctx.contentResolver.query(URI_SHAPE_OPTIONS, null, null, null, null)?.use { cursor ->
++                val keyIdx = cursor.getColumnIndex(COL_SHAPE_KEY)
++                val defIdx = cursor.getColumnIndex(COL_IS_DEFAULT)
++                if (keyIdx < 0 || defIdx < 0) return@use SHAPE_ROUNDED_SQUARE
++                while (cursor.moveToNext()) {
++                    if (cursor.getString(defIdx).toBoolean()) {
++                        val key = cursor.getString(keyIdx)
++                        return@use when (key) {
++                            SHAPE_ROUNDED_SQUARE, SHAPE_CIRCLE, SHAPE_SQUARE -> key
++                            else -> SHAPE_ROUNDED_SQUARE
++                        }
++                    }
++                }
++                SHAPE_ROUNDED_SQUARE
++            } ?: SHAPE_ROUNDED_SQUARE
++        }.onFailure { e ->
++            Log.w(TAG, "Failed to read icon shape from launcher", e)
++        }.getOrDefault(SHAPE_ROUNDED_SQUARE)
++
++    /** Updates Launcher3's PREF_ICON_SHAPE through the same provider ThemePicker uses. */
++    fun applyIconShape(ctx: Context, shapeKey: String): Boolean =
++        runCatching {
++            val values = ContentValues().apply { put(COL_SHAPE_KEY, shapeKey) }
++            ctx.contentResolver.update(URI_SET_SHAPE, values, null, null) > 0
++        }.onFailure { e ->
++            Log.w(TAG, "Failed to update icon shape=$shapeKey", e)
++        }.getOrDefault(false)
 +
 +    fun readBrightnessSliderPosition(ctx: Context): String {
 +        val cr = ctx.contentResolver
@@ -2640,10 +2795,10 @@ index 00000000000..97f7bf2f03a
 +}
 diff --git a/src/com/android/settings/oxygenrr/OxygenRRQsLockscreenFragment.kt b/src/com/android/settings/oxygenrr/OxygenRRQsLockscreenFragment.kt
 new file mode 100644
-index 00000000000..7ae3925eba2
+index 00000000000..572d6e529f6
 --- /dev/null
 +++ b/src/com/android/settings/oxygenrr/OxygenRRQsLockscreenFragment.kt
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,120 @@
 +/*
 + * SPDX-FileCopyrightText: 2026 OxygenRR Project (S23FE-R11S)
 + * SPDX-License-Identifier: Apache-2.0
@@ -2664,6 +2819,7 @@ index 00000000000..7ae3925eba2
 +    private var qsColumnsPref: ListPreference? = null
 +    private var qsRowsPref: ListPreference? = null
 +    private var statusBarBrightnessPref: SwitchPreferenceCompat? = null
++    private var lockscreenClockPref: ListPreference? = null
 +    private var lockscreenWattPref: SwitchPreferenceCompat? = null
 +
 +    override fun getPreferenceScreenResId(): Int = R.xml.oxygenrr_qs_lockscreen_settings
@@ -2713,6 +2869,14 @@ index 00000000000..7ae3925eba2
 +                    }
 +                }
 +
++        lockscreenClockPref = findPreference<ListPreference>(KEY_LOCKSCREEN_CLOCK)?.apply {
++            setOnPreferenceChangeListener { _, newValue ->
++                val clockId = newValue as? String ?: return@setOnPreferenceChangeListener false
++                val ctx = context ?: return@setOnPreferenceChangeListener false
++                OxygenRRHelpers.applyLockscreenClockId(ctx, clockId)
++            }
++        }
++
 +        lockscreenWattPref =
 +            findPreference<SwitchPreferenceCompat>(OxygenRRHelpers.SETTING_LOCKSCREEN_WATT)
 +                ?.apply {
@@ -2745,12 +2909,14 @@ index 00000000000..7ae3925eba2
 +        ).toString()
 +        statusBarBrightnessPref?.isChecked =
 +            Settings.Secure.getInt(cr, OxygenRRHelpers.SETTING_STATUS_BAR_BRIGHTNESS, 0) == 1
++        lockscreenClockPref?.value = OxygenRRHelpers.readLockscreenClockId(ctx)
 +        lockscreenWattPref?.isChecked =
 +            Settings.Secure.getInt(cr, OxygenRRHelpers.SETTING_LOCKSCREEN_WATT, 1) == 1
 +    }
 +
 +    companion object {
 +        private const val KEY_QS_BRIGHTNESS_POS = "oxygenrr_qs_brightness_pos"
++        private const val KEY_LOCKSCREEN_CLOCK = "oxygenrr_lockscreen_clock"
 +    }
 +}
 diff --git a/src/com/android/settings/oxygenrr/OxygenRRSettingsFragment.kt b/src/com/android/settings/oxygenrr/OxygenRRSettingsFragment.kt
